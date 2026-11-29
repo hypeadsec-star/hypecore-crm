@@ -68,7 +68,10 @@ export const BARRA_INFERIOR: PecaDoRodape = {
  * a Agenda —, e uma barra com um buraco no meio é pior que uma barra com outra
  * aba. Contatos e Casos entram nessa ordem como reserva.
  */
+// HYPECORE: Início abre a barra — é a tela de números que se confere no
+// caminho, e por isso ocupa a vaga que era de Desempenho (que segue como reserva).
 const PREFERIDAS = [
+  "/app/inicio",
   "/app/inbox",
   "/app/kanban",
   "/app/agenda",

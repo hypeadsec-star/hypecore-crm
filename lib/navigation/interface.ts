@@ -263,6 +263,7 @@ export function homeDaInterface(raw: unknown, platform: boolean, role: Role | nu
   const escolhida = inicio ? visible.find((d) => d.href === inicio) : undefined;
   if (escolhida) return escolhida.href;
   return (
+    visible.find((d) => d.href === "/app/inicio")?.href ??
     visible.find((d) => d.href === "/app/inbox")?.href ??
     visible.find((d) => !essencial(d, role, platform))?.href ??
     "/app/settings/profile"

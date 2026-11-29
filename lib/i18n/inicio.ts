@@ -1,0 +1,38 @@
+/**
+ * Textos da tela Início (`app/app/inicio`) — o painel de números e o mapa do
+ * menu. Nenhum dado ou nome empresarial.
+ */
+export const TEXTOS_INICIO = {
+  "O resumo do negócio: conversas, leads, citas, funil e de qual anúncio veio cada lead.": { es: "El resumen del negocio: conversaciones, leads, citas, embudo y de qué anuncio vino cada lead." },
+  "Abrir conversas": { es: "Abrir conversaciones" },
+  "Abrir funil": { es: "Abrir embudo" },
+  "Ainda não há funil.": { es: "Todavía no hay embudo." },
+  "Anúncio sem título": { es: "Anuncio sin título" },
+  "Citas agendadas": { es: "Citas agendadas" },
+  "Clientes ganhos": { es: "Clientes ganados" },
+  "Como vão seus anúncios, suas conversas e suas vendas.": { es: "Cómo van tus anuncios, tus conversaciones y tus ventas." },
+  "Comparado com o período anterior": { es: "Comparado con el período anterior" },
+  "De onde vieram os leads": { es: "De dónde vinieron los leads" },
+  "Há mais dados que o painel soma de uma vez: os números acima são um mínimo.": { es: "Hay más datos de los que el panel suma de una vez: los números de arriba son un mínimo." },
+  "Leads novos": { es: "Leads nuevos" },
+  "Movimento por dia": { es: "Movimiento por día" },
+  "Nenhum lead novo no período.": { es: "Ningún lead nuevo en el período." },
+  "Nenhuma cita marcada.": { es: "Ninguna cita agendada." },
+  "Novo no período": { es: "Nuevo en el período" },
+  "O anúncio em que cada lead clicou antes de escrever.": { es: "El anuncio en el que cada lead hizo clic antes de escribir." },
+  "O mapa do menu, em uma frase por botão.": { es: "El mapa del menú, en una frase por botón." },
+  "Olá": { es: "Hola" },
+  "Os diagnósticos e reuniões que vêm aí.": { es: "Los diagnósticos y reuniones que vienen." },
+  "Para que serve cada seção": { es: "Para qué sirve cada sección" },
+  "Passe o dedo ou o mouse sobre o gráfico para ver cada dia.": { es: "Pasa el dedo o el mouse sobre la gráfica para ver cada día." },
+  "Próximas citas": { es: "Próximas citas" },
+  "Resumo do período": { es: "Resumen del período" },
+  "Sem anúncio (orgânico ou indicação)": { es: "Sin anuncio (orgánico o referido)" },
+  "Seu funil hoje": { es: "Tu embudo hoy" },
+  "Ver gasto e resultados dos anúncios": { es: "Ver gasto y resultados de los anuncios" },
+  "Você não tem permissão para ver os números da empresa.": { es: "No tienes permiso para ver los números de la empresa." },
+  "de anúncios": { es: "de anuncios" },
+  "toque numa etapa para abrir": { es: "toca una etapa para abrirla" },
+  "vs. período anterior": { es: "vs. período anterior" },
+  "Seu número de WhatsApp pela API oficial da Meta, com saúde da conexão e templates.": { es: "Tu número de WhatsApp por la API oficial de Meta, con el estado de la conexión y las plantillas." },
+};

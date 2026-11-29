@@ -71,8 +71,45 @@ export interface ProximaCita {
   contato: string | null;
 }
 
+/**
+ * "Para hoy" — o que pede ação AGORA, independente do período escolhido.
+ * Cada número abre a tela onde a ação acontece.
+ */
+export interface ParaHoje {
+  /** Conversas abertas em que a última mensagem é do cliente. */
+  chatsEsperando: number;
+  /** Desde quando espera o cliente que espera há mais tempo (ISO), ou `null`. */
+  esperaMaisAntiga: string | null;
+  /** Citas que começam hoje (dia local), ainda por vir ou já passadas. */
+  citasHoje: number;
+  /** A próxima cita de hoje que ainda não começou (ISO), ou `null`. */
+  proximaCitaHoje: string | null;
+  /** Negócios abertos sem nenhuma mudança há `DIAS_PARADO` dias ou mais. */
+  negociosParados: number;
+}
+
+/** A partir de quantos dias sem movimento um negócio aberto conta como parado. */
+export const DIAS_PARADO = 3;
+
+/** Conversas em que a bola está com a equipe: a última mensagem é do cliente. */
+export function contarEsperando(
+  linhas: ReadonlyArray<{ last_inbound_at: string | null; last_outbound_at: string | null; awaiting_since?: string | null }>,
+): { quantidade: number; maisAntiga: string | null } {
+  let quantidade = 0;
+  let maisAntiga: string | null = null;
+  for (const l of linhas) {
+    if (!l.last_inbound_at) continue;
+    if (l.last_outbound_at && l.last_outbound_at >= l.last_inbound_at) continue;
+    quantidade += 1;
+    const desde = l.awaiting_since ?? l.last_inbound_at;
+    if (!maisAntiga || desde < maisAntiga) maisAntiga = desde;
+  }
+  return { quantidade, maisAntiga };
+}
+
 export interface PainelDoInicio {
   periodo: PeriodoDoInicio;
+  paraHoje: ParaHoje;
   fuso: string;
   totais: {
     conversas: number;
@@ -160,7 +197,8 @@ export async function lerPainelDoInicio(
   const desdeAnterior = new Date(agora.getTime() - 2 * periodo * 86_400_000).toISOString();
   const ate = agora.toISOString();
 
-  const [conversas, contatos, citas, ganhos, proximas, funis] = await Promise.all([
+  const paradoDesde = new Date(agora.getTime() - DIAS_PARADO * 86_400_000).toISOString();
+  const [conversas, contatos, citas, ganhos, proximas, funis, abertas, citasPerto, parados] = await Promise.all([
     db
       .from("conversations")
       .select("created_at")
@@ -208,7 +246,46 @@ export async function lerPainelDoInicio(
       .eq("is_archived", false)
       .order("position", { ascending: true })
       .limit(20),
+    db
+      .from("conversations")
+      .select("last_inbound_at, last_outbound_at, awaiting_since")
+      .eq("organization_id", orgId)
+      .eq("is_group", false)
+      .eq("status", "open")
+      .not("last_inbound_at", "is", null)
+      .order("last_inbound_at", { ascending: false })
+      .limit(TETO_DE_LINHAS),
+    db
+      .from("calendar_appointments")
+      .select("starts_at")
+      .eq("organization_id", orgId)
+      .gte("starts_at", new Date(agora.getTime() - 86_400_000).toISOString())
+      .lte("starts_at", new Date(agora.getTime() + 86_400_000).toISOString())
+      .not("status", "in", "(cancelled,canceled)")
+      .order("starts_at", { ascending: true })
+      .limit(200),
+    db
+      .from("crm_leads")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", orgId)
+      .eq("status", "open")
+      .lt("updated_at", paradoDesde),
   ]);
+
+  const hoje = diaLocal(agora, fuso);
+  const esperando = contarEsperando(
+    (abertas.data ?? []) as Array<{ last_inbound_at: string | null; last_outbound_at: string | null; awaiting_since: string | null }>,
+  );
+  const citasDeHoje = ((citasPerto.data ?? []) as Array<{ starts_at: string }>).filter(
+    (c) => diaLocal(new Date(c.starts_at), fuso) === hoje,
+  );
+  const paraHoje: ParaHoje = {
+    chatsEsperando: esperando.quantidade,
+    esperaMaisAntiga: esperando.maisAntiga,
+    citasHoje: citasDeHoje.length,
+    proximaCitaHoje: citasDeHoje.find((c) => c.starts_at >= ate)?.starts_at ?? null,
+    negociosParados: parados.count ?? 0,
+  };
 
   const linhasDeConversa = (conversas.data ?? []) as Array<{ created_at: string }>;
   const linhasDeContato = (contatos.data ?? []) as Array<{ created_at: string; source_metadata: unknown }>;
@@ -293,6 +370,7 @@ export async function lerPainelDoInicio(
 
   return {
     periodo,
+    paraHoje,
     fuso,
     totais: {
       conversas: conversasAtuais.length,

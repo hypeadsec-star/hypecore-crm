@@ -8,6 +8,9 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { lerPainelDoInicio, periodoDoInicio } from "@/lib/inicio/painel";
 import { NAV_GROUPS } from "@/lib/navigation/catalogo";
 import { destinosDaInterface } from "@/lib/navigation/interface";
+import { menuDeAgencia } from "@/lib/navigation/menu-de-agencia";
+import { existeConexaoDeLeitura } from "@/lib/plataformas-de-anuncio/credenciais-de-leitura";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
 
@@ -42,7 +45,24 @@ export default async function InicioPage({
 
   // O mapa: as portas que esta pessoa vê no menu lateral, com a frase de cada uma.
   const rotuloDoGrupo = new Map(NAV_GROUPS.map((g) => [g.id, g.label]));
-  const mapa: PortaDoMapa[] = destinosDaInterface(activeOrg.interface_settings, plataforma, activeOrg.role)
+  const visiveis = destinosDaInterface(activeOrg.interface_settings, plataforma, activeOrg.role);
+  const agencia = activeOrg.interface_settings?.menu === "agencia";
+  // Menu de agência: o mapa são os sete lugares, cada um com a pergunta que responde.
+  const mapaDaAgencia: PortaDoMapa[] = agencia
+    ? menuDeAgencia([], new Set(visiveis.map((d) => d.href)))
+        .lugares.filter((l) => l.href !== "/app/inicio")
+        .map((l) => ({
+          href: l.href,
+          rotulo: t(l.rotulo),
+          descricao: t(l.descricao),
+          icone: l.destino.href,
+          grupo: t("Os sete lugares"),
+          grupoId: "agencia",
+        }))
+    : [];
+  const mapa: PortaDoMapa[] = agencia
+    ? mapaDaAgencia
+    : visiveis
     .filter((d) => d.sidebar && !d.modulo && !d.capacidade && d.href !== "/app/inicio")
     .map((d) => ({
       href: d.href,
@@ -58,5 +78,18 @@ export default async function InicioPage({
 
   const nome = (user.full_name ?? "").trim().split(/\s+/)[0] || null;
 
-  return <PainelDeInicio painel={painel} mapa={mapa} nome={nome} />;
+  // Só "existe conexão?" — o gasto em si é lido ao vivo na tela de Campanhas.
+  const podeVerAnuncios = plataforma || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
+  const metaConectada = podeVerAnuncios
+    ? (await existeConexaoDeLeitura(createAdminClient(), activeOrg.orgId, "meta_ads")).conectada
+    : false;
+
+  return (
+    <PainelDeInicio
+      painel={painel}
+      mapa={mapa}
+      nome={nome}
+      anuncios={podeVerAnuncios ? { metaConectada } : null}
+    />
+  );
 }

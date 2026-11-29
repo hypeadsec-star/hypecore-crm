@@ -14,8 +14,10 @@
 import {
   CalendarCheck,
   CaretRight,
+  CheckCircle,
   Compass,
   ChatCircleDots,
+  CurrencyDollar,
   type Icon as PhosphorIcon,
   Trophy,
   UserPlus,
@@ -59,7 +61,69 @@ const COR_DO_GRUPO: Record<string, { fundo: string; icone: string }> = {
   organizacao: { fundo: MARCA.cinza, icone: "#ffffff" },
 };
 
+/** No menu de agência, cada lugar tem a sua cor (a mesma do mapa aprovado). */
+const COR_DO_LUGAR: Record<string, { fundo: string; icone: string }> = {
+  "/app/inbox": { fundo: "#22c55e", icone: "#ffffff" },
+  "/app/kanban": { fundo: MARCA.roxo, icone: "#ffffff" },
+  "/app/agenda": { fundo: MARCA.azul, icone: "#ffffff" },
+  "/app/contacts": { fundo: MARCA.ciano, icone: "#0a0a0a" },
+  "/app/ads/meta": { fundo: MARCA.lima, icone: "#0a0a0a" },
+  "/app/ai": { fundo: "linear-gradient(135deg, #7b2ff7, #0a74ff)", icone: "#ffffff" },
+};
+
 const CARTAO = "rounded-xl bg-surface shadow-xs";
+
+/** "hace 18 min", "hace 2 h", "hace 3 días" — no idioma da pessoa. */
+function haQuanto(iso: string, tag: string, agora = Date.now()): string {
+  const seg = Math.max(0, Math.round((agora - new Date(iso).getTime()) / 1000));
+  const rtf = new Intl.RelativeTimeFormat(tag, { numeric: "auto", style: "short" });
+  if (seg < 3600) return rtf.format(-Math.max(1, Math.round(seg / 60)), "minute");
+  if (seg < 86_400) return rtf.format(-Math.round(seg / 3600), "hour");
+  return rtf.format(-Math.round(seg / 86_400), "day");
+}
+
+/**
+ * Uma linha de "Para hoy": número no quadradinho, o que é, o detalhe e a seta.
+ * Lista agrupada como nos Ajustes do iPhone.
+ */
+function LinhaDeHoje({
+  href,
+  numero,
+  titulo,
+  detalhe,
+  fundo,
+  cor,
+}: {
+  href: string;
+  numero: number;
+  titulo: string;
+  detalhe: string;
+  fundo: string;
+  cor: string;
+}) {
+  return (
+    <li className="group/linha">
+      <Link
+        href={href}
+        className="flex items-center gap-3 pl-4 transition-colors hover:bg-surface-elevated"
+      >
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-md text-[15px] font-bold tabular-nums"
+          style={{ background: fundo, color: cor }}
+        >
+          {numero}
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-border/60 py-3 pr-4 group-last/linha:border-b-0">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[15px] font-medium">{titulo}</span>
+            <span className="truncate text-[13px] text-muted-foreground">{detalhe}</span>
+          </span>
+          <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 /** Quem pediu menos movimento no aparelho não recebe animação nenhuma. */
 function menosMovimento(): boolean {
@@ -233,6 +297,38 @@ function CartaoDeNumero({
   );
 }
 
+/**
+ * Costo por lead. O gasto mora na plataforma de anúncios e é lido AO VIVO na
+ * tela de Campanhas; aqui o cartão leva até lá — ou convida a conectar.
+ */
+function CartaoDeCusto({ conectada }: { conectada: boolean }) {
+  const t = useT();
+  return (
+    <Link
+      href={conectada ? "/app/ads/meta" : "/app/settings/meta-ads"}
+      className={cn(
+        CARTAO,
+        "group flex h-full min-w-0 flex-col gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] md:p-5",
+      )}
+    >
+      <span className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-[13px] leading-tight font-medium text-muted-foreground">
+          {t("Custo por lead")}
+        </span>
+        <span className="max-[400px]:hidden">
+          <Quadradinho icone={CurrencyDollar} fundo={MARCA.lima} cor="#0a0a0a" pequeno />
+        </span>
+      </span>
+      <span className="text-[32px] leading-none font-bold tracking-tight text-muted-foreground md:text-4xl">
+        —
+      </span>
+      <span className="text-xs font-medium text-accent group-hover:underline">
+        {conectada ? t("Gasto lido ao vivo em Campanhas") : t("Conecte o Meta Ads para ver")}
+      </span>
+    </Link>
+  );
+}
+
 function Segmentado<T extends string | number>({
   rotulo,
   opcoes,
@@ -314,10 +410,13 @@ export function PainelDeInicio({
   painel,
   mapa,
   nome,
+  anuncios,
 }: {
   painel: PainelDoInicio | null;
   mapa: PortaDoMapa[];
   nome: string | null;
+  /** `null` = o papel não vê Campanhas; não há cartão de custo. */
+  anuncios: { metaConectada: boolean } | null;
 }) {
   const t = useT();
   const tag = useTagDeIdioma();
@@ -339,12 +438,25 @@ export function PainelDeInicio({
   }, new Map());
 
   const maiorEtapa = Math.max(1, ...(painel?.funil?.etapas.map((e) => e.quantidade) ?? [1]));
-  const maiorOrigem = Math.max(1, ...(painel?.origens.map((o) => o.contatos) ?? [1]));
+  const totalDeLeads = Math.max(1, painel?.totais.contatos ?? 1);
+  const hojeLonga = new Date().toLocaleDateString(tag, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: painel?.fuso,
+  });
+  const hora = (iso: string) =>
+    new Date(iso).toLocaleTimeString(tag, { hour: "2-digit", minute: "2-digit", timeZone: painel?.fuso });
+  const hoje = painel?.paraHoje;
+  const nadaHoje = !!hoje && hoje.chatsEsperando + hoje.citasHoje + hoje.negociosParados === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] md:gap-12 md:px-10 md:pt-12 md:pb-16">
       <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-1">
+          <span className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+            {hojeLonga}
+          </span>
           <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-[34px]">
             {nome ? `${t("Olá")}, ${nome}` : t("Início")}
           </h1>
@@ -367,23 +479,62 @@ export function PainelDeInicio({
 
       {painel ? (
         <>
+          {hoje && (
+            <Aparece ordem={0}>
+              <section aria-labelledby="para-hoje" className="flex flex-col gap-3">
+                <h2 id="para-hoje" className="text-lg font-semibold tracking-tight">
+                  {t("Para hoje")}
+                </h2>
+                {nadaHoje ? (
+                  <p className={cn(CARTAO, "flex items-center gap-3 p-4 text-[15px]")}>
+                    <Quadradinho icone={CheckCircle} fundo="#22c55e" cor="#ffffff" />
+                    {t("Ninguém esperando. Tudo em dia.")}
+                  </p>
+                ) : (
+                  <ul className={cn(CARTAO, "grid overflow-hidden md:grid-cols-3 md:[&>li>a>span:last-child]:border-b-0")}>
+                    <LinhaDeHoje
+                      href="/app/inbox"
+                      numero={hoje.chatsEsperando}
+                      titulo={t("Chats esperando resposta")}
+                      detalhe={
+                        hoje.esperaMaisAntiga
+                          ? `${t("O mais antigo espera")} ${haQuanto(hoje.esperaMaisAntiga, tag)}`
+                          : t("Ninguém esperando. Tudo em dia.")
+                      }
+                      fundo="rgb(34 197 94 / 0.16)"
+                      cor="#22c55e"
+                    />
+                    <LinhaDeHoje
+                      href="/app/agenda"
+                      numero={hoje.citasHoje}
+                      titulo={t("Citas de hoje")}
+                      detalhe={
+                        hoje.proximaCitaHoje
+                          ? `${t("Próxima às")} ${hora(hoje.proximaCitaHoje)}`
+                          : t("Nenhuma por vir hoje")
+                      }
+                      fundo="rgb(10 116 255 / 0.18)"
+                      cor="#4d9bff"
+                    />
+                    <LinhaDeHoje
+                      href={painel.funil ? `/app/kanban/${painel.funil.id}` : "/app/kanban"}
+                      numero={hoje.negociosParados}
+                      titulo={t("Negócios sem movimento")}
+                      detalhe={t("Sem mudanças há 3 dias ou mais")}
+                      fundo="rgb(123 47 247 / 0.20)"
+                      cor="#b69bff"
+                    />
+                  </ul>
+                )}
+              </section>
+            </Aparece>
+          )}
+
           <section
             aria-label={t("Resumo do período")}
             className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 [&>*]:min-w-0"
           >
             <Aparece ordem={1}>
-              <CartaoDeNumero
-                titulo={t("Conversas")}
-                valor={painel.totais.conversas}
-                href="/app/inbox"
-                atual={painel.totais.conversas}
-                anterior={painel.anteriores.conversas}
-                icone={ChatCircleDots}
-                fundo={MARCA.azul}
-                cor="#ffffff"
-              />
-            </Aparece>
-            <Aparece ordem={2}>
               <CartaoDeNumero
                 titulo={t("Leads")}
                 valor={painel.totais.contatos}
@@ -394,6 +545,22 @@ export function PainelDeInicio({
                 fundo={MARCA.roxo}
                 cor="#ffffff"
               />
+            </Aparece>
+            <Aparece ordem={2}>
+              {anuncios ? (
+                <CartaoDeCusto conectada={anuncios.metaConectada} />
+              ) : (
+                <CartaoDeNumero
+                  titulo={t("Conversas")}
+                  valor={painel.totais.conversas}
+                  href="/app/inbox"
+                  atual={painel.totais.conversas}
+                  anterior={painel.anteriores.conversas}
+                  icone={ChatCircleDots}
+                  fundo={MARCA.azul}
+                  cor="#ffffff"
+                />
+              )}
             </Aparece>
             <Aparece ordem={3}>
               <CartaoDeNumero
@@ -583,20 +750,34 @@ export function PainelDeInicio({
 
             <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
               <TituloDeSecao
-                titulo={t("De onde vieram os leads")}
+                titulo={t("Anúncios que mais trazem leads")}
+                subtitulo={t("Leads do período por anúncio de primeiro contato.")}
                 acao={{ href: "/app/ads/meta", rotulo: t("Ver anúncios") }}
               />
               {painel.origens.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("Nenhum lead novo no período.")}</p>
               ) : (
-                <ul className="flex flex-col gap-3">
-                  {painel.origens.slice(0, 5).map((o) => (
-                    <li
-                      key={`${o.plataforma ?? "organico"}-${o.adId ?? o.anuncio ?? ""}`}
-                      className="flex flex-col gap-1.5"
-                    >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate text-[15px]">
+                <ul className="-mx-2 flex flex-col">
+                  {painel.origens.slice(0, 5).map((o) => {
+                    const pct = Math.round((o.contatos / totalDeLeads) * 100);
+                    const chip =
+                      o.plataforma === null
+                        ? { texto: t("Orgânico"), fundo: "rgb(142 142 147 / 0.16)", cor: MARCA.cinza }
+                        : o.plataforma.startsWith("google")
+                          ? { texto: "GOOGLE", fundo: "rgb(34 211 238 / 0.14)", cor: MARCA.ciano }
+                          : { texto: "META", fundo: "rgb(123 47 247 / 0.18)", cor: "#b69bff" };
+                    return (
+                      <li
+                        key={`${o.plataforma ?? "organico"}-${o.adId ?? o.anuncio ?? ""}`}
+                        className="flex items-center gap-3 border-b border-border/60 px-2 py-2.5 last:border-b-0"
+                      >
+                        <span
+                          className="w-16 shrink-0 rounded-sm px-1.5 py-0.5 text-center text-[10px] font-bold tracking-wide uppercase"
+                          style={{ background: chip.fundo, color: chip.cor }}
+                        >
+                          {chip.texto}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[15px]">
                           {o.plataforma === null
                             ? t("Sem anúncio (orgânico ou indicação)")
                             : (o.anuncio ?? t("Anúncio sem título"))}
@@ -604,23 +785,15 @@ export function PainelDeInicio({
                         <span className="shrink-0 text-[15px] font-semibold tabular-nums">
                           {fmt(o.contatos)}
                         </span>
-                      </span>
-                      <span className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
                         <span
-                          className="block h-full rounded-full transition-all duration-500"
-                          style={{
-                            width: `${Math.max(2, (o.contatos / maiorOrigem) * 100)}%`,
-                            background:
-                              o.plataforma === null
-                                ? MARCA.cinza
-                                : o.plataforma === "google_ads"
-                                  ? MARCA.azul
-                                  : MARCA.lima,
-                          }}
-                        />
-                      </span>
-                    </li>
-                  ))}
+                          className="w-12 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums max-sm:hidden"
+                          title={t("do total")}
+                        >
+                          {pct}%
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>
@@ -668,7 +841,8 @@ export function PainelDeInicio({
                   </h3>
                   <ul className={cn(CARTAO, "flex flex-col overflow-hidden")}>
                     {portas.map((p) => {
-                      const Icone = iconeDe(p.href);
+                      const Icone = iconeDe(p.icone.startsWith("/") ? p.icone : p.href);
+                      const corDaLinha = id === "agencia" ? (COR_DO_LUGAR[p.href] ?? cor) : cor;
                       return (
                         <li key={p.href} className="group/linha">
                           <Link
@@ -676,7 +850,7 @@ export function PainelDeInicio({
                             className="flex items-center gap-3 pl-4 transition-colors hover:bg-surface-elevated"
                           >
                             {Icone && (
-                              <Quadradinho icone={Icone} fundo={cor.fundo} cor={cor.icone} />
+                              <Quadradinho icone={Icone} fundo={corDaLinha.fundo} cor={corDaLinha.icone} />
                             )}
                             <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-border/60 py-3 pr-4 group-last/linha:border-b-0">
                               <span className="flex min-w-0 flex-1 flex-col">

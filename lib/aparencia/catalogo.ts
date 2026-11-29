@@ -144,9 +144,12 @@ export const TEMPLATES: readonly Template[] = [
     fonteTexto: "sistema",
     fonteTitulo: "sistema",
     forma: {
-      ...SEM_RESPIRO,
+      // Menu flotante como la barra lateral de las apps de Mac: tarjeta
+      // separada del borde, con esquinas redondeadas (pedido de Pablo, 29/11).
+      menuRecuoY: "6px", menuRecuoX: "8px", menuRaio: "18px",
+      conteudoRespiro: "0px", conteudoRaio: "0px",
       raios: ["8px", "12px", "16px", "22px"],
-      menuRaioItem: "8px",
+      menuRaioItem: "10px",
       menuDesfoque: "24px",
       indicadorLargura: "3px",
       tituloPeso: "700",

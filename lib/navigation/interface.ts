@@ -46,6 +46,15 @@ export const interfaceSettingsSchema = z
      */
     bloquearAteAssumir: z.boolean().optional(),
     /**
+     * HYPECORE (29/11/2026): o MENU DE AGÊNCIA — sete lugares fixos, sem
+     * cabeçalhos de grupo (Início, Chats, Funil, Agenda, Clientes, Campanhas,
+     * Assistente IA), e o resto atrás de "Mais". Regra da ORGANIZAÇÃO, como a
+     * trava do Inbox: atravessa `combinarInterfaces` sempre vinda da empresa.
+     * Ausente = o menu agrupado de sempre. Não é autorização: cada lugar só
+     * aparece se a porta dele estiver visível para o papel.
+     */
+    menu: z.enum(["agencia"]).optional(),
+    /**
      * A TELA INICIAL (#4864) — por onde a pessoa ENTRA, não o que ela alcança.
      *
      * O menu enxuto já dizia o que aparece; a primeira tela continuava sendo
@@ -181,6 +190,7 @@ export function lerInterface(raw: unknown): {
     // sem esta linha `lerInterface` a descartaria e a organização que ligou a
     // opção a veria desligada depois de qualquer releitura.
     ...(value.bloquearAteAssumir === true ? { bloquearAteAssumir: true } : {}),
+    ...(value.menu === "agencia" ? { menu: "agencia" as const } : {}),
   });
   if (!parsed.success) return { settings: INTERFACE_COMPLETA, needsAdjustment: true };
   return {
@@ -322,8 +332,10 @@ export function combinarInterfaces(daEmpresa: unknown, doVinculo: unknown): Inte
    * o mesmo descuido que a nota do preset logo abaixo descreve para a exceção
    * do módulo ligado.
    */
-  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir"> =
-    sEmpresa.bloquearAteAssumir ? { bloquearAteAssumir: true } : {};
+  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir" | "menu"> = {
+    ...(sEmpresa.bloquearAteAssumir ? { bloquearAteAssumir: true } : {}),
+    ...(sEmpresa.menu === "agencia" ? { menu: "agencia" as const } : {}),
+  };
   const empresa = conjuntoEscolhido(sEmpresa);
   const vinculo = conjuntoEscolhido(sVinculo);
   /**

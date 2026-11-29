@@ -1,3 +1,4 @@
+import { ERRO_CANAL_NAO_OFICIAL, somenteApiOficial } from "./solo-oficial";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -37,6 +38,8 @@ export interface ConnectChannelInput {
  * reutiliza o remoto existente. Nunca exclui uma sessão automaticamente.
  */
 export async function connectWahaChannel(authDb: SupabaseClient, serviceDb: SupabaseClient, waha: Transport, input: ConnectChannelInput): Promise<{ channel: z.infer<typeof channelSchema>; replay: boolean }> {
+  // HYPECORE: somente API oficial. Recusa ANTES de reservar qualquer coisa no banco.
+  if (somenteApiOficial()) throw new ChannelConnectionError(ERRO_CANAL_NAO_OFICIAL, 403);
   if (!z.string().uuid().safeParse(input.idempotencyKey).success) throw new ChannelConnectionError("idempotency_key_required", 422);
   const hash = createHash("sha256").update(JSON.stringify({ display_name: input.displayName ?? null, onboarding: input.onboarding ?? false, restart: input.restart ?? false })).digest("hex");
   const { data, error } = await authDb.rpc("fn_reserve_channel_connection", {

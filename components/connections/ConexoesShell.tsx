@@ -52,7 +52,14 @@ export function ConexoesShell({
   graphParceiro = null,
   bot = null,
   chat = null,
+  soloOficial = false,
 }: {
+  /**
+   * HYPECORE: a instalação só conecta WhatsApp pela API oficial da Meta
+   * (`lib/channels/solo-oficial.ts`). As abas de QR, parceiro, chamada de voz e
+   * Graph parceiro somem, e a aba de entrada passa a ser a oficial.
+   */
+  soloOficial?: boolean;
   wahaConfigured: boolean;
   wacallsConfigured: boolean;
   podeCriarAgenteDeVoz: boolean;
@@ -78,7 +85,7 @@ export function ConexoesShell({
   const router = useRouter();
   const params = useSearchParams();
   const abaParam = params.get("aba");
-  const aba =
+  const abaPedida =
     abaParam === "sociais"
       ? "sociais"
       : abaParam === "oficial"
@@ -96,6 +103,8 @@ export function ConexoesShell({
                 : abaParam === "chat" && chat
                   ? "chat"
                   : "numeros";
+  const ABAS_NAO_OFICIAIS = ["numeros", "parceiro", "voz", "graph"];
+  const aba = soloOficial && ABAS_NAO_OFICIAIS.includes(abaPedida) ? "oficial" : abaPedida;
   const sub = params.get("sub") === "templates" ? "templates" : "conexao";
 
   const irPara = (proximaAba: string, proximaSub?: string): void => {
@@ -121,17 +130,17 @@ export function ConexoesShell({
             a frase custou menos que abrir exceção no gate, e o gate continua
             estrito: o dia em que alguém escrever o nome do provider aqui DE VERDADE,
             ele reprova igual. */}
-        <TabsTrigger value="numeros">{t("Números por QR")}</TabsTrigger>
+        {!soloOficial && <TabsTrigger value="numeros">{t("Números por QR")}</TabsTrigger>}
         <TabsTrigger value="oficial">{t("API Oficial (Meta)")}</TabsTrigger>
         {/* "Provedor parceiro" e não a marca: o rótulo da marca vem do servidor
             (`lib/channels/connect`), porque a tela não pode nomear provider — e
             porque no dia em que houver um segundo parceiro esta aba não muda.
             Aqui fica o CONCEITO; lá dentro o cartão diz de quem se trata. */}
-        <TabsTrigger value="parceiro">{t("Provedor parceiro")}</TabsTrigger>
+        {!soloOficial && <TabsTrigger value="parceiro">{t("Provedor parceiro")}</TabsTrigger>}
         <TabsTrigger value="telefonia">{t("Telefone")}</TabsTrigger>
         <TabsTrigger value="sociais">{t("Redes sociais")}</TabsTrigger>
-        <TabsTrigger value="voz">{t("Chamada de voz")}</TabsTrigger>
-        {graphParceiro && <TabsTrigger value="graph">{graphParceiro.label}</TabsTrigger>}
+        {!soloOficial && <TabsTrigger value="voz">{t("Chamada de voz")}</TabsTrigger>}
+        {graphParceiro && !soloOficial && <TabsTrigger value="graph">{graphParceiro.label}</TabsTrigger>}
         {bot && <TabsTrigger value="bot">{bot.label}</TabsTrigger>}
         {chat && <TabsTrigger value="chat">{chat.label}</TabsTrigger>}
       </TabsList>

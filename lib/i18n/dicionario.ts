@@ -8431,6 +8431,12 @@ export const DICIONARIO: Traducoes = {
   "Por onde seu negócio fala com o cliente. Conecte números por QR ou o número oficial da Meta, e acompanhe a saúde de cada um.": {
     es: "Los canales por los que tu negocio habla con tus clientes. Conecta números por QR o el número oficial de Meta, y da seguimiento a la salud de cada uno.",
   },
+  "Por onde seu negócio fala com o cliente. Conecte o número oficial da Meta e suas redes sociais, e acompanhe a saúde de cada um.": {
+    es: "Los canales por los que tu negocio habla con tus clientes. Conecta el número oficial de Meta y tus redes sociales, y da seguimiento a la salud de cada uno.",
+  },
+  "Esta instalação conecta o WhatsApp somente pela API oficial da Meta.": {
+    es: "Esta instalación conecta WhatsApp solo por la API oficial de Meta.",
+  },
   "Redirecionando…": { es: "Redirigiendo…" },
   "Conectar com Nuvemshop": { es: "Conectar con Nuvemshop" },
   "Nuvemshop desconectada.": { es: "Nuvemshop desconectada." },

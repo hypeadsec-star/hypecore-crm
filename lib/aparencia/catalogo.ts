@@ -129,6 +129,63 @@ const grade = (cor: string) =>
 const SEM_RESPIRO = { menuRecuoY: "0px", menuRecuoX: "0px", menuRaio: "0px", conteudoRespiro: "0px", conteudoRaio: "0px" } as const;
 
 export const TEMPLATES: readonly Template[] = [
+  /**
+   * HYPECORE — a identidade da casa. Negro de firma com o morado elétrico como
+   * cor de ação, lima como sinal (indicador do menu, destaques) e um brilho azul
+   * e ciano no fundo, que vem da marca da agência (#0A74FF). A secundária
+   * (`cor_secundaria`) troca o lima por outra cor sem mexer no resto.
+   */
+  {
+    id: "hypecore",
+    nome: "HYPECORE",
+    categoria: "Marca da casa",
+    descricao:
+      "Negro profundo, morado elétrico nas ações, lima como sinal e um brilho azul no fundo. A identidade HYPECORE: moderna, oscura y limpia.",
+    fonteTexto: "jakarta",
+    fonteTitulo: "jakarta",
+    forma: {
+      ...SEM_RESPIRO,
+      raios: ["6px", "10px", "14px", "20px"],
+      menuRaioItem: "12px",
+      menuDesfoque: "18px",
+      indicadorLargura: "3px",
+      tituloPeso: "700",
+      tituloEspaco: "-0.025em",
+    },
+    cores: {
+      claro: {
+        fundo: "#f6f6f8", superficie: "#ffffff", elevada: "#f0eff5",
+        texto: "#0a0a0a", textoSuave: "#55545f", textoSutil: "#72717c", borda: "#e6e5ec", bordaForte: "#d3d2dc",
+        acento: "#7b2ff7",
+        casca: `radial-gradient(900px 420px at 85% -12%, rgb(123 47 247 / 0.12), transparent 62%), radial-gradient(700px 380px at 0% 110%, rgb(10 116 255 / 0.08), transparent 60%), #f6f6f8`,
+        cascaSutil: `radial-gradient(900px 420px at 85% -12%, rgb(123 47 247 / 0.05), transparent 62%), #f6f6f8`,
+        conteudo: "transparent", conteudoSombra: "none", topo: "rgb(246 246 248 / 0.86)",
+        sombras: sombras("20 12 40", 1.2),
+        menu: {
+          fundo: "#0a0a0a", fundoSolido: "#0a0a0a", texto: "#ededf2", textoSuave: "#8e8d99", borda: "#0a0a0a",
+          ativoFundo: "rgb(123 47 247 / 0.22)", ativoFundoSolido: "#24133f", ativoTexto: "#ffffff",
+          brilho: "inset 0 0 0 1px rgb(155 92 255 / 0.35)", indicador: sec("#ccff00"),
+        },
+      },
+      escuro: {
+        fundo: "#0a0a0a", superficie: "#141416", elevada: "#1a1a1a",
+        texto: "#f4f4f6", textoSuave: "#a3a2ad", textoSutil: "#7e7d88", borda: "#242428", bordaForte: "#323238",
+        acento: "#7b2ff7",
+        casca: `radial-gradient(900px 460px at 88% -14%, rgb(123 47 247 / 0.22), transparent 60%), radial-gradient(700px 420px at -5% 112%, rgb(10 116 255 / 0.14), transparent 60%), radial-gradient(500px 300px at 50% 120%, rgb(34 211 238 / 0.06), transparent 60%), #0a0a0a`,
+        cascaSutil: `radial-gradient(900px 460px at 88% -14%, rgb(123 47 247 / 0.09), transparent 60%), #0a0a0a`,
+        conteudo: "transparent", conteudoSombra: "none", topo: "rgb(10 10 10 / 0.76)",
+        sombras: sombras("0 0 0", 4),
+        menu: {
+          fundo: "rgb(255 255 255 / 0.025)", fundoSolido: "#101012", texto: "#ededf2", textoSuave: "#8b8a96",
+          borda: "rgb(255 255 255 / 0.06)",
+          ativoFundo: "linear-gradient(180deg, rgb(123 47 247 / 0.26), rgb(123 47 247 / 0.10))",
+          ativoFundoSolido: "#21123a", ativoTexto: "#ffffff",
+          brilho: "inset 0 0 0 1px rgb(155 92 255 / 0.32), 0 0 24px -8px rgb(123 47 247 / 0.55)",
+          indicador: sec("#ccff00"),
+        },
+      },
+    },
+  },
   {
     id: "obsidiana",
     nome: "Obsidiana",

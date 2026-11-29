@@ -1,16 +1,11 @@
 name: perf
 
+# HYPECORE (29/11/2026): apagado en el repo privado por decisión de Pablo — gasta
+# minutos de GitHub Actions. Corre a mano (workflow_dispatch). La revisión de cada
+# cambio es .github/workflows/hypecore-ci.yml.
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch: {}
 
-# O GITHUB_TOKEN deste job serve a `actions/checkout` (clone) e a
-# `actions/setup-node` (manifest de `actions/node-versions`, repo público).
-# `pnpm build` é local e o relatório de tamanho é escrita em arquivo do runner
-# (`>> $GITHUB_STEP_SUMMARY`), sem token. Ver o comentário em ci.yml para o
-# porquê de o bloco ficar no topo.
 permissions:
   contents: read
 

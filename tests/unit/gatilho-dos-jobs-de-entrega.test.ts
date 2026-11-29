@@ -64,6 +64,13 @@ const DIR = join(process.cwd(), ".github/workflows");
  * que desliga um job de entrega fica visível em code review.
  */
 const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string }> = {
+  // --- HYPECORE: a revisão ligera de cada cambio -------------------------------
+  "hypecore-ci.yml::revisar": {
+    condicao: null,
+    efeito:
+      "É a única revisão que roda sozinha no repo privado da HYPECORE (as pesadas ficaram " +
+      "só a mano). Desligá-la deixa todo PR sem tipos, lint e testes do que mudou.",
+  },
   // --- a cadeia que leva o conserto até a VPS ---------------------------------
   "release.yml::abrir-pr-de-release": {
     condicao: "github.event_name == 'workflow_dispatch'",

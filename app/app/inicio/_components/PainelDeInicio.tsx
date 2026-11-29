@@ -14,6 +14,7 @@
 import {
   CalendarCheck,
   CaretRight,
+  Compass,
   ChatCircleDots,
   type Icon as PhosphorIcon,
   Trophy,
@@ -157,18 +158,23 @@ function Quadradinho({
   icone: Icone,
   fundo,
   cor,
+  pequeno,
 }: {
   icone: PhosphorIcon;
   fundo: string;
   cor: string;
+  pequeno?: boolean;
 }) {
   return (
     <span
-      className="flex size-8 shrink-0 items-center justify-center rounded-md"
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-md",
+        pequeno ? "size-6 [&>svg]:size-3.5" : "size-8 [&>svg]:size-[18px]",
+      )}
       style={{ background: fundo, color: cor }}
       aria-hidden
     >
-      <Icone className="size-[18px]" weight="fill" />
+      <Icone weight="fill" />
     </span>
   );
 }
@@ -186,7 +192,7 @@ function CartaoDeNumero({
 }: {
   titulo: string;
   valor: number;
-  ajuda: string;
+  ajuda?: string;
   href: string;
   atual: number;
   anterior: number;
@@ -202,30 +208,26 @@ function CartaoDeNumero({
       href={href}
       className={cn(
         CARTAO,
-        "group flex flex-col gap-3 p-4 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]",
+        "group flex min-w-0 flex-col gap-4 p-4 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] md:p-5",
       )}
     >
-      <span className="flex items-center justify-between gap-2">
-        <Quadradinho icone={icone} fundo={fundo} cor={cor} />
-        <CaretRight
-          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium text-muted-foreground">{titulo}</span>
-        <span className="text-4xl font-bold tracking-tight text-text tabular-nums">
-          {contado.toLocaleString(tag)}
+      <span className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-[13px] leading-tight font-medium text-muted-foreground">
+          {titulo}
+        </span>
+        <span className="max-[400px]:hidden">
+          <Quadradinho icone={icone} fundo={fundo} cor={cor} pequeno />
         </span>
       </span>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="text-[32px] leading-none font-bold tracking-tight text-text tabular-nums md:text-4xl">
+        {contado.toLocaleString(tag)}
+      </span>
+      <span
+        className="flex flex-wrap items-center gap-x-2 gap-y-1"
+        title={t("Comparado com o período anterior")}
+      >
         <Tendencia atual={atual} anterior={anterior} />
-        <span
-          className="text-xs text-muted-foreground"
-          title={t("Comparado com o período anterior")}
-        >
-          {ajuda}
-        </span>
+        {ajuda && <span className="truncate text-xs text-muted-foreground">{ajuda}</span>}
       </span>
     </Link>
   );
@@ -287,18 +289,23 @@ function Segmentado<T extends string | number>({
 function TituloDeSecao({
   titulo,
   subtitulo,
-  id,
+  acao,
 }: {
   titulo: string;
   subtitulo?: string;
-  id?: string;
+  acao?: { href: string; rotulo: string };
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <h2 id={id} className="text-lg font-semibold tracking-tight">
-        {titulo}
-      </h2>
-      {subtitulo && <p className="text-sm text-muted-foreground">{subtitulo}</p>}
+    <div className="flex items-baseline justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="text-lg font-semibold tracking-tight">{titulo}</h2>
+        {subtitulo && <p className="truncate text-sm text-muted-foreground">{subtitulo}</p>}
+      </div>
+      {acao && (
+        <Link href={acao.href} className="shrink-0 text-sm font-medium text-accent hover:underline">
+          {acao.rotulo}
+        </Link>
+      )}
     </div>
   );
 }
@@ -316,6 +323,8 @@ export function PainelDeInicio({
   const tag = useTagDeIdioma();
   const [serieVisivel, setSerieVisivel] = useState<"conversas" | "contatos">("conversas");
   const fmt = (n: number) => n.toLocaleString(tag);
+  const [animar, setAnimar] = useState(false);
+  useEffect(() => setAnimar(!menosMovimento()), []);
   const corDaSerie = serieVisivel === "conversas" ? MARCA.roxo : MARCA.lima;
 
   const rotuloDoDia = (dia: string) =>
@@ -333,10 +342,10 @@ export function PainelDeInicio({
   const maiorOrigem = Math.max(1, ...(painel?.origens.map((o) => o.contatos) ?? [1]));
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] md:gap-12 md:px-10 md:pt-12 md:pb-16">
+      <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[34px] leading-tight font-bold tracking-tight">
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-[34px]">
             {nome ? `${t("Olá")}, ${nome}` : t("Início")}
           </h1>
           <p className="text-[15px] text-muted-foreground">
@@ -360,13 +369,12 @@ export function PainelDeInicio({
         <>
           <section
             aria-label={t("Resumo do período")}
-            className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 [&>*]:min-w-0"
           >
             <Aparece ordem={1}>
               <CartaoDeNumero
-                titulo={t("Conversas novas")}
+                titulo={t("Conversas")}
                 valor={painel.totais.conversas}
-                ajuda={t("vs. período anterior")}
                 href="/app/inbox"
                 atual={painel.totais.conversas}
                 anterior={painel.anteriores.conversas}
@@ -377,9 +385,8 @@ export function PainelDeInicio({
             </Aparece>
             <Aparece ordem={2}>
               <CartaoDeNumero
-                titulo={t("Leads novos")}
+                titulo={t("Leads")}
                 valor={painel.totais.contatos}
-                ajuda={`${fmt(painel.totais.contatosDeAnuncio)} ${t("de anúncios")}`}
                 href="/app/contacts"
                 atual={painel.totais.contatos}
                 anterior={painel.anteriores.contatos}
@@ -390,9 +397,8 @@ export function PainelDeInicio({
             </Aparece>
             <Aparece ordem={3}>
               <CartaoDeNumero
-                titulo={t("Citas agendadas")}
+                titulo={t("Citas")}
                 valor={painel.totais.citas}
-                ajuda={t("vs. período anterior")}
                 href="/app/agenda"
                 atual={painel.totais.citas}
                 anterior={painel.anteriores.citas}
@@ -403,9 +409,8 @@ export function PainelDeInicio({
             </Aparece>
             <Aparece ordem={4}>
               <CartaoDeNumero
-                titulo={t("Clientes ganhos")}
+                titulo={t("Clientes")}
                 valor={painel.totais.ganhos}
-                ajuda={t("vs. período anterior")}
                 href="/app/kanban"
                 atual={painel.totais.ganhos}
                 anterior={painel.anteriores.ganhos}
@@ -416,13 +421,10 @@ export function PainelDeInicio({
             </Aparece>
           </section>
 
-          <Aparece ordem={5} className="grid gap-4 lg:grid-cols-3">
-            <section className={cn(CARTAO, "flex flex-col gap-4 p-5 lg:col-span-2")}>
+          <Aparece ordem={5} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6 lg:col-span-2")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <TituloDeSecao
-                  titulo={t("Movimento por dia")}
-                  subtitulo={t("Passe o dedo ou o mouse sobre o gráfico para ver cada dia.")}
-                />
+                <TituloDeSecao titulo={t("Movimento por dia")} />
                 <div className="w-full sm:w-56">
                   <Segmentado
                     rotulo={t("Movimento por dia")}
@@ -433,7 +435,7 @@ export function PainelDeInicio({
                   />
                 </div>
               </div>
-              <div className="h-56 w-full lg:h-auto lg:min-h-56 lg:flex-1">
+              <div className="h-44 w-full md:h-56 lg:h-auto lg:min-h-56 lg:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={painel.serie} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
                     <CartesianGrid
@@ -475,6 +477,7 @@ export function PainelDeInicio({
                     />
                     <Bar
                       dataKey={serieVisivel}
+                      isAnimationActive={animar}
                       fill={corDaSerie}
                       radius={[6, 6, 6, 6]}
                       maxBarSize={14}
@@ -484,16 +487,16 @@ export function PainelDeInicio({
               </div>
             </section>
 
-            <section className={cn(CARTAO, "flex flex-col gap-3 p-5")}>
+            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-4 p-5 md:p-6")}>
               <TituloDeSecao
                 titulo={t("Próximas citas")}
-                subtitulo={t("Os diagnósticos e reuniões que vêm aí.")}
+                acao={{ href: "/app/agenda", rotulo: t("Ver todas") }}
               />
               {painel.proximasCitas.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("Nenhuma cita marcada.")}</p>
               ) : (
                 <ul className="-mx-2 flex flex-col">
-                  {painel.proximasCitas.map((c) => (
+                  {painel.proximasCitas.slice(0, 3).map((c) => (
                     <li key={c.id} className="border-b border-border/60 last:border-b-0">
                       <Link
                         href="/app/agenda"
@@ -538,15 +541,11 @@ export function PainelDeInicio({
             </section>
           </Aparece>
 
-          <Aparece ordem={6} className="grid gap-4 lg:grid-cols-2">
-            <section className={cn(CARTAO, "flex flex-col gap-4 p-5")}>
+          <Aparece ordem={6} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
               <TituloDeSecao
                 titulo={t("Seu funil hoje")}
-                subtitulo={
-                  painel.funil
-                    ? `${painel.funil.nome} · ${t("toque numa etapa para abrir")}`
-                    : t("Ainda não há funil.")
-                }
+                subtitulo={painel.funil ? painel.funil.nome : t("Ainda não há funil.")}
               />
               {painel.funil && (
                 <ul className="-mx-2 flex flex-col">
@@ -582,16 +581,16 @@ export function PainelDeInicio({
               )}
             </section>
 
-            <section className={cn(CARTAO, "flex flex-col gap-4 p-5")}>
+            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
               <TituloDeSecao
                 titulo={t("De onde vieram os leads")}
-                subtitulo={t("O anúncio em que cada lead clicou antes de escrever.")}
+                acao={{ href: "/app/ads/meta", rotulo: t("Ver anúncios") }}
               />
               {painel.origens.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("Nenhum lead novo no período.")}</p>
               ) : (
                 <ul className="flex flex-col gap-3">
-                  {painel.origens.slice(0, 6).map((o) => (
+                  {painel.origens.slice(0, 5).map((o) => (
                     <li
                       key={`${o.plataforma ?? "organico"}-${o.adId ?? o.anuncio ?? ""}`}
                       className="flex flex-col gap-1.5"
@@ -624,13 +623,6 @@ export function PainelDeInicio({
                   ))}
                 </ul>
               )}
-              <Link
-                href="/app/ads/meta"
-                className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
-              >
-                {t("Ver gasto e resultados dos anúncios")}
-                <CaretRight className="size-3.5" aria-hidden />
-              </Link>
             </section>
           </Aparece>
 
@@ -647,13 +639,26 @@ export function PainelDeInicio({
       )}
 
       {mapa.length > 0 && (
-        <section aria-labelledby="mapa-do-menu" className="flex flex-col gap-4">
-          <TituloDeSecao
-            id="mapa-do-menu"
-            titulo={t("Para que serve cada seção")}
-            subtitulo={t("O mapa do menu, em uma frase por botão.")}
-          />
-          <div className="grid gap-x-4 gap-y-6 md:grid-cols-2">
+        <details className="group/mapa">
+          <summary
+            className={cn(
+              CARTAO,
+              "flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:bg-surface-elevated md:p-5 [&::-webkit-details-marker]:hidden",
+            )}
+          >
+            <Quadradinho icone={Compass} fundo={MARCA.azul} cor="#ffffff" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[15px] font-semibold">{t("Para que serve cada seção")}</span>
+              <span className="text-[13px] text-muted-foreground">
+                {t("O mapa do menu, em uma frase por botão.")}
+              </span>
+            </span>
+            <CaretRight
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-open/mapa:rotate-90"
+              aria-hidden
+            />
+          </summary>
+          <div className="mt-6 grid gap-x-5 gap-y-6 md:grid-cols-2">
             {[...grupos.entries()].map(([grupo, { id, portas }]) => {
               const cor = COR_DO_GRUPO[id] ?? { fundo: MARCA.cinza, icone: "#ffffff" };
               return (
@@ -694,7 +699,7 @@ export function PainelDeInicio({
               );
             })}
           </div>
-        </section>
+        </details>
       )}
     </div>
   );

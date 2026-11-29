@@ -35,4 +35,7 @@ export const TEXTOS_INICIO = {
   "toque numa etapa para abrir": { es: "toca una etapa para abrirla" },
   "vs. período anterior": { es: "vs. período anterior" },
   "Seu número de WhatsApp pela API oficial da Meta, com saúde da conexão e templates.": { es: "Tu número de WhatsApp por la API oficial de Meta, con el estado de la conexión y las plantillas." },
+  "Ver todas": { es: "Ver todas" },
+  "Ver anúncios": { es: "Ver anuncios" },
+  "Citas": { es: "Citas" },
 };

@@ -18,6 +18,7 @@ export const CHAVES_DE_FONTE = [
   "source-serif",
   "fraunces",
   "jetbrains-mono",
+  "sistema",
 ] as const;
 
 export type ChaveDeFonte = (typeof CHAVES_DE_FONTE)[number];
@@ -36,6 +37,12 @@ export const FONTES: Readonly<Record<ChaveDeFonte, { readonly nome: string; read
   "jetbrains-mono": {
     nome: "JetBrains Mono",
     pilha: "var(--fonte-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
+  },
+  // HYPECORE: a fonte do próprio aparelho. No iPhone e no Mac é a San Francisco
+  // (a letra dos apps da Apple); fora deles cai na Plus Jakarta versionada.
+  sistema: {
+    nome: "Sistema do aparelho",
+    pilha: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--fonte-jakarta), ${SEM_SERIFA}`,
   },
 };
 

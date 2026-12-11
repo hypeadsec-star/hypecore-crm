@@ -3,6 +3,9 @@
  * (`lib/aparencia/catalogo.ts`). Nenhum dado ou nome empresarial.
  */
 export const TEXTOS_APARENCIA = {
+  "Marca da casa": { es: "Marca de la casa" },
+  "Inspirado nos apps da Apple: preto puro, cartões em cinza grafite, cantos generosos, a letra do próprio aparelho e o roxo HYPECORE só onde há ação. Lima como sinal.": { es: "Inspirado en las apps de Apple: negro puro, tarjetas en gris grafito, esquinas generosas, la letra del propio dispositivo y el morado HYPECORE solo donde hay acción. Lima como señal." },
+  "Sistema do aparelho": { es: "Sistema del dispositivo" },
   "Aparência": { es: "Apariencia" },
   "Escolha o visual do sistema para toda a sua equipe. O template muda só a aparência: nenhuma tela, regra ou dado muda.": { es: "Elige el aspecto del sistema para todo tu equipo. La plantilla cambia solo la apariencia: ninguna pantalla, regla ni dato cambia." },
   "O template visual do sistema: fundo, menu, tipografia, cantos e densidade.": { es: "La plantilla visual del sistema: fondo, menú, tipografía, esquinas y densidad." },

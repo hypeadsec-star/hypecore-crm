@@ -184,6 +184,16 @@ export const NAV_CATALOG = [
   },
   // ---- Atendimento — onde o operador passa o dia ----
   {
+    // HYPECORE: a primeira tela. Números do período, funil, origem dos leads
+    // por anúncio, próximas citas e o mapa do menu em palavras simples.
+    href: "/app/inicio",
+    label: "Início",
+    description: "O resumo do negócio: conversas, leads, citas, funil e de qual anúncio veio cada lead.",
+    icon: "Gauge",
+    group: "atendimento",
+    sidebar: true,
+  },
+  {
     href: "/app/inbox",
     label: "Inbox",
     description: "As conversas de WhatsApp, com você e a IA atendendo lado a lado.",

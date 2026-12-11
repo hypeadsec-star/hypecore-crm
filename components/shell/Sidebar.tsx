@@ -22,6 +22,8 @@ import {
   classeDoItem,
 } from "@/lib/navigation/classes-estaveis";
 import { usePrefetchPorIntencao } from "@/hooks/navigation/prefetchPorIntencao";
+import { destinosDaInterface } from "@/lib/navigation/interface";
+import { lugarEstaAtivo, menuDeAgencia } from "@/lib/navigation/menu-de-agencia";
 
 const CHAVE_GRUPOS_FECHADOS = "sidebar-grupos-fechados";
 
@@ -83,6 +85,30 @@ export function SidebarContent({
    * e uma tag de exemplo aqui é indistinguível de um link de verdade para ela.
    */
   const ajuda = grupoDoRodape?.items.find((d) => d.href === "/app/ajuda");
+
+  /**
+   * HYPECORE — menu de agência (`interface_settings.menu === "agencia"`): sete
+   * lugares sem cabeçalho de grupo e o resto atrás de "Mais". As portas
+   * visíveis são as MESMAS que o menu agrupado usaria; aqui só muda o desenho.
+   */
+  const agencia = activeOrg?.interface_settings?.menu === "agencia";
+  const menuAg = agencia
+    ? menuDeAgencia(
+        grupos.flatMap((g) => g.items),
+        new Set(
+          destinosDaInterface(
+            activeOrg?.interface_settings,
+            user.is_platform_admin && !user.support,
+            activeOrg?.role ?? null,
+            activeOrg?.modulos_ligados ?? [],
+            activeOrg?.capacidades_ligadas ?? [],
+          ).map((d) => d.href),
+        ),
+      )
+    : null;
+  const hubsDoMais = agencia
+    ? grupos.flatMap((g) => (g.group.hub && g.group.id !== "ia" ? [g.group.hub] : []))
+    : [];
 
   /**
    * Grupo fechado é preferência POR NAVEGADOR, não por conta: começa vazio (tudo
@@ -330,6 +356,117 @@ export function SidebarContent({
         cada destino continuam os mesmos: a regra do hub vale para destino novo,
         e nenhum destino novo apareceu aqui.
       */}
+      {menuAg ? (
+        <nav
+          className="flex-1 overflow-y-auto px-2 py-2"
+          aria-label={t("Navegação principal")}
+          data-menu="agencia"
+        >
+          <ul className="space-y-0.5">
+            {menuAg.lugares.map((lugar) => {
+              const ativo = lugarEstaAtivo(lugar, pathname);
+              const Icon = lugar.destino.icon;
+              return (
+                <li key={lugar.href}>
+                  <Link
+                    href={lugar.href}
+                    {...intencao(lugar.href)}
+                    title={collapsed ? t(lugar.rotulo) : undefined}
+                    aria-current={ativo ? "page" : undefined}
+                    onClick={onNavigate}
+                    className={cn(
+                      classeDoItem(lugar.href),
+                      ativo && CLASSE_DO_ITEM_ATIVO,
+                      "relative flex items-center gap-3 rounded-md px-3 py-2 text-[15px] transition-colors",
+                      ativo
+                        ? "bg-accent font-semibold text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                      collapsed && "justify-center px-2",
+                    )}
+                  >
+                    <Icon size={20} weight={ativo ? "fill" : "regular"} aria-hidden />
+                    {!collapsed && <span className="truncate">{t(lugar.rotulo)}</span>}
+                    {lugar.destino.contador === "fila" && <ContadorDaFila compacto={collapsed} />}
+                    {lugar.destino.contador === "tarefas" && <ContadorDeTarefas compacto={collapsed} />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {(menuAg.mais.length > 0 || hubsDoMais.length > 0) && (
+            <details className="group/mais mt-4" open={collapsed || undefined}>
+              <summary
+                className={cn(
+                  "flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground [&::-webkit-details-marker]:hidden",
+                  collapsed && "sr-only",
+                )}
+              >
+                {t("Mais")}
+                <CaretDown
+                  size={12}
+                  weight="bold"
+                  className="shrink-0 text-text-subtle transition-transform group-open/mais:rotate-0 -rotate-90"
+                  aria-hidden
+                />
+              </summary>
+              <ul className="mt-1 space-y-0.5">
+                {menuAg.mais.map((item) => {
+                  const ativo = pathname === item.href || pathname.startsWith(item.href + "/");
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        {...intencao(item.href)}
+                        title={collapsed ? t(item.label) : undefined}
+                        aria-current={ativo ? "page" : undefined}
+                        onClick={onNavigate}
+                        className={cn(
+                          classeDoItem(item.href),
+                          ativo && CLASSE_DO_ITEM_ATIVO,
+                          "relative flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
+                          ativo
+                            ? "bg-accent text-accent-foreground"
+                            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                          collapsed && "justify-center px-2",
+                        )}
+                      >
+                        <Icon size={18} weight={ativo ? "fill" : "regular"} aria-hidden />
+                        {!collapsed && <span className="truncate">{t(item.label)}</span>}
+                        {item.contador === "casos" && <ContadorDeCasos compacto={collapsed} />}
+                        {item.contador === "tarefas" && <ContadorDeTarefas compacto={collapsed} />}
+                      </Link>
+                    </li>
+                  );
+                })}
+                {hubsDoMais.map((hub) => (
+                  <li key={hub.href}>
+                    <Link
+                      href={hub.href}
+                      {...intencao(hub.href)}
+                      title={collapsed ? t(hub.label) : undefined}
+                      aria-current={pathname === hub.href ? "page" : undefined}
+                      onClick={onNavigate}
+                      className={cn(
+                        classeDoItem(hub.href),
+                        pathname === hub.href && CLASSE_DO_ITEM_ATIVO,
+                        "flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
+                        pathname === hub.href
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                        collapsed && "justify-center px-2",
+                      )}
+                    >
+                      <ArrowRight size={18} aria-hidden />
+                      {!collapsed && <span className="truncate">{t(hub.label)}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </nav>
+      ) : (
       <nav
         className="flex-1 space-y-2 overflow-y-auto px-2 py-1"
         aria-label={t("Navegação principal")}
@@ -453,12 +590,13 @@ export function SidebarContent({
           );
         })}
       </nav>
+      )}
       <div className={cn("border-t px-2 py-1 nav-grupo", classeDoGrupo(GRUPO_NO_RODAPE))}>
         {rodape && (
           <Link
             href={rodape.href}
             {...intencao(rodape.href)}
-            title={collapsed ? t(rodape.label) : undefined}
+            title={collapsed ? t(agencia ? "Ajustes" : rodape.label) : undefined}
             aria-current={pathname.startsWith(rodape.href) ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
@@ -472,7 +610,9 @@ export function SidebarContent({
             )}
           >
             <Gear size={18} aria-hidden />
-            {!collapsed && <span className="truncate">{t(rodape.label)}</span>}
+            {!collapsed && (
+              <span className="truncate">{t(agencia ? "Ajustes" : rodape.label)}</span>
+            )}
           </Link>
         )}
         {ajuda && (

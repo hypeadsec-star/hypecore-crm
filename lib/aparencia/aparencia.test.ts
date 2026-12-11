@@ -133,11 +133,11 @@ describe("cssDaCorSecundaria", () => {
   });
 });
 
-describe("catálogo — os 10 templates", () => {
-  it("são dez, com id único no formato de atributo", () => {
-    expect(TEMPLATES).toHaveLength(10);
+describe("catálogo — os 11 templates (10 de fábrica + HYPECORE)", () => {
+  it("são onze, com id único no formato de atributo", () => {
+    expect(TEMPLATES).toHaveLength(11);
     const ids = TEMPLATES.map((t) => t.id);
-    expect(new Set(ids).size).toBe(10);
+    expect(new Set(ids).size).toBe(11);
     for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9-]{1,31}$/);
   });
 

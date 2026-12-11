@@ -1,3 +1,8 @@
+import {
+  ERRO_CANAL_NAO_OFICIAL,
+  MENSAGEM_CANAL_NAO_OFICIAL,
+  somenteApiOficial,
+} from "@/lib/channels/solo-oficial";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * GET  /api/v1/channels/partner — estado da conexão por credencial + o que colar no provedor.
@@ -114,6 +119,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const authz = await requireRole("admin", { requestId, resource: "channels_partner" });
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
+  // HYPECORE: somente API oficial da Meta (ver lib/channels/solo-oficial.ts).
+  if (somenteApiOficial()) {
+    return fail(ERRO_CANAL_NAO_OFICIAL, t(MENSAGEM_CANAL_NAO_OFICIAL), 403, { requestId });
+  }
   const orgId = authz.org.orgId;
 
   const parsed = conectarSchema.safeParse(await req.json().catch(() => null));

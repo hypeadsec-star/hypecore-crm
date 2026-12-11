@@ -7,6 +7,7 @@ import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
 import { GavetaDeNavegacao } from "@/components/shell/MobileSidebar";
 import { useAuth } from "@/hooks/auth/AuthProvider";
+import { LUGARES_DA_AGENCIA } from "@/lib/navigation/menu-de-agencia";
 import { useT } from "@/hooks/i18n/useT";
 import { sidebarGroups, type NavDestination } from "@/lib/navigation/registry";
 import { usePecaDoRodape, type PecaDoRodape } from "@/lib/ui/rodape-ocupado";
@@ -68,7 +69,10 @@ export const BARRA_INFERIOR: PecaDoRodape = {
  * a Agenda —, e uma barra com um buraco no meio é pior que uma barra com outra
  * aba. Contatos e Casos entram nessa ordem como reserva.
  */
+// HYPECORE: Início abre a barra — é a tela de números que se confere no
+// caminho, e por isso ocupa a vaga que era de Desempenho (que segue como reserva).
 const PREFERIDAS = [
+  "/app/inicio",
   "/app/inbox",
   "/app/kanban",
   "/app/agenda",
@@ -78,6 +82,12 @@ const PREFERIDAS = [
 ] as const;
 
 const VAGAS = 4;
+
+/** No menu de agência (HYPECORE) a aba leva o nome do lugar: Inbox vira Chats. */
+function rotuloDaAba(aba: NavDestination, agencia: boolean): string {
+  if (!agencia) return aba.label;
+  return LUGARES_DA_AGENCIA.find((l) => l.href === aba.href)?.rotulo ?? aba.label;
+}
 
 /**
  * Barra de abas do rodapé no celular.
@@ -130,6 +140,7 @@ export function BarraInferior() {
   // tela para repetir o hambúrguer que já está na barra de cima. Acontece com
   // papel `viewer` numa instalação com quase tudo desligado.
   if (abas.length === 0) return null;
+  const agencia = activeOrg?.interface_settings?.menu === "agencia";
 
   return (
     <nav
@@ -178,7 +189,7 @@ export function BarraInferior() {
               >
                 <Icone size={22} weight={aqui ? "fill" : "regular"} aria-hidden />
                 <span className="w-full truncate text-center text-[10px] leading-tight">
-                  {t(aba.label)}
+                  {t(rotuloDaAba(aba, agencia))}
                 </span>
                 {/*
                   `compacto` desenha o contador como um PONTO de 8px absoluto, em

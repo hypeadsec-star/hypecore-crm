@@ -235,3 +235,9 @@ const { esquecerTudo } = await import("@/lib/auth/cache-curto");
 beforeEach(() => {
   esquecerTudo();
 });
+
+// HYPECORE: a instalação recusa canais não oficiais por padrão
+// (`lib/channels/solo-oficial.ts`). A suíte herdada do DeskcommCRM testa ESSES
+// transportes, então eles ficam religados aqui. A trava em si é provada com a
+// variável apagada em `lib/channels/solo-oficial.test.ts`.
+process.env.HYPECORE_PERMITIR_CANAIS_NAO_OFICIAIS ??= "true";

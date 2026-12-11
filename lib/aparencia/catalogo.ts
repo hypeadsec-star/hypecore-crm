@@ -129,6 +129,66 @@ const grade = (cor: string) =>
 const SEM_RESPIRO = { menuRecuoY: "0px", menuRecuoX: "0px", menuRaio: "0px", conteudoRespiro: "0px", conteudoRaio: "0px" } as const;
 
 export const TEMPLATES: readonly Template[] = [
+  /**
+   * HYPECORE — a identidade da casa. Negro de firma com o morado elétrico como
+   * cor de ação, lima como sinal (indicador do menu, destaques) e um brilho azul
+   * e ciano no fundo, que vem da marca da agência (#0A74FF). A secundária
+   * (`cor_secundaria`) troca o lima por outra cor sem mexer no resto.
+   */
+  {
+    id: "hypecore",
+    nome: "HYPECORE",
+    categoria: "Marca da casa",
+    descricao:
+      "Inspirado nos apps da Apple: preto puro, cartões em cinza grafite, cantos generosos, a letra do próprio aparelho e o roxo HYPECORE só onde há ação. Lima como sinal.",
+    fonteTexto: "sistema",
+    fonteTitulo: "sistema",
+    forma: {
+      // Menu flotante como la barra lateral de las apps de Mac: tarjeta
+      // separada del borde, con esquinas redondeadas (pedido de Pablo, 29/11).
+      menuRecuoY: "6px", menuRecuoX: "8px", menuRaio: "18px",
+      conteudoRespiro: "0px", conteudoRaio: "0px",
+      raios: ["8px", "12px", "16px", "22px"],
+      menuRaioItem: "10px",
+      menuDesfoque: "24px",
+      indicadorLargura: "3px",
+      tituloPeso: "700",
+      tituloEspaco: "-0.022em",
+    },
+    cores: {
+      claro: {
+        fundo: "#f2f2f7", superficie: "#ffffff", elevada: "#f7f7fa",
+        texto: "#1d1d1f", textoSuave: "#636366", textoSutil: "#8a8a8e", borda: "#e5e5ea", bordaForte: "#d1d1d6",
+        acento: "#7b2ff7",
+        casca: `radial-gradient(900px 420px at 85% -12%, rgb(123 47 247 / 0.06), transparent 62%), #f2f2f7`,
+        cascaSutil: "#f2f2f7",
+        conteudo: "transparent", conteudoSombra: "none", topo: "rgb(242 242 247 / 0.78)",
+        sombras: sombras("0 0 0", 0.8),
+        menu: {
+          fundo: "rgb(246 246 248 / 0.82)", fundoSolido: "#f6f6f8", texto: "#1d1d1f", textoSuave: "#636366",
+          borda: "rgb(0 0 0 / 0.06)",
+          ativoFundo: "rgb(0 0 0 / 0.07)", ativoFundoSolido: "#e9e9ee", ativoTexto: "#1d1d1f",
+          brilho: "none", indicador: sec("#7b2ff7"),
+        },
+      },
+      escuro: {
+        fundo: "#000000", superficie: "#1c1c1e", elevada: "#2c2c2e",
+        texto: "#f5f5f7", textoSuave: "#a1a1a6", textoSutil: "#8e8e93", borda: "#38383a", bordaForte: "#48484a",
+        acento: "#7b2ff7",
+        casca: `radial-gradient(1000px 480px at 90% -16%, rgb(123 47 247 / 0.14), transparent 60%), radial-gradient(700px 420px at -5% 115%, rgb(10 116 255 / 0.08), transparent 60%), #000000`,
+        cascaSutil: `radial-gradient(1000px 480px at 90% -16%, rgb(123 47 247 / 0.06), transparent 60%), #000000`,
+        conteudo: "transparent", conteudoSombra: "none", topo: "rgb(0 0 0 / 0.72)",
+        sombras: sombras("0 0 0", 4),
+        menu: {
+          fundo: "rgb(28 28 30 / 0.72)", fundoSolido: "#1c1c1e", texto: "#f5f5f7", textoSuave: "#98989d",
+          borda: "rgb(255 255 255 / 0.08)",
+          ativoFundo: "rgb(255 255 255 / 0.10)", ativoFundoSolido: "#3a3a3c", ativoTexto: "#ffffff",
+          brilho: "none",
+          indicador: sec("#ccff00"),
+        },
+      },
+    },
+  },
   {
     id: "obsidiana",
     nome: "Obsidiana",

@@ -201,8 +201,8 @@ describe("acolhida: um workflow privilegiado que não toca no código do fork", 
     ).toEqual([]);
   });
 
-  it("dispara só em `opened`, e só em `pull_request_target`", () => {
-    expect(mapeamento("on", 0)).toEqual(["pull_request_target:", "types: [opened]"]);
+  it("HYPECORE: no repo privado a acolhida só roda à mão (não há forks a acolher)", () => {
+    expect(mapeamento("on", 0)).toEqual(["workflow_dispatch: {}"]);
   });
 
   it("só acolhe PR de fork, e não fala pelos forks deste repositório", () => {

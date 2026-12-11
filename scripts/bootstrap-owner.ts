@@ -63,6 +63,23 @@ const APP_LOCALE = (IDIOMAS_SERVIDOS as readonly string[]).includes(
   ? (env.APP_LOCALE as string).trim()
   : "pt-BR";
 
+/**
+ * HYPECORE: fuso e moeda da organização no nascimento (`APP_TIMEZONE`,
+ * `APP_CURRENCY`). Opcionais: ausentes ou inválidos, a coluna fica com o padrão
+ * do banco. Para o Equador: `APP_TIMEZONE=America/Guayaquil` e `APP_CURRENCY=USD`.
+ */
+const APP_TIMEZONE = (() => {
+  const v = (env.APP_TIMEZONE ?? "").trim();
+  if (!v) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: v });
+    return v;
+  } catch {
+    return null;
+  }
+})();
+const APP_CURRENCY = /^[A-Z]{3}$/.test((env.APP_CURRENCY ?? "").trim()) ? (env.APP_CURRENCY as string).trim() : null;
+
 if (!SUPABASE_URL || !SERVICE_ROLE) {
   throw new Error("Faltam NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.");
 }
@@ -124,6 +141,8 @@ async function ensureOrg(ownerId: string): Promise<string> {
       display_name: ORG_NAME,
       legal_name: ORG_NAME,
       locale: APP_LOCALE,
+      ...(APP_TIMEZONE ? { timezone: APP_TIMEZONE } : {}),
+      ...(APP_CURRENCY ? { currency: APP_CURRENCY } : {}),
       created_by: ownerId,
     } as never)
     .select("id")

@@ -59,10 +59,13 @@ export async function atualizarInterfaceDaEmpresa(input: InterfaceSettings): Pro
   // desligaria a trava em silêncio (o editor do menu monta o objeto do zero) ou a
   // religaria depois de alguém tê-la desligado no cartão do Inbox. Por isso o
   // valor do input é descartado SEMPRE, presente ou ausente, e o gravado fica.
-  const { bloquearAteAssumir: _doInput, ...menu } = parsed.data;
+  // O menu de agência (HYPECORE) segue a mesma regra da trava: o editor de
+  // portas não o grava; vale o que já estava salvo.
+  const { bloquearAteAssumir: _doInput, menu: _menuDoInput, ...menu } = parsed.data;
   return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => ({
     ...menu,
     ...(travaGravada(gravada) ? { bloquearAteAssumir: true } : {}),
+    ...(menuDeAgenciaGravado(gravada) ? { menu: "agencia" as const } : {}),
   }));
 }
 
@@ -93,6 +96,34 @@ export async function atualizarBloqueioAteAssumir(ligado: boolean): Promise<Inte
     const { bloquearAteAssumir: _anterior, ...menu } = lerInterface(gravada).settings;
     return entrada.data ? { ...menu, bloquearAteAssumir: true } : menu;
   });
+}
+
+/**
+ * Liga e desliga o menu de agência (HYPECORE), e SÓ ele — mesmos gates e mesmo
+ * desenho de `atualizarBloqueioAteAssumir`: lê o gravado e troca só a chave.
+ */
+export async function atualizarMenuDeAgencia(ligado: boolean): Promise<InterfaceDaEmpresaResult> {
+  const entrada = z.boolean().safeParse(ligado);
+  if (!entrada.success) return { ok: false, error: "validation_failed" };
+
+  const authUser = await loadAuthUser();
+  if (!authUser) return { ok: false, error: "unauthenticated" };
+  if (supportWriteError(authUser.support)) return { ok: false, error: "forbidden" };
+  const activeOrg = await resolveActiveOrg(authUser);
+  if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
+  if (!podeAdministrarEmpresa(authUser, activeOrg)) {
+    return { ok: false, error: "forbidden_role" };
+  }
+  if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
+
+  return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => {
+    const { menu: _anterior, ...resto } = lerInterface(gravada).settings;
+    return entrada.data ? { ...resto, menu: "agencia" } : resto;
+  });
+}
+
+function menuDeAgenciaGravado(raw: unknown): boolean {
+  return typeof raw === "object" && raw !== null && (raw as Record<string, unknown>).menu === "agencia";
 }
 
 function travaGravada(raw: unknown): boolean {

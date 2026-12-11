@@ -39,6 +39,7 @@ import { TEXTOS_AGENDA_CONFIGURACAO } from "./agenda-configuracao";
 import { TEXTOS_AGENDA_SERVICOS } from "./agenda-servicos";
 import { TEXTOS_PAINEL_GOOGLE_ADS } from "./painel-google-ads";
 import { TEXTOS_APARENCIA } from "./aparencia";
+import { TEXTOS_INICIO } from "./inicio";
 import { TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM } from "./prospeccao-arquivo-da-abordagem";
 import { TEXTOS_CONTRATACAO } from "./contratacao";
 import { TEXTOS_MCP_AGENTES } from "./mcp-agentes";
@@ -196,6 +197,7 @@ export const DICIONARIO: Traducoes = {
   "Canais fora do ar": { es: "Canales fuera de línea" },
   "Este relatório foi salvo num formato que esta versão não sabe desenhar.": { es: "Este informe se guardó en un formato que esta versión no sabe mostrar." },
   ...TEXTOS_APARENCIA,
+  ...TEXTOS_INICIO,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,
   "Grupo de anúncios": { es: "Grupo de anuncios" },
   "Palavra-chave": { es: "Palabra clave" },
@@ -8430,6 +8432,12 @@ export const DICIONARIO: Traducoes = {
   // ─── Conexões / Integrações ───
   "Por onde seu negócio fala com o cliente. Conecte números por QR ou o número oficial da Meta, e acompanhe a saúde de cada um.": {
     es: "Los canales por los que tu negocio habla con tus clientes. Conecta números por QR o el número oficial de Meta, y da seguimiento a la salud de cada uno.",
+  },
+  "Por onde seu negócio fala com o cliente. Conecte o número oficial da Meta e suas redes sociais, e acompanhe a saúde de cada um.": {
+    es: "Los canales por los que tu negocio habla con tus clientes. Conecta el número oficial de Meta y tus redes sociales, y da seguimiento a la salud de cada uno.",
+  },
+  "Esta instalação conecta o WhatsApp somente pela API oficial da Meta.": {
+    es: "Esta instalación conecta WhatsApp solo por la API oficial de Meta.",
   },
   "Redirecionando…": { es: "Redirigiendo…" },
   "Conectar com Nuvemshop": { es: "Conectar con Nuvemshop" },

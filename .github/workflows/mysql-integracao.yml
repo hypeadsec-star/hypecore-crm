@@ -2,19 +2,11 @@ name: mysql-integracao
 
 # Integração do dialeto MySQL com um MySQL 8 de verdade, e a checagem de que o
 # standalone do app leva o mysql2. INFORMATIVO: não é status check obrigatório.
+# HYPECORE (29/11/2026): apagado en el repo privado por decisión de Pablo — gasta
+# minutos de GitHub Actions. Corre a mano (workflow_dispatch). La revisión de cada
+# cambio es .github/workflows/hypecore-ci.yml.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "lib/external-db/**"
-      - "tests/mysql/**"
-      - "scripts/verificar-standalone-mysql.mjs"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "next.config.ts"
-      - "vitest.mysql.config.ts"
-      - ".github/workflows/mysql-integracao.yml"
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read

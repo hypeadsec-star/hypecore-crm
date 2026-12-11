@@ -18,13 +18,12 @@ name: vigia-de-colisao
 #
 # De hora em hora é ruído; de 6 em 6 horas é tarde para uma fila que vira em um
 # dia. 2h é o meio-termo declarado, não medido — e o custo é um job de segundos.
+# HYPECORE (29/11/2026): apagado en el repo privado por decisión de Pablo — gasta
+# minutos de GitHub Actions. Corre a mano (workflow_dispatch). La revisión de cada
+# cambio es .github/workflows/hypecore-ci.yml.
 on:
-  schedule:
-    - cron: "17 */2 * * *"
   workflow_dispatch: {}
 
-# `pull-requests: write` é o mínimo que comenta e rotula. Sem o bloco, o token
-# herdaria o default do REPOSITÓRIO, que vive fora do repo e muda num clique.
 permissions:
   contents: read
   pull-requests: write

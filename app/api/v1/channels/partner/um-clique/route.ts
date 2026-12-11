@@ -11,6 +11,11 @@
  * (conectar move dinheiro: o número entra na fatura do provedor da instalação),
  * verificação em duas etapas, limite de tentativas — e a auditoria.
  */
+import {
+  ERRO_CANAL_NAO_OFICIAL,
+  MENSAGEM_CANAL_NAO_OFICIAL,
+  somenteApiOficial,
+} from "@/lib/channels/solo-oficial";
 import { randomUUID } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -67,6 +72,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const authz = await requireRole("admin", { requestId, resource: "channels_partner" });
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
+  // HYPECORE: somente API oficial da Meta (ver lib/channels/solo-oficial.ts).
+  if (somenteApiOficial()) {
+    return fail(ERRO_CANAL_NAO_OFICIAL, t(MENSAGEM_CANAL_NAO_OFICIAL), 403, { requestId });
+  }
   if (await mfaEmDivida()) {
     return fail("mfa_required", t("Confirme a verificação em duas etapas."), 403, {
       requestId,

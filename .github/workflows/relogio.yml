@@ -19,15 +19,12 @@
 # docs/runbooks/relogio-http.md
 name: relogio
 
+# HYPECORE (29/11/2026): apagado en el repo privado por decisión de Pablo — gasta
+# minutos de GitHub Actions. Corre a mano (workflow_dispatch). La revisión de cada
+# cambio es .github/workflows/hypecore-ci.yml.
 on:
-  schedule:
-    # A cada 5 min. O GitHub atrasa schedule com folga (5–15 min é normal); quem
-    # precisa de minuto a minuto usa a Opção B do runbook (cron-job.org).
-    - cron: "*/5 * * * *"
-  workflow_dispatch:
+  workflow_dispatch: {}
 
-# Nenhum escopo: este job não fala com a API do GitHub, só faz um POST na
-# instalação de quem ligou. Token sem permissão é token que não vaza nada.
 permissions: {}
 
 concurrency:

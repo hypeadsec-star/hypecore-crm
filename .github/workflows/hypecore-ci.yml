@@ -1,0 +1,54 @@
+name: hypecore-ci
+
+# HYPECORE (29/11/2026): la revisión ligera de cada cambio. Las pesadas del
+# proyecto original (ci, e2e, perf, publish-image…) quedaron solo a mano
+# (workflow_dispatch) por decisión de Pablo: gastaban unos 150 minutos de
+# GitHub Actions por subida en un repo privado. Esta mide en ~10 minutos:
+#   - tipos (typecheck) y estilo (lint, lint:channels);
+#   - las pruebas unitarias de lo que el cambio toca (vitest --changed);
+#   - los guardas que más se rompen al tocar pantallas (español, menú, tokens).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hypecore-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/preparar-node
+        timeout-minutes: 5
+
+      - name: Tipos
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: pnpm typecheck
+
+      - name: Estilo
+        run: pnpm lint && pnpm lint:channels
+
+      - name: Pruebas de lo que cambió
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: pnpm vitest run --project produto --changed "$BASE" --passWithNoTests
+
+      - name: Guardas de pantalla (español, menú, tokens, apariencia)
+        run: >-
+          pnpm vitest run --project produto
+          tests/unit/i18n-espanhol-cobre-a-tela
+          tests/unit/navegacao-completude.test.ts
+          tests/unit/tailwind-tokens.test.ts
+          lib/aparencia
+          lib/channels/solo-oficial.test.ts

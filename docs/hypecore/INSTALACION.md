@@ -27,6 +27,9 @@ Valores para HYPECORE cuando el instalador pregunte:
 ### Imágenes
 El instalador descarga `ghcr.io/hypeadsec-star/deskcommcrm`, `deskcomm-worker` y `deskcomm-scheduler`. Se publican desde GitHub Actions (etiqueta `v*` o ejecución manual de *publish-image*). Los paquetes nacen **privados**: en GitHub › Packages, cambiar cada uno a **público** (lo más simple), o hacer `docker login ghcr.io` en el VPS con un token de solo lectura de paquetes.
 
+### Logo oficial
+El archivo oficial está en `docs/hypecore/marca/hypecore-logo-oficial.png` (600x155, fondo transparente, se ve bien sobre el tema oscuro). Después de instalar: **Configuración › Marca** → subir ese archivo, y verificar que aparece en el login y en el menú. No se redibuja ni se regenera con IA: siempre este archivo.
+
 ## 4. Revisar
 - `https://crm.tudominio.com/` responde **200**
 - `https://crm.tudominio.com/app` responde **307** (lleva al login)

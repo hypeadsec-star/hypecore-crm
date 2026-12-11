@@ -55,7 +55,7 @@ const MARCA = {
 const COR_DO_GRUPO: Record<string, { fundo: string; icone: string }> = {
   atendimento: { fundo: MARCA.azul, icone: "#ffffff" },
   crm: { fundo: MARCA.roxo, icone: "#ffffff" },
-  ia: { fundo: "linear-gradient(135deg, #7b2ff7, #0a74ff)", icone: "#ffffff" },
+  ia: { fundo: "linear-gradient(135deg, #0a74ff, #16d9f5)", icone: "#ffffff" },
   canais: { fundo: MARCA.ciano, icone: "#0a0a0a" },
   analise: { fundo: MARCA.lima, icone: "#0a0a0a" },
   organizacao: { fundo: MARCA.cinza, icone: "#ffffff" },
@@ -68,7 +68,7 @@ const COR_DO_LUGAR: Record<string, { fundo: string; icone: string }> = {
   "/app/agenda": { fundo: MARCA.azul, icone: "#ffffff" },
   "/app/contacts": { fundo: MARCA.ciano, icone: "#0a0a0a" },
   "/app/ads/meta": { fundo: MARCA.lima, icone: "#0a0a0a" },
-  "/app/ai": { fundo: "linear-gradient(135deg, #7b2ff7, #0a74ff)", icone: "#ffffff" },
+  "/app/ai": { fundo: "linear-gradient(135deg, #0a74ff, #16d9f5)", icone: "#ffffff" },
 };
 
 const CARTAO = "rounded-xl bg-surface shadow-xs";

@@ -21,7 +21,7 @@ Si el repositorio es privado, usar una *deploy key* de solo lectura (no dejar to
 Valores para HYPECORE cuando el instalador pregunte:
 - Nombre: `HYPECORE`
 - Idioma: `2` (Español)
-- Color de marca: `#7b2ff7`
+- Color de marca: `#0a74ff`
 - Correo y contraseña del dueño: los eliges tú (se guardan solo en tu servidor).
 
 ### Imágenes

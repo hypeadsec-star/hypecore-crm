@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { requireAuth } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 import { Relatorios } from "./_components/Relatorios";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Atividades" };
+export const generateMetadata = () => tituloDaTela((t) => t("Atividades"));
 
 /**
  * As duas abas são endereçáveis, como em `/app/team`: quem mandar o link da

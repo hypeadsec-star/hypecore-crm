@@ -23791,6 +23791,42 @@ export const DICIONARIO: Traducoes = {
   // gatilho do fluxo e com as etapas do funil; a caixa diz isso.
   "Buscar por nome ou gatilho…": { es: "Buscar por nombre o disparador…" },
   "Buscar por nome ou etapa…": { es: "Buscar por nombre o etapa…" },
+  // Títulos de aba (`tituloDaTela`, `lib/i18n/titulo-da-tela.ts`) e a metadata
+  // do layout raiz: eram `export const metadata` fixos em português.
+  "atendimento e vendas por WhatsApp com agentes de IA": { es: "atención y ventas por WhatsApp con agentes de IA" },
+  "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multiempresa, com proteção de dados desde a origem.": {
+    es: "Centraliza la atención por WhatsApp en un solo embudo. Los agentes de IA resuelven lo que se puede resolver y pasan al equipo humano lo que importa, con todo registrado. Multiempresa, con protección de datos desde el origen.",
+  },
+  "atendimento": { es: "atención al cliente" },
+  "proteção de dados": { es: "protección de datos" },
+  "Audit Entry — Admin": { es: "Entrada de auditoría — Admin" },
+  "Audit Log — Admin": { es: "Registro de auditoría — Admin" },
+  "Cadastro na instalação": { es: "Registro en la instalación" },
+  "Cobrança — Admin Plataforma": { es: "Cobro — Admin de la plataforma" },
+  "Dashboard — Admin Plataforma": { es: "Panel — Admin de la plataforma" },
+  "Servidor de e-mail da instalação": { es: "Servidor de correo de la instalación" },
+  "Google Agenda da instalação": { es: "Google Calendar de la instalación" },
+  "Detalhe do Incidente — Admin Plataforma": { es: "Detalle del incidente — Admin de la plataforma" },
+  "Incidentes — Admin Plataforma": { es: "Incidentes — Admin de la plataforma" },
+  "LGPD — Admin": { es: "Protección de datos — Admin" },
+  "Solicitação LGPD — Admin": { es: "Solicitud de protección de datos — Admin" },
+  "Marca da instalação": { es: "Marca de la instalación" },
+  "API Oficial da Meta da instalação": { es: "API oficial de Meta de la instalación" },
+  "Agenda do Outlook da instalação": { es: "Agenda de Outlook de la instalación" },
+  "Platform Admins — Admin Plataforma": { es: "Administradores de la plataforma — Admin de la plataforma" },
+  "Novo Tenant — Admin Plataforma": { es: "Nueva organización — Admin de la plataforma" },
+  "Tenants — Admin Plataforma": { es: "Organizaciones — Admin de la plataforma" },
+  "Uso & Custo — Admin Plataforma": { es: "Uso y costo — Admin de la plataforma" },
+  "Detalhe de Usuário — Admin Plataforma": { es: "Detalle de usuario — Admin de la plataforma" },
+  "Usuários — Admin Plataforma": { es: "Usuarios — Admin de la plataforma" },
+  "Acesso negado — Admin Plataforma": { es: "Acceso denegado — Admin de la plataforma" },
+  "Cadência": { es: "Cadencia" },
+  "Guia da extensão": { es: "Guía de la extensión" },
+  "Editor de Proposta": { es: "Editor de propuesta" },
+  "Nova Proposta": { es: "Nueva propuesta" },
+  "Modelo de proposta": { es: "Modelo de propuesta" },
+  "Continuar contratação": { es: "Continuar contratación" },
+  "Conectar aplicativo": { es: "Conectar aplicación" },
 };
 
 /**

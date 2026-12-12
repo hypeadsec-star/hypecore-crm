@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -6,9 +5,10 @@ import { fusoUtilizavel } from "@/lib/tempo/fusos";
 import { createClient } from "@/lib/supabase/server";
 
 import { MetricsClient } from "./_components/MetricsClient";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Desempenho" };
+export const generateMetadata = () => tituloDaTela((t) => t("Desempenho"));
 
 export default async function MetricsPage() {
   const user = await requireAuth();

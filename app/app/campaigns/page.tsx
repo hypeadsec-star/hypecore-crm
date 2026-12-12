@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 
 import { ListaDeCampanhas } from "./_client";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Campanhas" };
+export const generateMetadata = () => tituloDaTela((t) => t("Campanhas"));
 
 export default function CampanhasPage() {
   // Auth e organização já vêm garantidas pelo layout de /app; a lista carrega

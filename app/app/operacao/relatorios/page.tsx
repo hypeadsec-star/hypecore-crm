@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -11,9 +10,10 @@ import type { ContagemPorCanal } from "@/lib/operacao/tipos";
 import { createClient } from "@/lib/supabase/server";
 
 import { ConfiguracaoDaOperacao } from "./_components/ConfiguracaoDaOperacao";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Relatórios do dia" };
+export const generateMetadata = () => tituloDaTela((t) => t("Relatórios do dia"));
 
 /**
  * Os relatórios diários salvos (manager+, a mesma régua da RLS da tabela: o

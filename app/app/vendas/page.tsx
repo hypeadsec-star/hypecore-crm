@@ -12,8 +12,9 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { periodoDoAtalho } from "@/lib/relatorios/atalhos-de-periodo";
 import { fusoDoRelatorio } from "@/lib/relatorios/janela";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Vendas" };
+export const generateMetadata = () => tituloDaTela((t) => t("Vendas"));
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

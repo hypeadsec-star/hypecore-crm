@@ -22,6 +22,8 @@ import {
   type MarcaResolvida,
 } from "@/lib/branding/resolve";
 import { env } from "@/lib/env";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { idiomaDaAba } from "@/lib/i18n/titulo-da-tela";
 import { logger } from "@/lib/logger";
 import { ThemeProvider } from "@/lib/theme";
 import { Providers } from "./providers";
@@ -96,18 +98,25 @@ async function marcaResolvida(): Promise<{
  * motivo medido.
  */
 export async function generateMetadata(): Promise<Metadata> {
+  // O idioma da aba é o mesmo da casca (`lib/i18n/titulo-da-tela.ts`); a leitura corre em paralelo com a da marca.
+  const idiomaDaAbaPendente = idiomaDaAba();
   const { linha, marca } = await marcaResolvida();
+  const idioma = await idiomaDaAbaPendente;
   const { name } = marca;
+  const t = (texto: string) => traduzir(texto, idioma);
   return {
     title: {
-      default: `${name} — atendimento e vendas por WhatsApp com agentes de IA`,
+      default: `${name} — ${t("atendimento e vendas por WhatsApp com agentes de IA")}`,
       template: `%s · ${name}`,
     },
-    description:
-      "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multi-tenant, LGPD-nativo, feito para operações brasileiras.",
+    // Sem país no texto: o produto atende operações de mais de um país, e a
+    // descrição afirmava um país só, inclusive para quem lia em espanhol.
+    description: t(
+      "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multiempresa, com proteção de dados desde a origem.",
+    ),
     applicationName: name,
     authors: [{ name }],
-    keywords: ["CRM", "atendimento", "WhatsApp", "IA conversacional", "LGPD", "multi-tenant"],
+    keywords: ["CRM", t("atendimento"), "WhatsApp", "IA conversacional", t("proteção de dados"), "multi-tenant"],
     robots: { index: false, follow: false },
     // Sem esta linha o navegador pede `/favicon.ico`, que não existe: medido em
     // produção, o 404 é a `app/not-found.tsx` INTEIRA (19.435 bytes de HTML)

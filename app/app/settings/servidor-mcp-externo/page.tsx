@@ -10,9 +10,10 @@ import {
 } from "@/lib/mcp/servidor-externo/escrita-liberada";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CadastroDoServidorMcpExterno } from "./_components/CadastroDoServidorMcpExterno";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Servidor MCP externo" };
+export const generateMetadata = () => tituloDaTela((t) => t("Servidor MCP externo"));
 
 /**
  * A tela do servidor MCP externo da empresa (#2948).

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -9,9 +8,10 @@ import { createClient } from "@/lib/supabase/server";
 import { lerRascunho, type AvisoDeRascunho } from "@/lib/inbox/rascunho-sugerido";
 import { carregarModulosDaLateral } from "@/app/actions/inbox/modulosDaLateral";
 import { carregarAbasDaInbox } from "@/app/actions/inbox/abasDaInbox";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Inbox" };
+export const generateMetadata = () => tituloDaTela((t) => t("Inbox"));
 
 export default async function InboxPage({
   searchParams,

@@ -7,8 +7,9 @@ import type { Idioma } from "@/lib/i18n/idiomas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDaMeta } from "./_form";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "API Oficial da Meta da instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("API Oficial da Meta da instalação"));
 export const dynamic = "force-dynamic";
 
 /**

@@ -22,8 +22,9 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDaMarca } from "./_form";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Marca da instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Marca da instalação"));
 export const dynamic = "force-dynamic";
 
 /**

@@ -22,9 +22,10 @@ import { ehOperante } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { ContinuarPagamento } from "@/components/cobranca/ContinuarPagamento";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Continuar contratação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Continuar contratação"));
 
 /** GET só lê. O POST nativo conserva os guards e a reserva de checkout. */
 export default async function ContratarPage({ searchParams }: {

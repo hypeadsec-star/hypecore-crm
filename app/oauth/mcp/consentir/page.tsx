@@ -10,9 +10,10 @@ import { pedidoDeAutorizacaoSchema } from "@/lib/mcp/oauth/esquemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDeConsentimento } from "./FormularioDeConsentimento";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Conectar aplicativo" };
+export const generateMetadata = () => tituloDaTela((t) => t("Conectar aplicativo"));
 
 /**
  * TELA DE CONSENTIMENTO do OAuth do MCP — onde a pessoa decide se um

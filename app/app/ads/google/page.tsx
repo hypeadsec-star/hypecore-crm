@@ -13,8 +13,9 @@ import { carregarMidiaGoogle, listarContasMidiaGoogle, removerContaMidiaGoogle }
 import { MidiaGoogleAds } from "./_components/MidiaGoogleAds";
 import { PainelGoogleAds } from "./_components/PainelGoogleAds";
 import { VisoesGoogleAds } from "./_components/VisoesGoogleAds";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Google Ads" };
+export const generateMetadata = () => tituloDaTela((t) => t("Google Ads"));
 export const dynamic = "force-dynamic";
 
 const errosDoGoogle: Record<string, string> = {

@@ -1,8 +1,7 @@
 import { LgpdRequestAdminDetail } from "./_client";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = {
-  title: "Solicitação LGPD — Admin",
-};
+export const generateMetadata = () => tituloDaTela((t) => t("Solicitação LGPD — Admin"));
 
 export default async function AdminLgpdRequestPage({
   params,

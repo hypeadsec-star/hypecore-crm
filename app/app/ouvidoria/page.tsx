@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { listarManifestacoesDaOuvidoria } from "@/app/actions/ouvidoria/listar-manifestacoes";
@@ -10,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { EntradaDaOuvidoria } from "./_entrada";
 import { TabelaDeManifestacoes } from "./_tabela";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 /**
  * A TELA DA OUVIDORIA (#3611, fatia 3) — a lista de manifestações.
@@ -36,7 +36,7 @@ import { TabelaDeManifestacoes } from "./_tabela";
  * cai em 1, e o tamanho da página não é parâmetro.
  */
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ouvidoria" };
+export const generateMetadata = () => tituloDaTela((t) => t("Ouvidoria"));
 
 export default async function OuvidoriaPage({
   searchParams,

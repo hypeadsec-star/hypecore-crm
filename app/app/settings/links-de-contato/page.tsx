@@ -24,8 +24,9 @@ import { tiposDeLinkHabilitados } from "@/lib/leads/tipos-por-organizacao";
 import { createClient } from "@/lib/supabase/server";
 
 import { PainelDosTiposDeLink } from "./_painel";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Tipos de link do contato" };
+export const generateMetadata = () => tituloDaTela((t) => t("Tipos de link do contato"));
 export const dynamic = "force-dynamic";
 
 export default async function TiposDeLinkPage() {

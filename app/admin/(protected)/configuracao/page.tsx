@@ -11,8 +11,9 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 import { PainelDeConfiguracao } from "./_form";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Configuração da instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Configuração da instalação"));
 export const dynamic = "force-dynamic";
 
 /**

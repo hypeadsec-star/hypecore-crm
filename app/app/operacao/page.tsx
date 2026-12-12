@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -7,9 +6,10 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { lerOperacaoDaSessao } from "@/lib/operacao/ler-para-a-sessao";
 
 import { OperacaoDoDiaClient } from "./_components/OperacaoDoDiaClient";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Operação do dia" };
+export const generateMetadata = () => tituloDaTela((t) => t("Operação do dia"));
 
 /**
  * OPERAÇÃO DO DIA — quem chegou, quem espera uma pessoa, o que foi pedido e o

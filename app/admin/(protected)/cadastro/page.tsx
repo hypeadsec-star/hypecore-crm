@@ -8,8 +8,9 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDeCadastro } from "./_form";
 import { PedidosPendentes } from "./_pedidos";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Cadastro na instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Cadastro na instalação"));
 export const dynamic = "force-dynamic";
 
 /**

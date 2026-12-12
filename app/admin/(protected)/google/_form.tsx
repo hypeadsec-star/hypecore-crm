@@ -82,7 +82,7 @@ export function FormularioDoGoogle({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="client-id">ID do cliente</Label>
+          <Label htmlFor="client-id">{t("ID do cliente")}</Label>
           <Input
             id="client-id"
             data-testid="google-client-id"

@@ -5,15 +5,20 @@
  * limpeza do teto de orçamento (0159) por nunca ter tido agendador. Quem avisa o
  * cliente que o gasto passou do ponto escolhido é o item `budget_warning` na
  * Central (`agent_inbox_items`), aberto pelo próprio gate. Este arquivo fica de
- * pé porque o alarme POR E-MAIL continua sendo uma peça desejada — e é a dívida
- * D1 de marca (`tests/unit/branding.test.ts`): ele ainda escreve o nosso nome,
- * o que só passa a importar no dia em que ele voltar a ser enviado.
+ * pé porque o alarme POR E-MAIL continua sendo uma peça desejada.
+ *
+ * A MARCA entra resolvida em `marca` (`marcaDaSaida(organizationId)`, de
+ * `lib/branding/saida.ts`, que nunca lança), como no convite de time. Antes o
+ * assunto terminava com o nome do produto escrito à mão — a última dívida D1
+ * de `tests/unit/branding.test.ts`. Quem religar o envio resolve a marca da
+ * organização e passa aqui; o molde não escolhe nome de ninguém.
  *
  * O IDIOMA (#4302) entra resolvido em `idioma` e vale para o assunto também —
  * era o único dos três moldes cujo assunto tinha frase fixa. O texto mora no
  * dicionário da interface; nada de cópia paralela aqui dentro.
  */
 import { traduzir } from "@/lib/i18n/dicionario";
+import type { MarcaDeSaida } from "@/lib/branding/saida";
 import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 
 import { preencher } from "./texto";
@@ -26,6 +31,8 @@ export interface BudgetAlarmEmailOptions {
   dashboardUrl: string;
   /** O idioma de quem recebe. Sem ele, `pt-BR` — o comportamento de antes. */
   idioma?: Idioma;
+  /** A marca resolvida (`marcaDaSaida`). Obrigatória — sem ela o e-mail não tem dono. */
+  marca: MarcaDeSaida;
 }
 
 export function buildBudgetAlarmEmail(opts: BudgetAlarmEmailOptions): {
@@ -40,10 +47,9 @@ export function buildBudgetAlarmEmail(opts: BudgetAlarmEmailOptions): {
   const fmt = (cents: number): string => brl.format(cents / 100);
 
   const pctStr = `${opts.pct.toFixed(2)}%`;
-  // O nome do produto continua AQUI, no arquivo que já é a dívida D1 da marca
-  // (`tests/unit/branding.test.ts`) — não no dicionário, onde viraria ocorrência
-  // nova de marca num arquivo novo. Tradução não é o lugar de resolver marca.
-  const subject = `${t("Alerta IA: orçamento atingiu {pct}", { pct: pctStr })} — DeskcommCRM`;
+  // O nome vem da marca resolvida, nunca do dicionário: tradução não é o lugar
+  // de resolver marca.
+  const subject = `${t("Alerta IA: orçamento atingiu {pct}", { pct: pctStr })} — ${opts.marca.nome}`;
   const orgLine = opts.orgName
     ? `<p style="margin:0 0 16px;font-size:14px;color:#57534e">${escapeHtml(t("Organização:"))} <strong>${escapeHtml(opts.orgName)}</strong></p>`
     : "";
@@ -68,7 +74,7 @@ export function buildBudgetAlarmEmail(opts: BudgetAlarmEmailOptions): {
       )}
     </p>
     <p style="margin:24px 0">
-      <a href="${opts.dashboardUrl}" style="display:inline-block;padding:12px 24px;background:#0ea5e9;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600">
+      <a href="${opts.dashboardUrl}" style="display:inline-block;padding:12px 24px;background:${opts.marca.accent};color:${opts.marca.accentFg};border-radius:6px;text-decoration:none;font-weight:600">
         ${escapeHtml(t("Ver dashboard de uso"))}
       </a>
     </p>

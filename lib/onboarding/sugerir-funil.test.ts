@@ -15,7 +15,12 @@ import {
   sugerirFunil,
   type Gerar,
 } from "@/lib/onboarding/sugerir-funil";
-import { PACOTE_PADRAO } from "@/lib/onboarding/pacotes-de-funil";
+import {
+  PACOTES,
+  PACOTE_PADRAO,
+  nomeDoPacoteNoIdioma,
+  pacoteNoIdioma,
+} from "@/lib/onboarding/pacotes-de-funil";
 
 const CTX = { nome: "Clínica Bem Viver", oQueFaz: "Atendimento odontológico" };
 
@@ -143,6 +148,51 @@ describe("sugerir", () => {
       const s = await sugerirFunil(CTX, responde(r));
       const etapas = s.origem === "ia" ? s.proposta.etapas : s.pacote.proposta.etapas;
       expect(etapas.length, `resposta ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe("HYPECORE: o quadro no idioma da organização", () => {
+  it("o pedido não presume Brasil e diz o idioma das colunas", () => {
+    const pt = pedidoDeSugestao(CTX, escolherPacotePorTexto("clínica"));
+    expect(pt.system).not.toMatch(/brasileir/i);
+    expect(pt.system).toContain("português do Brasil");
+
+    const es = pedidoDeSugestao(
+      { ...CTX, idioma: "es" },
+      pacoteNoIdioma(escolherPacotePorTexto("clínica"), "es"),
+    );
+    expect(es.system).not.toMatch(/brasileir/i);
+    expect(es.system).toContain("espanhol");
+    expect(es.prompt).toContain("Idioma do quadro: espanhol");
+    // O exemplo vai em espanhol — um exemplo em português puxaria a resposta para ele.
+    expect(es.prompt).toContain("Cita agendada");
+    expect(es.prompt).not.toContain("Consulta marcada");
+  });
+
+  it("o plano B de uma organização es cai nos campos já em espanhol", async () => {
+    const s = await sugerirFunil({ ...CTX, idioma: "es" }, async () => {
+      throw new Error("sem chave");
+    });
+    expect(s.origem).toBe("pacote");
+    if (s.origem !== "pacote") return;
+    expect(s.pacote.proposta.nome).toBe("Citas");
+    expect(s.pacote.proposta.etapas.map((e) => e.nome)).toContain("Ya respondí");
+    expect(s.pacote.proposta.etapas.map((e) => e.nome)).not.toContain("Já respondi");
+  });
+
+  it("pt-BR devolve o pacote intocado, e todo nome de pacote tem espanhol", () => {
+    for (const p of PACOTES) {
+      expect(pacoteNoIdioma(p, "pt-BR")).toBe(p);
+      const es = pacoteNoIdioma(p, "es");
+      // Nome sem tradução passaria em português direto para o banco. Os únicos
+      // que ficam iguais são os que se escrevem igual nas duas línguas.
+      const IGUAIS = new Set(["Clientes", "Negociando"]);
+      for (const nome of [p.proposta.nome, ...p.proposta.etapas.map((e) => e.nome)]) {
+        if (!IGUAIS.has(nome)) expect(nomeDoPacoteNoIdioma(nome, "es"), nome).not.toBe(nome);
+      }
+      expect(es.proposta.etapas.map((e) => e.passo)).toEqual(p.proposta.etapas.map((e) => e.passo));
+      expect(es.proposta.etapas.map((e) => e.nome)).not.toContain("Já respondi");
     }
   });
 });

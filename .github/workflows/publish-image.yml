@@ -554,6 +554,9 @@ jobs:
       # GITHUB_TOKEN herdaria o default do REPOSITÓRIO — configuração que vive
       # fora do repo, muda num clique e não passa por PR.
       packages: write
+      # HYPECORE: el repo es privado; sin esto el checkout de abajo da
+      # "repository not found" y `stable` nunca se mueve (medido en v0.1.0).
+      contents: read
     steps:
       - uses: actions/checkout@v7
 

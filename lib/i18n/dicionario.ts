@@ -23832,7 +23832,6 @@ export const DICIONARIO: Traducoes = {
   "Este convite já foi aceito.": { es: "Esta invitación ya fue aceptada." },
   "Este convite foi revogado. Envie um novo.": { es: "Esta invitación fue revocada. Envía una nueva." },
   "O convite mudou. Atualize e tente de novo.": { es: "La invitación cambió. Actualiza e inténtalo de nuevo." },
-  "Body JSON inválido.": { es: "Cuerpo JSON inválido." },
   "Não foi possível resolver o endereço informado. Confira o host.": { es: "No se pudo resolver la dirección indicada. Revisa el host." },
   "O endereço informado não é um destino permitido pela política de rede.": { es: "La dirección indicada no es un destino permitido por la política de red." },
   "Já existe uma conexão com este nome.": { es: "Ya existe una conexión con este nombre." },
@@ -23866,7 +23865,6 @@ export const DICIONARIO: Traducoes = {
   "Falha ao confirmar o modelo.": { es: "Error al confirmar el modelo." },
   "Nenhuma mudança para aplicar.": { es: "No hay ningún cambio para aplicar." },
   "A proposta mudou. Gere as sugestões de novo.": { es: "La propuesta cambió. Genera las sugerencias de nuevo." },
-  "Body inválido.": { es: "Cuerpo inválido." },
   "Já existe um bloqueio para este dia e horário.": { es: "Ya existe un bloqueo para este día y horario." },
   "Você só pode alterar a sua própria agenda.": { es: "Solo puedes modificar tu propia agenda." },
   "Bloqueio não encontrado.": { es: "Bloqueo no encontrado." },
@@ -23946,11 +23944,9 @@ export const DICIONARIO: Traducoes = {
   "Nada para atualizar.": { es: "Nada para actualizar." },
   "Parâmetros de leitura inválidos.": { es: "Parámetros de lectura inválidos." },
   "Encerramento de caso indisponível (config).": { es: "Cierre de caso no disponible (config)." },
-  "registro que sustenta": { es: "registro que lo respalda" },
   "Failed to load conversation.": { es: "No se pudo cargar la conversación." },
   "Conversation not found.": { es: "Conversación no encontrada." },
   "Failed to load retention traces.": { es: "No se pudieron cargar los rastros de retención." },
-  "Personalizar lateral": { es: "Personalizar barra lateral" },
   "ID do cliente": { es: "ID de cliente" },
   // /admin/marca e Configurações › Marca: frases montadas em `avisosDaMarca`
   // (lib/branding/linguagem.ts) e passadas a t() inteiras. Uma entrada por

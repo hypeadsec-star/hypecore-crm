@@ -47,7 +47,7 @@ import { TEXTOS_MCP_OAUTH } from "./mcp-oauth";
 import { TEXTOS_TABELA_DE_VALORES } from "./tabela-de-valores";
 import { TEXTOS_DO_MOTOR_GRAVADO } from "./motor-gravado";
 import { TEXTOS_AVISOS_DA_CENTRAL } from "./avisos-da-central";
-import { TEXTOS_REVISAO_DE_TELAS } from "./revisao-de-telas";
+import { PREFIXOS_DE_REVISAO_DE_TELAS, TEXTOS_REVISAO_DE_TELAS } from "./revisao-de-telas";
 
 /** `pt-BR` não aparece: é a chave. Só o que DIFERE precisa de linha. */
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
@@ -11455,7 +11455,7 @@ export const DICIONARIO: Traducoes = {
   "Tente ajustar os filtros ou a busca.": { es: "Intenta ajustar los filtros o la búsqueda." },
 
   // ─── Contacts: vocabulário da timeline (lib/leads/activity-vocabulary.ts) ───
-  "Entrou no funil": { es: "Entró al embudo" },
+  "Entrou no funil": { es: "Entró en el embudo" },
   "primeira mensagem recebida no WhatsApp": { es: "primer mensaje recibido en WhatsApp" },
   "primeira mensagem enviada pelo celular": { es: "primer mensaje enviado desde el celular" },
   "primeira mensagem recebida no Instagram": { es: "primer mensaje recibido en Instagram" },
@@ -13461,7 +13461,7 @@ export const DICIONARIO: Traducoes = {
   "32 letras e números": { es: "32 letras y números" },
   "Fica no painel da Meta, em Configurações do app › Básico. Ela é guardada cifrada e nunca volta a aparecer nesta tela.": { es: "Está en el panel de Meta, en Configuración de la app › Básica. Se guarda cifrada y nunca vuelve a aparecer en esta pantalla." },
   "Esta instalação já tem a chave e o token no arquivo de configuração do servidor. O que você salvar aqui passa a valer no lugar deles — e, a partir daí, é o token desta tela que precisa estar colado no painel da Meta.": { es: "Esta instalación ya tiene la clave y el token en el archivo de configuración del servidor. Lo que guardes aquí los reemplaza, y desde ese momento el token de esta pantalla es el que debe estar pegado en el panel de Meta." },
-  "Última alteração em": { es: "Último cambio el" },
+  "Última alteração em": { es: "Última modificación:" },
   "Já existe um token gerado.": { es: "Ya hay un token generado." },
   "Ainda não existe. Ele é criado pelo sistema na primeira vez que você salva a chave secreta — ninguém precisa inventar nada.": { es: "Todavía no existe. El sistema lo crea la primera vez que guardas la clave secreta, así que no tienes que inventar nada." },
   "Seu token de verificação": { es: "Tu token de verificación" },
@@ -24139,5 +24139,12 @@ export const DICIONARIO: Traducoes = {
  */
 export function traduzir(texto: string, idioma: Idioma): string {
   if (idioma === "pt-BR") return texto;
-  return DICIONARIO[texto]?.[idioma] ?? entradaDoCatalogo(idioma, texto) ?? texto;
+  const exata = DICIONARIO[texto]?.[idioma] ?? entradaDoCatalogo(idioma, texto);
+  if (exata !== undefined && exata !== null) return exata;
+  if (idioma === "es") {
+    for (const { pt, es } of PREFIXOS_DE_REVISAO_DE_TELAS) {
+      if (texto.startsWith(pt)) return es + texto.slice(pt.length);
+    }
+  }
+  return texto;
 }

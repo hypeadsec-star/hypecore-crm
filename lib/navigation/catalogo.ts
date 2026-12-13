@@ -1032,6 +1032,18 @@ export const NAV_CATALOG = [
     sidebar: true,
   },
   {
+    // Irmã de Meta Ads, com a pergunta oposta: lá é quanto custou trazer gente
+    // pelo anúncio; aqui é o que as Páginas e o Instagram entregaram SEM anúncio.
+    // Usa o mesmo token de Configurações › Meta Ads, então vale o mesmo piso.
+    href: "/app/ads/organico",
+    label: "Redes (orgânico)",
+    description: "O que o Facebook e o Instagram entregaram sem anúncio: alcance, interações e melhores publicações.",
+    icon: "ChartLineUp",
+    group: "analise",
+    section: "Os números do período",
+    minRole: "manager",
+  },
+  {
     href: "/app/ads/google",
     label: "Google Ads",
     description: "Resultados dos negócios atribuídos ao Google Ads e desempenho da conta de anúncios.",

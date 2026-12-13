@@ -31,6 +31,9 @@
  * Não há mutação; a doutrina de audit cobre POST/PATCH/DELETE.
  */
 import { randomUUID } from "node:crypto";
+
+import { traduzir } from "@/lib/i18n/dicionario";
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -139,9 +142,13 @@ export async function GET(req: NextRequest): Promise<Response> {
     .eq("is_default", true)
     .maybeSingle();
 
+  // Os rótulos ("Atendimento da IA", "Entrou no funil", "Você/time"…) nascem
+  // AQUI, no servidor, e a tela só os exibe. Sem `t`, quem usa o espanhol os lia
+  // em português — o relatório saía no idioma do código, não no de quem olha.
   const relatorio = montarRelatorio(bruto, {
     nomes,
     vocabulary: (funil?.vocabulary ?? null) as PipelineVocabulary | null,
+    t: (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO),
   });
 
   return ok(

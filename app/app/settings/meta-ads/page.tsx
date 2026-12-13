@@ -73,9 +73,30 @@ export default async function MetaAdsSettingsPage() {
           na hora de abrir a tabela — longe daqui, com uma mensagem que parece
           problema de outra coisa.
         */}
-        {t(
-          "O token precisa da permissão ads_read. Gere-o no Meta for Developers, na sua conta de aplicativo, e cole abaixo — ele fica guardado criptografado e nunca é mostrado de volta.",
-        )}
+        <p>
+          {t(
+            "Gere o token no Meta for Developers e cole abaixo — ele fica guardado criptografado e nunca é mostrado de volta. O mesmo token lê a pauta paga e o desempenho orgânico (Análise › Redes (orgânico)).",
+          )}
+        </p>
+        <p className="mt-2 font-medium">{t("Permissões necessárias")}</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          <li>
+            <code>ads_read</code> — {t("pauta paga: campanhas, custo e resultado.")}
+          </li>
+          <li>
+            <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>read_insights</code> —{" "}
+            {t("Páginas do Facebook: seguidores, alcance e publicações.")}
+          </li>
+          <li>
+            <code>instagram_basic</code>, <code>instagram_manage_insights</code> —{" "}
+            {t("Instagram Business: seguidores, alcance e publicações.")}
+          </li>
+        </ul>
+        <p className="mt-2">
+          {t(
+            "Recomendado: um token de “usuário do sistema” do Gerenciador de Negócios, com as contas de anúncios e as Páginas atribuídas a ele, e a validade em “Nunca”. Token de usuário comum expira em cerca de 60 dias e a leitura para sem aviso.",
+          )}
+        </p>
       </div>
 
       <FormularioDeMetaAds

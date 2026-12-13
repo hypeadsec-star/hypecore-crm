@@ -106,7 +106,7 @@ export function FormularioDeMetaAds({
               ? t(
                   "Já existe um token guardado. Deixe em branco para mantê-lo, ou cole um novo para substituir.",
                 )
-              : t("Precisa da permissão ads_read.")}
+              : t("Precisa das permissões listadas acima.")}
           </p>
         </div>
 

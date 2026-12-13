@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # A cerca da regra de download da issue #5116 no lugar em que o CI a roda.
 #
 # O trabalho é de `scripts/test-update-pull-policy.sh` (sandbox com `docker`

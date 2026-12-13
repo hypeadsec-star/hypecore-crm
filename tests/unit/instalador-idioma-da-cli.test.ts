@@ -60,13 +60,16 @@ function bash(script: string, opts: { cwd?: string; env?: Record<string, string>
 
 describe("t(): tradução, cascata e chave vazia", () => {
   it("em pt-BR devolve a própria chave; em es, a tradução; chave sem tradução volta em português", () => {
-    expect(bash(`t "Gerando segredos"`).saida).toBe("Gerando segredos");
-    expect(bash(`IDIOMA_CLI=es; t "Gerando segredos"`).saida).toBe("Generando secretos");
+    // HYPECORE: sem escolha nenhuma o idioma é o espanhol.
+    expect(bash(`t "Gerando segredos"`).saida).toBe("Generando secretos");
+    expect(bash(`IDIOMA_CLI=pt-BR; t "Gerando segredos"`).saida).toBe("Gerando segredos");
+    expect(bash(`t "Gerando segredos"`, { env: { DESKCOMM_IDIOMA_CLI: "pt-BR" } }).saida).toBe("Gerando segredos");
+    expect(bash(`t "Gerando segredos"`, { env: { DESKCOMM_IDIOMA_CLI: "lixo" } }).saida).toBe("Generando secretos");
     expect(bash(`IDIOMA_CLI=es; t "frase que nenhuma tabela conhece"`).saida).toBe("frase que nenhuma tabela conhece");
   });
 
   it("um argumento com {2} dentro não é trocado de novo pelo segundo argumento", () => {
-    expect(bash(`t "a {1} b {2}" 'x{2}y' 'Z'`).saida).toBe("a x{2}y b Z");
+    expect(bash(`IDIOMA_CLI=pt-BR; t "a {1} b {2}" 'x{2}y' 'Z'`).saida).toBe("a x{2}y b Z");
     expect(bash(`IDIOMA_CLI=es; t "Criando o primeiro admin ({1})" 'a{1}b'`).saida).toBe("Creando el primer admin (a{1}b)");
   });
 
@@ -82,8 +85,8 @@ describe("perguntar_idioma_cli: a ordem de decisão sem terminal", () => {
   const idioma = (cwd: string, env: Record<string, string> = {}) =>
     bash(`perguntar_idioma_cli; printf '%s' "$IDIOMA_CLI"`, { cwd, env: { ...sem, ...env } }).saida;
 
-  it("sem nada guardado e sem terminal, fica em pt-BR", () => {
-    expect(idioma(pasta())).toBe("pt-BR");
+  it("sem nada guardado e sem terminal, fica em es (o padrão HYPECORE)", () => {
+    expect(idioma(pasta())).toBe("es");
   });
 
   it("lê o .env da pasta atual: a reexecução mantém o espanhol em vez de sobrescrevê-lo", () => {
@@ -105,7 +108,10 @@ describe("perguntar_idioma_cli: a ordem de decisão sem terminal", () => {
     expect(idioma(aspas)).toBe("es");
     const invalido = pasta();
     writeFileSync(path.join(invalido, ".env"), "DESKCOMM_IDIOMA_CLI=$(touch /tmp/nao-executa)\n");
-    expect(idioma(invalido)).toBe("pt-BR");
+    expect(idioma(invalido)).toBe("es");
+    const portugues = pasta();
+    writeFileSync(path.join(portugues, ".env"), "DESKCOMM_IDIOMA_CLI=pt-BR\n");
+    expect(idioma(portugues)).toBe("pt-BR");
   });
 
   it("com a chave repetida vale a ÚLTIMA (como load_env), e um .env com CRLF é lido", () => {
@@ -126,9 +132,11 @@ describe("perguntar_idioma_cli: a ordem de decisão sem terminal", () => {
 });
 
 describe("recarregar _i18n.sh (o que update.sh faz depois de load_env) não muda o idioma", () => {
-  it("com DESKCOMM_IDIOMA_CLI=es vindo do .env, sem perguntar_idioma_cli o idioma segue pt-BR", () => {
-    const r = bash(`export DESKCOMM_IDIOMA_CLI=es\nsource "$KIT/_i18n.sh"\nprintf '%s|%s' "$IDIOMA_CLI" "$(t "Gerando segredos")"`);
-    expect(r.saida).toBe("pt-BR|Gerando segredos");
+  it("o DESKCOMM_IDIOMA_CLI lido do .env DEPOIS de carregar o arquivo vale na hora (update.sh: load_env vem depois do source)", () => {
+    const es = bash(`export DESKCOMM_IDIOMA_CLI=es\nsource "$KIT/_i18n.sh"\nprintf '%s|%s' "$IDIOMA_CLI" "$(t "Gerando segredos")"`);
+    expect(es.saida).toBe("|Generando secretos");
+    const pt = bash(`source "$KIT/_i18n.sh"\nexport DESKCOMM_IDIOMA_CLI=pt-BR\nprintf '%s' "$(t "Gerando segredos")"`);
+    expect(pt.saida).toBe("Gerando segredos");
   });
 
   it("depois de perguntar_idioma_cli (install.sh), recarregar mantém o es escolhido", () => {
@@ -218,7 +226,7 @@ describe("toda chave literal de t() do instalador tem entrada em _ES", () => {
   });
 
   it("nenhum t \"…\" traz o empalme '\"'\"' (dentro de aspas duplas ele parte a palavra e vira pipe)", () => {
-    for (const arquivo of ["install.sh", "_common.sh"]) {
+    for (const arquivo of ARQUIVOS_COM_T) {
       const src = readFileSync(path.join(KIT, arquivo), "utf8");
       const ruins = src.split("\n").map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => /\bt\s+"[^"\n]*'"'"'/.test(l));
       expect(ruins.map(({ n }) => `${arquivo}:${n}`)).toEqual([]);
@@ -233,7 +241,8 @@ describe("toda chave literal de t() do instalador tem entrada em _ES", () => {
     expect(src).toMatch(/^fase\(\) \{.*\$\(t "Fase"\)/m);
   });
 
-  for (const arquivo of ["install.sh", "_common.sh"]) {
+  const ARQUIVOS_COM_T = ["install.sh", "_common.sh", "update.sh", "backup.sh", "restore.sh", "healthcheck.sh", "change-email.sh", "reset-mfa.sh", "reset-password.sh", "marca-emails.sh", "install-single-server.sh", "supabase-provision.sh", "comecar.sh", "diagnostico.sh"];
+  for (const arquivo of ARQUIVOS_COM_T) {
     it(`${arquivo}: nenhuma chave literal fica sem tradução`, () => {
       const tabela = chavesDaTabela();
       const sem = chavesUsadas(arquivo)

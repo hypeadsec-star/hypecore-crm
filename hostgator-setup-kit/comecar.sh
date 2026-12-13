@@ -13,6 +13,21 @@
 #
 set -euo pipefail
 
+# Idioma da CLI (t()). Com o _i18n.sh ao lado (kit completo) as mensagens saem em
+# espanhol — o padrão HYPECORE — ou no idioma que a pessoa escolheu; baixado avulso
+# (curl | bash), sem o irmão, o script segue AUTOCONTIDO e fala português.
+_kit_i18n="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)/_i18n.sh"
+if [ -f "$_kit_i18n" ]; then
+  source "$_kit_i18n"
+else
+  t() {
+    local texto="${1-}" i=1 arg
+    shift || true
+    for arg in "$@"; do texto=${texto//"{$i}"/"$arg"}; i=$((i + 1)); done
+    printf '%s' "$texto"
+  }
+fi
+
 REPO_URL="${REPO_URL:-https://github.com/hypeadsec-star/hypecore-crm.git}"
 # Link de parceria com a HostGator. Mesma URL e mesmo rótulo do README: uma
 # promessa só, num lugar só — duas redações da mesma oferta viram duas ofertas.
@@ -58,8 +73,8 @@ banner() {
 LOGO
   fi
   printf '\n'
-  c_dim "  Agentes de IA que atendem no WhatsApp, dentro do seu CRM."
-  c_dim "  Open-source · roda no seu servidor · os dados são seus."
+  c_dim "$(t "  Agentes de IA que atendem no WhatsApp, dentro do seu CRM.")"
+  c_dim "$(t "  Open-source · roda no seu servidor · os dados são seus.")"
 }
 
 # ── Entrada do teclado ──────────────────────────────────────────────────────
@@ -108,7 +123,7 @@ abrir() {
   case "$sim" in [Nn]*) return 0;; esac
   if [ "$(uname -s)" = "Darwin" ]; then open "$1" >/dev/null 2>&1 || true
   else xdg-open "$1" >/dev/null 2>&1 || true; fi
-  c_grn "  ✓ abri no navegador. Volte aqui quando terminar."
+  c_grn "$(t "  ✓ abri no navegador. Volte aqui quando terminar.")"
 }
 
 # ── O que contratar ─────────────────────────────────────────────────────────
@@ -134,9 +149,9 @@ mostrar_requisitos() {
        ${VPS_URL}
 
 REQ
-  c_dim "  Esse é um link de parceria: assinar por ele sai com desconto e ajuda a"
-  c_dim "  manter o projeto. O CRM é MIT e roda em qualquer servidor — se você já"
-  c_dim "  tem um, ou prefere outro provedor, funciona igual."
+  c_dim "$(t "  Esse é um link de parceria: assinar por ele sai com desconto e ajuda a")"
+  c_dim "$(t "  manter o projeto. O CRM é MIT e roda em qualquer servidor — se você já")"
+  c_dim "$(t "  tem um, ou prefere outro provedor, funciona igual.")"
   printf '\n'
 }
 
@@ -163,7 +178,7 @@ banner
 if [ -z "$TTY_IN" ]; then
   # Sem teclado (pipe puro, CI): não dá para conduzir ninguém. Entrega os dois
   # caminhos de uma vez, em vez de escolher um por conta própria.
-  c_ylw "  (sem terminal interativo — segue o resumo dos dois caminhos)"
+  c_ylw "$(t "  (sem terminal interativo — segue o resumo dos dois caminhos)")"
   mostrar_requisitos
   comando_de_instalacao
   exit 0
@@ -183,7 +198,7 @@ MENU
   # pelo README com o SSH aberto e ir direto ao install.sh. Quem chega por AQUI
   # — um vídeo, a comunidade, um link solto — é, na maioria, quem ainda não tem.
   if ! perguntar escolha "  Digite 1, 2 ou 3 (Enter = 1): " "1"; then
-    c_ylw "  (a entrada terminou — deixo os dois caminhos aqui)"
+    c_ylw "$(t "  (a entrada terminou — deixo os dois caminhos aqui)")"
     mostrar_requisitos
     comando_de_instalacao
     exit 0
@@ -193,8 +208,8 @@ MENU
     1)
       mostrar_requisitos
       abrir "$VPS_URL"
-      c_dim "  Quando o servidor estiver de pé, rode este mesmo comando de novo e"
-      c_dim "  escolha a opção 2 — eu te dou o passo seguinte."
+      c_dim "$(t "  Quando o servidor estiver de pé, rode este mesmo comando de novo e")"
+      c_dim "$(t "  escolha a opção 2 — eu te dou o passo seguinte.")"
       ;;
     2)
       cat <<SSH
@@ -216,27 +231,27 @@ SSH
         # código está a uma tecla de instalar a stack inteira nele. Mostrar o
         # hostname é o que faz a pessoa perceber onde ela está de verdade.
         printf '\n'
-        c_ylw "  Atenção: isso instala o CRM NESTA máquina — $(hostname 2>/dev/null || echo 'esta')."
-        c_ylw "  Se você está no seu computador pessoal, e não no servidor, responda n."
+        c_ylw "$(t "  Atenção: isso instala o CRM NESTA máquina — {1}." "$(hostname 2>/dev/null || echo 'esta')")"
+        c_ylw "$(t "  Se você está no seu computador pessoal, e não no servidor, responda n.")"
         # EOF aqui cai no ramo de NÃO instalar: este é o único ponto do script
         # que muda a máquina, e "não consegui perguntar" nunca vira um sim.
-        perguntar ok "  Continuar? (s/N) " "N" || ok="N"
+        perguntar ok "$(t "  Continuar? (s/N) ")" "N" || ok="N"
         case "$ok" in
           [Ss]*)
-            c_grn "  ✓ achei o instalador aqui do lado. Começando."
+            c_grn "$(t "  ✓ achei o instalador aqui do lado. Começando.")"
             printf '\n'
             exec bash "$(dirname "$0")/install.sh"
             ;;
         esac
-        c_dim "  Ok, não instalei nada. Escolha 1 ou 2 se precisar do outro caminho."
+        c_dim "$(t "  Ok, não instalei nada. Escolha 1 ou 2 se precisar do outro caminho.")"
         continue
       fi
-      c_ylw "  Você está no servidor, mas o projeto ainda não foi baixado aqui."
+      c_ylw "$(t "  Você está no servidor, mas o projeto ainda não foi baixado aqui.")"
       comando_de_instalacao
       break
       ;;
     *)
-      c_ylw "  Não entendi '${escolha}'. Digite 1, 2 ou 3."
+      c_ylw "$(t "  Não entendi '{1}'. Digite 1, 2 ou 3." "${escolha}")"
       ;;
   esac
 done

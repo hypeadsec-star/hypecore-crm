@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova do #2381, na reescrita pedida pelo mantenedor em 16/10: quem decide o
 # restore é a CONFERÊNCIA DO RESULTADO, não a lista de erros tolerados.
 #

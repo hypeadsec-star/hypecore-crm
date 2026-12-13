@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de que o backup.sh guarda o que salva só para o dono: todo arquivo de
 # backup 600 e a pasta backups/ 700, QUALQUER que seja o umask de quem chama.
 #

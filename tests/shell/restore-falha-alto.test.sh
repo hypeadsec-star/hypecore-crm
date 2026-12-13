@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova do `restore.sh` em dois bancos (issue #2120, reescrito pelo pedido do
 # mantenedor em 03/10):
 #

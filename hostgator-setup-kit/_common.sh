@@ -40,9 +40,22 @@ arquitetura_suportada_pelo_kit() {
 # variável. A tag é fixa e corresponde à mesma versão funcional em ambas.
 imagem_waha_padrao_para_host() {
   case "$(uname -m 2>/dev/null || true)" in
-    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.7.2' ;;
-    *)             printf '%s' 'devlikeapro/waha:latest-2026.7.2' ;;
+    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.11.1' ;;
+    *)             printf '%s' 'devlikeapro/waha:latest-2026.11.1' ;;
   esac
+}
+
+# HYPECORE 0.3.0: o pin anterior (2026.7.2) falha em produção com "Connection
+# Failure" do WhatsApp (versão velha demais para o protocolo atual); 2026.11.1 foi
+# provado em produção. O install.sh gravava o pin antigo no .env de toda instalação
+# nova, então quem nunca mexeu em WAHA_IMAGE tem EXATAMENTE um destes dois valores.
+# Eles são os únicos que o `gravar_imagens` troca pelo pin atual; qualquer outra
+# escolha do operador (WAHA Plus, outra versão, outro registro) fica intacta.
+waha_pin_antigo_do_kit() {  # waha_pin_antigo_do_kit <WAHA_IMAGE do .env> → 0 = é o pin antigo do kit
+  case "${1:-}" in
+    devlikeapro/waha:latest-2026.7.2|devlikeapro/waha:noweb-arm-2026.7.2) return 0 ;;
+  esac
+  return 1
 }
 
 # Quem já roda em ARM (#1266) tem no .env o WAHA que o install.sh antigo
@@ -389,7 +402,7 @@ rede_do_supabase_ok() {
 # atualização (que a tela mostra) aponta a causa antes do rollback.
 aviso_rede_do_supabase() {
   if [ -n "${SUPABASE_DOCKER_NETWORK:-}" ] && ! rede_do_supabase_ok; then
-    c_ylw "⚠ SUPABASE_DOCKER_NETWORK=$SUPABASE_DOCKER_NETWORK está no .env, mas essa rede não existe neste servidor (docker network ls). Sigo SEM ligar o CRM à rede do Supabase; se o banco é o supabase-db, o worker não vai achá-lo. Corrija o nome no .env ou suba o Supabase antes de atualizar."
+    c_ylw "$(t "⚠ SUPABASE_DOCKER_NETWORK={1} está no .env, mas essa rede não existe neste servidor (docker network ls). Sigo SEM ligar o CRM à rede do Supabase; se o banco é o supabase-db, o worker não vai achá-lo. Corrija o nome no .env ou suba o Supabase antes de atualizar." "$SUPABASE_DOCKER_NETWORK")"
   fi
 }
 
@@ -587,9 +600,9 @@ sincronizar_signup_mode_do_gotrue() {
   [ "$atual" = "$alvo" ] && return 1
   set_env_var "$env_sb" DISABLE_SIGNUP "$alvo"
   if [ "$alvo" = true ]; then
-    c_ylw "Cadastro direto no Supabase: FECHADO (a instalação está em 'só convite'; convites seguem funcionando)."
+    c_ylw "$(t "Cadastro direto no Supabase: FECHADO (a instalação está em 'só convite'; convites seguem funcionando).")"
   else
-    c_ylw "Cadastro direto no Supabase: ABERTO (acompanha o modo '$modo' da instalação)."
+    c_ylw "$(t "Cadastro direto no Supabase: ABERTO (acompanha o modo '{1}' da instalação)." "$modo")"
   fi
   return 0
 }
@@ -687,7 +700,7 @@ aviso_do_site_url() {  # aviso_do_site_url <URL do app>
   local dom="${1%/}"
   [ "${SINGLE_SERVER:-0}" = "1" ] && return 0
   printf '\n'
-  c_ylw "  ─── CONFIRA UMA COISA, UMA VEZ SÓ ─────────────────────"
+  c_ylw "$(t "  ─── CONFIRA UMA COISA, UMA VEZ SÓ ─────────────────────")"
   case "${NEXT_PUBLIC_SUPABASE_URL:-}" in
     https://*.supabase.co*|"")
       cat <<AVISO
@@ -773,7 +786,7 @@ atualizar_supabase_single_server() {
   # é o corpo NOVO dela que roda já na primeira atualização. Falha aqui é
   # aviso, não saída 1: o CRM segue atualizável.
   if sincronizar_signup_mode_do_gotrue; then
-    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "⚠ Não consegui reiniciar o auth do Supabase com o modo de cadastro (#1653)."
+    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "$(t "⚠ Não consegui reiniciar o auth do Supabase com o modo de cadastro (#1653).")"
   fi
   # Pelo mesmo motivo, o SMTP do GoTrue também é sincronizado aqui: a chamada do
   # update.sh roda com o kit ANTIGO, que não conhece a Resend como SMTP. O auth
@@ -782,7 +795,7 @@ atualizar_supabase_single_server() {
   local antes
   antes="$(sort "$dir/.env" | cksum)"
   if sincronizar_smtp_do_gotrue && [ "$(sort "$dir/.env" | cksum)" != "$antes" ]; then
-    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "⚠ Não consegui reiniciar o auth do Supabase com o SMTP do CRM."
+    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "$(t "⚠ Não consegui reiniciar o auth do Supabase com o SMTP do CRM.")"
   fi
   return 0
 }
@@ -1567,17 +1580,17 @@ subir_o_parque() {
 # conferência aprovou.
 recriar_o_proxy() {
   if [ -n "${PROXY_RECUSA:-}" ]; then
-    c_ylw "⚠ O proxy NÃO foi recriado: a configuração nova não passou na conferência do Caddy."
-    c_ylw "  O proxy anterior segue no ar e o CRM continua respondendo. A causa mais comum"
-    c_ylw "  é um arquivo seu em caddy-sites/. O que o Caddy disse:"
+    c_ylw "$(t "⚠ O proxy NÃO foi recriado: a configuração nova não passou na conferência do Caddy.")"
+    c_ylw "$(t "  O proxy anterior segue no ar e o CRM continua respondendo. A causa mais comum")"
+    c_ylw "$(t "  é um arquivo seu em caddy-sites/. O que o Caddy disse:")"
     printf '%s\n' "$PROXY_RECUSA" | tail -n 6 | sed 's/^/    /'
-    c_ylw "  Depois de corrigir, confira: docker compose $(dc_files) run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile"
-    c_ylw "  e só com a conferência limpa aplique: docker compose $(dc_files) up -d --force-recreate caddy"
+    c_ylw "$(t "  Depois de corrigir, confira: docker compose {1} run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile" "$(dc_files)")"
+    c_ylw "$(t "  e só com a conferência limpa aplique: docker compose {1} up -d --force-recreate caddy" "$(dc_files)")"
     return 1
   fi
   dc up -d --force-recreate --no-deps caddy >/dev/null 2>&1 \
-    && c_grn "✓ proxy recarregado com a configuração desta versão" \
-    || c_ylw "⚠ não consegui recriar o proxy — rode: docker compose $(dc_files) up -d --force-recreate caddy"
+    && c_grn "$(t "✓ proxy recarregado com a configuração desta versão")" \
+    || c_ylw "$(t "⚠ não consegui recriar o proxy — rode: docker compose {1} up -d --force-recreate caddy" "$(dc_files)")"
 }
 
 # ── O rollback dos pins de versão (#1955, critério 4) ───────────────────────
@@ -2129,20 +2142,20 @@ relatar_saude_do_app() {
   status="${status%$'\r'}"
   case "$status" in
     healthy)
-      c_grn "✓ app saudável (status geral: healthy)"
+      c_grn "$(t "✓ app saudável (status geral: healthy)")"
       return 0 ;;
     degraded)
-      c_ylw "⚠ app DEGRADADO (status geral: degraded) — algum subsistema não está funcionando;"
-      c_ylw "  o JSON acima diz qual. Isto NÃO é 'saudável'."
+      c_ylw "$(t "⚠ app DEGRADADO (status geral: degraded) — algum subsistema não está funcionando;")"
+      c_ylw "$(t "  o JSON acima diz qual. Isto NÃO é 'saudável'.")"
       return 1 ;;
     unhealthy)
-      c_red "⛔ app NÃO está saudável (status geral: unhealthy) — algum subsistema está fora;"
-      c_red "  o JSON acima diz qual. Logs: docker compose logs --tail=50 app worker"
+      c_red "$(t "⛔ app NÃO está saudável (status geral: unhealthy) — algum subsistema está fora;")"
+      c_red "$(t "  o JSON acima diz qual. Logs: docker compose logs --tail=50 app worker")"
       return 1 ;;
     *)
-      c_red "⛔ não deu para saber a saúde do app (status geral: ${status:-vazio})."
+      c_red "$(t "⛔ não deu para saber a saúde do app (status geral: {1})." "${status:-vazio}")"
       if [ -n "$corpo" ]; then
-        c_dim "  resposta: ${corpo:0:200}"
+        c_dim "$(t "  resposta: {1}" "${corpo:0:200}")"
       fi
       return 1 ;;
   esac
@@ -2752,7 +2765,12 @@ preflight_plataforma_atualizacao() { # <vX.Y.Z> <linux/platform>; usa WAHA_IMAGE
   versao="${tag#v}"
   waha="${WAHA_IMAGE:-$(imagem_waha_padrao_para_host)}"
   if [ "$plataforma" = linux/arm64 ] && waha_amd64_conhecido_em_arm arm64 "$waha"; then
-    waha='devlikeapro/waha:noweb-arm-2026.7.2'
+    waha='devlikeapro/waha:noweb-arm-2026.11.1'
+  elif waha_pin_antigo_do_kit "$waha"; then
+    case "$plataforma" in
+      linux/arm64) waha='devlikeapro/waha:noweb-arm-2026.11.1' ;;
+      *)           waha='devlikeapro/waha:latest-2026.11.1' ;;
+    esac
   fi
   preflight_imagens_crm "$versao" "$plataforma" || return 1
   if ! manifesto_tem_plataforma "$waha" "$plataforma"; then
@@ -2940,6 +2958,13 @@ gravar_imagens() {
     export WAHA_IMAGE
     set_env_var "$envfile" WAHA_IMAGE "$WAHA_IMAGE"
     c_ylw "$(t "  (WAHA trocado para a variante oficial ARM64: {1})" "$WAHA_IMAGE")"
+  elif waha_pin_antigo_do_kit "$waha_atual"; then
+    # O pin antigo que o próprio kit gravou (2026.7.2) → o atual. Só esse valor
+    # exato; a escolha de um operador (Plus, outra tag) nunca é tocada.
+    WAHA_IMAGE="$(imagem_waha_padrao_para_host)"
+    export WAHA_IMAGE
+    set_env_var "$envfile" WAHA_IMAGE "$WAHA_IMAGE"
+    c_ylw "$(t "  (WAHA atualizado de {1} para a versão {2}, a que o kit fixa agora)" "$waha_atual" "$WAHA_IMAGE")"
   fi
   # O par dos avisos com o app fechado mora aqui pelo MESMO motivo do WAHA
   # acima: é a função que o update.sh antigo chama depois de reler o kit, então
@@ -3981,7 +4006,7 @@ checar_espaco_para_atualizacao() {  # 0 = pode seguir; 1 = falta espaço
     # Não conseguir medir NÃO é motivo para impedir a atualização: numa VPS com
     # `df` quebrado, recusar trocaria um risco por uma parada garantida — e o
     # pior caso da guarda é justamente virar ela mesma a falha.
-    c_ylw "⚠ não consegui medir o espaço livre em disco (df falhou) — sigo sem a checagem de espaço."
+    c_ylw "$(t "⚠ não consegui medir o espaço livre em disco (df falhou) — sigo sem a checagem de espaço.")"
     return 0
   fi
   necessario="$(espaco_necessario_kb)"
@@ -4028,14 +4053,14 @@ podar_backups() {  # podar_backups <diretório> <manter por tipo>
     for (( i = manter; i < total; i++ )); do
       if rm -f -- "${lista[$i]}"; then
         apagados=$(( apagados + 1 ))
-        c_dim "  apagado: ${lista[$i]##*/}"
+        c_dim "$(t "  apagado: {1}" "${lista[$i]##*/}")"
       else
-        c_ylw "⚠ não consegui apagar ${lista[$i]##*/} — ele segue no disco"
+        c_ylw "$(t "⚠ não consegui apagar {1} — ele segue no disco" "${lista[$i]##*/}")"
       fi
     done
   done
   if [ "$apagados" -gt 0 ]; then
-    c_grn "✓ backups antigos: $apagados apagado(s); mantendo os $manter mais recentes de cada tipo"
+    c_grn "$(t "✓ backups antigos: {1} apagado(s); mantendo os {2} mais recentes de cada tipo" "$apagados" "$manter")"
   fi
   return 0
 }
@@ -4044,7 +4069,7 @@ podar_backups() {  # podar_backups <diretório> <manter por tipo>
 
 podar_imagens_nao_usadas() {  # nunca aborta: a atualização já deu certo quando roda
   if [ "${DESKCOMM_PODA_IMAGENS:-1}" != "1" ]; then
-    c_dim "  (poda de imagens desligada: DESKCOMM_PODA_IMAGENS=0 no .env)"
+    c_dim "$(t "  (poda de imagens desligada: DESKCOMM_PODA_IMAGENS=0 no .env)")"
     return 0
   fi
   # 1) Camadas soltas. `docker image prune` SEM `-a`: só o que já perdeu a tag.
@@ -4053,7 +4078,7 @@ podar_imagens_nao_usadas() {  # nunca aborta: a atualização já deu certo quan
   #    NUNCA `prune -a`: ele leva embora a imagem da versão anterior, que é
   #    justamente para onde a volta automática precisa ir.
   if ! docker image prune -f --filter "dangling=true" --filter "until=168h" >/dev/null 2>&1; then
-    c_ylw "⚠ a poda de camadas soltas não rodou (Docker ocupado?) — a atualização está concluída, siga com ela."
+    c_ylw "$(t "⚠ a poda de camadas soltas não rodou (Docker ocupado?) — a atualização está concluída, siga com ela.")"
   fi
   podar_versoes_antigas_das_nossas_imagens || true
   return 0
@@ -4093,7 +4118,7 @@ podar_versoes_antigas_das_nossas_imagens() {
       if [ "$tag" = "$atual" ] || [ "$tag" = "$anterior" ]; then continue; fi
       case " $usadas " in *" $img "*) continue ;; esac
       if docker image rm "$img" >/dev/null 2>&1; then
-        c_dim "  imagem antiga removida: $img"
+        c_dim "$(t "  imagem antiga removida: {1}" "$img")"
       fi
     done
   done

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # ── #1778 — a guarda de arquitetura sem suporte só considera instalação REAL ───────────────────────
 #
 # O DEFEITO, e por que o teste do #1775 não podia pegá-lo:
@@ -252,7 +254,7 @@ check "a recusa é a do #1042" grep -q 'Use uma VPS x86_64/amd64 ou ARM64/aarch6
 R3B="$WORK/caso3b"; mkdir -p "$R3B"; montar_pasta "$R3B/deskcommcrm" 0
 guarda "$R3B" riscv64
 : > "$DOCKER_LOG"
-( cd "$R3B" && env -i PATH="/usr/bin:/bin" HOME="${HOME:-/root}" FAKE_ARCH=riscv64 \
+( cd "$R3B" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="/usr/bin:/bin" HOME="${HOME:-/root}" FAKE_ARCH=riscv64 \
     DOCKER_HOST=unix:///tmp/deskcomm-teste-socket-inexistente.sock \
     bash -c '. "$0"
              if instalacao_real_do_kit_aqui; then echo REAL; else echo NOVA; fi' "$COMMON" \

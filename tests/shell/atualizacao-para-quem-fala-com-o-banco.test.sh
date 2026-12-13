@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de que a atualização sabe QUEM parar antes de mexer no banco — com
 # `docker` substituído por um dublê. Nada aqui toca a máquina de quem roda:
 # nenhum contêiner sobe, nenhum contêiner para.

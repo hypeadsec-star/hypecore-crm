@@ -26,6 +26,21 @@
 # NÃO assume `jq` nem `node` (node não existe fora dos contêineres).
 set -uo pipefail   # sem `-e`: um comando que falha é DADO, não motivo de abortar
 
+# Idioma da CLI (t()). Com o _i18n.sh ao lado (kit completo) as mensagens saem em
+# espanhol — o padrão HYPECORE — ou no idioma que a pessoa escolheu; baixado avulso
+# (curl | bash), sem o irmão, o script segue AUTOCONTIDO e fala português.
+_kit_i18n="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)/_i18n.sh"
+if [ -f "$_kit_i18n" ]; then
+  source "$_kit_i18n"
+else
+  t() {
+    local texto="${1-}" i=1 arg
+    shift || true
+    for arg in "$@"; do texto=${texto//"{$i}"/"$arg"}; i=$((i + 1)); done
+    printf '%s' "$texto"
+  }
+fi
+
 COMPOSE_FILE="docker-compose.prod.yml"
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -166,7 +181,7 @@ SABOR_LOCAL=legado
 AFETADO=nao
 [ "$WORKER_DO_CI" = "nao" ] && AFETADO=sim
 
-titulo "O que está rodando"
+titulo "$(t "O que está rodando")"
 item "app     : ${IMG_APP:-(não encontrado)}${CRIADA_APP:+   ${D}imagem de $CRIADA_APP${Z}}"
 item "worker  : ${IMG_WORKER:-(não encontrado)}${CRIADA_WORKER:+   ${D}imagem de $CRIADA_WORKER${Z}}"
 
@@ -178,7 +193,7 @@ if [ -z "$IMG_WORKER" ]; then
 fi
 
 if [ "$AFETADO" = "nao" ]; then
-  titulo "${G}✓ Esta instalação NÃO está afetada.${Z}"
+  titulo "$(t "{1}✓ Esta instalação NÃO está afetada.{2}" "${G}" "${Z}")"
   item "O worker roda uma imagem publicada (${IMG_WORKER})."
   item "Ele recebe as correções de cada versão, como o resto do sistema."
   # Não é o incidente do worker congelado — por isso o exit continua 0 —, mas é
@@ -208,7 +223,7 @@ if [ "$AFETADO" = "nao" ]; then
   exit 0
 fi
 
-titulo "${R}✗ Esta instalação ESTÁ afetada.${Z}"
+titulo "$(t "{1}✗ Esta instalação ESTÁ afetada.{2}" "${R}" "${Z}")"
 item "O worker — o processo que faz o agente de IA atender — está rodando uma"
 item "imagem ${B}construída dentro deste servidor${Z}, não a publicada pelo projeto."
 printf '\n'

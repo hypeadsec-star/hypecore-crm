@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de COMPORTAMENTO do modo single-server (install-single-server.sh): o que
 # o kit faz com o Supabase que ele mesmo instala — nomes que não colidem, dono
 # do projeto, backup/restore dos anexos, SMTP do GoTrue e atualização da versão
@@ -237,7 +239,7 @@ if [ -n "$DOCKER_REAL" ] && "$DOCKER_REAL" compose version >/dev/null 2>&1; then
   cp "$KIT_DIR/supabase-single-server.override.yml" "$CFG/docker-compose.deskcomm.yml"
   printf '%s\n' 'COMPOSE_FILE=docker-compose.yml:docker-compose.deskcomm.yml' \
     'COMPOSE_PROJECT_NAME=deskcommcrm-supabase' 'SINGLE_SERVER_NETWORK=deskcommcrm_supabase' > "$CFG/.env"
-  resolvido="$(cd "$CFG" && env -i PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose config 2>&1)"; rc=$?
+  resolvido="$(cd "$CFG" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose config 2>&1)"; rc=$?
   check "compose aceita o override (docker compose config)" test "$rc" -eq 0
   check "o projeto é o nosso, não 'supabase'" grep -qx 'name: deskcommcrm-supabase' <<<"$resolvido"
   check "nenhum container_name fixo sobra" bash -c '! grep -q container_name <<<"$1"' _ "$resolvido"
@@ -258,7 +260,7 @@ if [ -n "$DOCKER_REAL" ] && "$DOCKER_REAL" compose version >/dev/null 2>&1; then
   cp "$ROOT/docker-compose.prod.yml" "$ROOT/docker-compose.single-server.yml" "$CRM/"
   printf '%s\n' 'SUPABASE_DB_URL=postgresql://postgres:x@supabase-db:5432/postgres' \
     'DOMAIN=crm.exemplo.com' 'SINGLE_SERVER_NETWORK=deskcommcrm_supabase' > "$CRM/.env"
-  sem_rede="$(cd "$CRM" && env -i PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose \
+  sem_rede="$(cd "$CRM" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose \
       -f docker-compose.prod.yml -f docker-compose.single-server.yml --profile '*' config --format json 2>/dev/null \
     | python3 -c '
 import json, sys
@@ -318,7 +320,7 @@ check "o supabase-mail de mentira saiu" bash -c '! grep -q supabase-mail "$1"' _
 if [ -n "$DOCKER_REAL" ] && "$DOCKER_REAL" compose version >/dev/null 2>&1; then
   mkdir -p "$WORK/senha"; grep '^SMTP_PASS=' "$SB/.env" > "$WORK/senha/.env"
   printf 'services:\n  auth:\n    image: alpine:3.20\n    environment:\n      GOTRUE_SMTP_PASS: ${SMTP_PASS}\n' > "$WORK/senha/docker-compose.yml"
-  lida="$(cd "$WORK/senha" && env -i PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose config --format json 2>/dev/null \
+  lida="$(cd "$WORK/senha" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" "$DOCKER_REAL" compose config --format json 2>/dev/null \
     | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["auth"]["environment"]["GOTRUE_SMTP_PASS"].replace("$$","$"))')"
   check "o Compose entrega a senha ao GoTrue byte a byte" igual "$lida" 'p$ss"w\d'
 fi
@@ -473,7 +475,7 @@ echo "update.sh chama tudo isso no lugar certo:"
 U="$KIT_DIR/update.sh"
 l_guarda="$(grep -n 'recusar_supabase_de_outra_arvore ||' "$U" | cut -d: -f1)"
 l_smtp="$(grep -n 'if sincronizar_smtp_do_gotrue' "$U" | cut -d: -f1)"
-l_procura="$(grep -n 'step "Procurando atualizações"' "$U" | cut -d: -f1)"
+l_procura="$(grep -n 'step "$(t "Procurando atualizações")"' "$U" | cut -d: -f1)"
 l_resource="$(grep -n '^source "$KIT_DIR/_common.sh"' "$U" | tail -1 | cut -d: -f1)"
 l_atualiza="$(grep -n 'atualizar_supabase_single_server ||' "$U" | cut -d: -f1)"
 l_banco="$(grep -n '^  manutencao_sobe' "$U" | head -1 | cut -d: -f1)"
@@ -500,7 +502,7 @@ check "o aviso diz para configurar em /admin/email" contem "$AVISO_SMTP" "Config
 check "e manda rodar o update.sh de novo" contem "$AVISO_SMTP" "rode bash hostgator-setup-kit/update.sh de novo"
 check "e diz o porquê: é ele que leva o SMTP ao login" contem "$AVISO_SMTP" "é ele que leva o SMTP ao serviço de login"
 # Só a frase impressa: o comentário do bloco cita o painel para explicar a ausência.
-grep 'c_ylw "⚠ Sem SMTP' "$AVISO_SMTP" > "$WORK/aviso-smtp-frase.txt"
+grep 'c_ylw "$(t "⚠ Sem SMTP' "$AVISO_SMTP" > "$WORK/aviso-smtp-frase.txt"
 check "achei a frase impressa do aviso" test -s "$WORK/aviso-smtp-frase.txt"
 check "e não manda para o painel de Atualização, cujo botão só aparece com versão nova" nao_contem "$WORK/aviso-smtp-frase.txt" "painel"
 

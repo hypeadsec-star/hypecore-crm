@@ -32,6 +32,21 @@
 
 set -euo pipefail
 
+# Idioma da CLI (t()). Com o _i18n.sh ao lado (kit completo) as mensagens saem em
+# espanhol — o padrão HYPECORE — ou no idioma que a pessoa escolheu; baixado avulso
+# (curl | bash), sem o irmão, o script segue AUTOCONTIDO e fala português.
+_kit_i18n="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)/_i18n.sh"
+if [ -f "$_kit_i18n" ]; then
+  source "$_kit_i18n"
+else
+  t() {
+    local texto="${1-}" i=1 arg
+    shift || true
+    for arg in "$@"; do texto=${texto//"{$i}"/"$arg"}; i=$((i + 1)); done
+    printf '%s' "$texto"
+  }
+fi
+
 API="https://api.supabase.com/v1"
 PROJECT_NAME="${1:-DeskcommCRM}"
 REGION="${2:-${SUPABASE_REGION:-sa-east-1}}"
@@ -47,7 +62,7 @@ die()   {
   c_red "✖ $*"
   local arq
   arq="$(sb_arquivo_senha)"
-  if [ -f "$arq" ]; then c_ylw "  a senha do banco está guardada em $arq (chmod 600)"; fi
+  if [ -f "$arq" ]; then c_ylw "$(t "  a senha do banco está guardada em {1} (chmod 600)" "$arq")"; fi
   exit 1
 }
 
@@ -181,11 +196,11 @@ moldura() {
 moldura "DeskcommCRM · criando seu banco no Supabase"
 
 if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
-  c_red "✖ Falta o token de acesso do Supabase."
+  c_red "$(t "✖ Falta o token de acesso do Supabase.")"
   printf '\n' >&2
-  c_dim "  1. Abra https://supabase.com/dashboard/account/tokens"
-  c_dim "  2. Generate new token, dê um nome (ex.: deskcommcrm) e copie"
-  c_dim "  3. Rode:  export SUPABASE_ACCESS_TOKEN=sbp_...  e tente de novo"
+  c_dim "$(t "  1. Abra https://supabase.com/dashboard/account/tokens")"
+  c_dim "$(t "  2. Generate new token, dê um nome (ex.: deskcommcrm) e copie")"
+  c_dim "$(t "  3. Rode:  export SUPABASE_ACCESS_TOKEN=sbp_...  e tente de novo")"
   printf '\n' >&2
   exit 1
 fi
@@ -214,13 +229,13 @@ api() {
 }
 
 # ── 1. Organização ──────────────────────────────────────────────────────────
-step "Descobrindo a organização"
+step "$(t "Descobrindo a organização")"
 ORG_ID="${SUPABASE_ORG_ID:-}"
 if [ -z "$ORG_ID" ]; then
   orgs="$(api GET /organizations)"
   ORG_ID="$(json_str "$orgs" id)"
-  [ -n "$ORG_ID" ] || die "Não achei nenhuma organização. Confira o token."
-  c_grn "✓ organização: $(json_str "$orgs" name) ($ORG_ID)"
+  [ -n "$ORG_ID" ] || die "$(t "Não achei nenhuma organização. Confira o token.")"
+  c_grn "$(t "✓ organização: {1} ({2})" "$(json_str "$orgs" name)" "$ORG_ID")"
 fi
 
 # ── 2. Senha do banco ───────────────────────────────────────────────────────
@@ -240,38 +255,38 @@ if [ -n "$DB_PASS" ]; then
   # psql, no passo 6, com cara de problema de rede.
   case "$DB_PASS" in
     *[!A-Za-z0-9_.~-]*)
-      die "SUPABASE_DB_PASS tem caractere fora de [A-Za-z0-9_.~-]: ele entraria cru na connection string e partiria o host no meio. Escolha outra ou deixe o script gerar." ;;
+      die "$(t "SUPABASE_DB_PASS tem caractere fora de [A-Za-z0-9_.~-]: ele entraria cru na connection string e partiria o host no meio. Escolha outra ou deixe o script gerar.")" ;;
   esac
-  c_dim "      senha do banco: a de SUPABASE_DB_PASS (definida por você)"
+  c_dim "$(t "      senha do banco: a de SUPABASE_DB_PASS (definida por você)")"
 else
   DB_PASS="$(sb_senha_guardada "$ARQ_SENHA" "$PROJECT_NAME")"
   if [ -n "$DB_PASS" ]; then
-    c_dim "      senha do banco: a que já estava guardada para este projeto (não gerei outra)"
+    c_dim "$(t "      senha do banco: a que já estava guardada para este projeto (não gerei outra)")"
   else
     DB_PASS="$(gen_db_pass)"
-    [ "${#DB_PASS}" -eq 32 ] || die "não consegui gerar a senha do banco (só ${#DB_PASS} caracteres). Rode de novo."
-    c_dim "      senha do banco: nova"
+    [ "${#DB_PASS}" -eq 32 ] || die "$(t "não consegui gerar a senha do banco (só {1} caracteres). Rode de novo." "${#DB_PASS}")"
+    c_dim "$(t "      senha do banco: nova")"
   fi
 fi
 if sb_guarda_senha "$ARQ_SENHA" "$PROJECT_NAME" "$DB_PASS"; then
-  c_dim "      guardada em $ARQ_SENHA (chmod 600): se um passo falhar, ela não se perde"
+  c_dim "$(t "      guardada em {1} (chmod 600): se um passo falhar, ela não se perde" "$ARQ_SENHA")"
 else
-  c_ylw "      ⚠ não consegui guardar a senha em $ARQ_SENHA — anote-a antes de seguir"
+  c_ylw "$(t "      ⚠ não consegui guardar a senha em {1} — anote-a antes de seguir" "$ARQ_SENHA")"
 fi
 
 # ── 3. Cria o projeto ───────────────────────────────────────────────────────
-step "Criando o projeto '$PROJECT_NAME' em $REGION"
+step "$(t "Criando o projeto '{1}' em {2}" "$PROJECT_NAME" "$REGION")"
 created="$(api POST /projects "{\"name\":\"$PROJECT_NAME\",\"organization_id\":\"$ORG_ID\",\"region\":\"$REGION\",\"db_pass\":\"$DB_PASS\"}")"
 REF="$(json_str "$created" ref)"
-[ -n "$REF" ] || { c_red "Resposta da API:"; printf '%s\n' "$created" >&2; die "Não consegui criar o projeto."; }
-c_grn "✓ projeto criado: $REF"
+[ -n "$REF" ] || { c_red "$(t "Resposta da API:")"; printf '%s\n' "$created" >&2; die "$(t "Não consegui criar o projeto.")"; }
+c_grn "$(t "✓ projeto criado: {1}" "$REF")"
 
 # ── 4. Espera ficar de pé ───────────────────────────────────────────────────
 # Projeto novo NÃO nasce pronto: passa por COMING_UP até ACTIVE_HEALTHY. Sem
 # esperar, o passo do schema falha com "connection refused" e a instalação
 # morre no meio sem explicar por quê.
-step "Aguardando o banco subir"
-c_dim "      Projeto novo leva de 2 a 5 minutos para ficar de pé. Pode deixar rodando."
+step "$(t "Aguardando o banco subir")"
+c_dim "$(t "      Projeto novo leva de 2 a 5 minutos para ficar de pé. Pode deixar rodando.")"
 ok=""
 inicio=$SECONDS
 LIMITE=60   # 60 x 10s = 10 minutos
@@ -281,7 +296,7 @@ for i in $(seq 1 $LIMITE); do
     ACTIVE_HEALTHY) ok=1; break;;
     INACTIVE|REMOVED|RESTORE_FAILED)
       printf '\n' >&2
-      die "Projeto entrou em '$st' — verifique em supabase.com/dashboard/project/$REF";;
+      die "$(t "Projeto entrou em '{1}' — verifique em supabase.com/dashboard/project/{2}" "$st" "$REF")";;
   esac
   # Uma linha que se reescreve: barra + estado REAL vindo da API + tempo
   # decorrido. Ponto solto por 10 minutos parece travamento; ver COMING_UP
@@ -297,11 +312,11 @@ for i in $(seq 1 $LIMITE); do
   sleep 10
 done
 printf '\r%*s\r' 70 '' >&2
-[ "$ok" = 1 ] || die "Não ficou pronto em 10 minutos. Veja em supabase.com/dashboard/project/$REF"
-c_grn "✓ banco no ar (levou $(( (SECONDS-inicio)/60 ))m$(( (SECONDS-inicio)%60 ))s)"
+[ "$ok" = 1 ] || die "$(t "Não ficou pronto em 10 minutos. Veja em supabase.com/dashboard/project/{1}" "$REF")"
+c_grn "$(t "✓ banco no ar (levou {1}m{2}s)" "$(( (SECONDS-inicio)/60 ))" "$(( (SECONDS-inicio)%60 ))")"
 
 # ── 5. Chaves ───────────────────────────────────────────────────────────────
-step "Buscando as chaves de API"
+step "$(t "Buscando as chaves de API")"
 keys="$(api GET "/projects/$REF/api-keys")"
 # `|| true` nos dois: sem ele, resposta inesperada da API mata o script na
 # atribuição e a linha de baixo — que imprime a resposta crua e explica o que
@@ -309,8 +324,8 @@ keys="$(api GET "/projects/$REF/api-keys")"
 # ordem dos campos do JSON (ver o cabeçalho dela).
 ANON="$(chave_api "$keys" anon publishable || true)"
 SERVICE="$(chave_api "$keys" service_role secret || true)"
-[ -n "$ANON" ] && [ -n "$SERVICE" ] || { printf '%s\n' "$keys" >&2; die "Não consegui ler anon/service_role."; }
-c_grn "✓ anon e service_role obtidas"
+[ -n "$ANON" ] && [ -n "$SERVICE" ] || { printf '%s\n' "$keys" >&2; die "$(t "Não consegui ler anon/service_role.")"; }
+c_grn "$(t "✓ anon e service_role obtidas")"
 
 # ── 6. Descobre o host do POOLER — testando, não adivinhando ────────────────
 # O host é `aws-<N>-<regiao>.pooler.supabase.com`, e esse <N> VARIA por projeto
@@ -321,7 +336,7 @@ c_grn "✓ anon e service_role obtidas"
 # Então: monta os candidatos e PROVA cada um com uma conexão real, via o mesmo
 # postgres:17-alpine que o install.sh já usa para aplicar o schema. Fica o que
 # responde — sem chute.
-step "Descobrindo o host do pooler (testando conexão real)"
+step "$(t "Descobrindo o host do pooler (testando conexão real)")"
 DB_URL=""
 for n in 0 1 2; do
   cand="postgresql://postgres.${REF}:${DB_PASS}@aws-${n}-${REGION}.pooler.supabase.com:5432/postgres"
@@ -329,7 +344,7 @@ for n in 0 1 2; do
     DB_URL="$cand"; c_grn "✓ pooler: aws-${n}-${REGION}"; break
   fi
 done
-[ -n "$DB_URL" ] || die "Nenhum host de pooler respondeu. Pegue a Session pooler em Settings > Database."
+[ -n "$DB_URL" ] || die "$(t "Nenhum host de pooler respondeu. Pegue a Session pooler em Settings > Database.")"
 
 # ── 7. Saída ────────────────────────────────────────────────────────────────
 printf '\n' >&2
@@ -343,11 +358,11 @@ printf '  %-14s %s\n' "anon"     "$(mascara "$ANON")" >&2
 printf '  %-14s %s\n' "service"  "$(mascara "$SERVICE")" >&2
 printf '  %-14s %s\n' "banco"    "$(mascara "$DB_PASS") @ $(sed 's|.*@||; s|:5432.*||' <<<"$DB_URL")" >&2
 printf '\n' >&2
-c_ylw "  ⚠ A senha do banco NÃO é recuperável pela API depois. Guarde agora."
-c_dim "     Cópia local em $ARQ_SENHA (chmod 600) — apague depois de colar no .env."
-c_dim "     Painel: https://supabase.com/dashboard/project/$REF"
+c_ylw "$(t "  ⚠ A senha do banco NÃO é recuperável pela API depois. Guarde agora.")"
+c_dim "$(t "     Cópia local em {1} (chmod 600) — apague depois de colar no .env." "$ARQ_SENHA")"
+c_dim "$(t "     Painel: https://supabase.com/dashboard/project/{1}" "$REF")"
 printf '\n' >&2
-c_grn "  Cole as 4 linhas abaixo no seu .env (ou redirecione: >> .env)"
+c_grn "$(t "  Cole as 4 linhas abaixo no seu .env (ou redirecione: >> .env)")"
 printf '\n' >&2
 
 # stdout limpo: só as 4 linhas, para `bash supabase-provision.sh ... >> .env`

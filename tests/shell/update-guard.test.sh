@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova do `hostgator-setup-kit/update.sh` num repositório git descartável, com
 # `docker` e `crontab` substituídos por dublês — nada aqui toca a máquina de
 # quem roda (nenhum container sobe, nenhum crontab real é escrito).

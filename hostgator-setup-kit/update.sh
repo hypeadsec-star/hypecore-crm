@@ -65,13 +65,13 @@ trava_herdada() {  # imprime o número do fd herdado; 1 quando não há
 # porque nada falhou — a atualização vai acontecer, só não é esta execução (o
 # `agent.sh` sai do mesmo jeito quando não pega o cadeado).
 recusar_por_trava_ocupada() {
-  c_ylw "⚠ Já há uma atualização em andamento pelo painel (ou por outro terminal) — esta execução saiu sem fazer nada."
-  c_ylw "  O cadeado é o '$PROJECT_DIR/.update.lock'. Duas atualizações ao mesmo tempo aplicariam o"
-  c_ylw "  mesmo supabase/baseline.sql no MESMO banco em paralelo — foi o que produziu o par de erros"
-  c_ylw "  'cannot change name of input parameter' do incidente 1.118 → 1.119."
-  c_ylw "  Não parei serviço, não baixei código, não toquei no backup nem no banco."
-  c_ylw "  Espere a atualização em andamento terminar e rode este comando de novo."
-  c_ylw "  Para acompanhar a que está rodando:  tail -f $PROJECT_DIR/.update.log"
+  c_ylw "$(t "⚠ Já há uma atualização em andamento pelo painel (ou por outro terminal) — esta execução saiu sem fazer nada.")"
+  c_ylw "$(t "  O cadeado é o '{1}/.update.lock'. Duas atualizações ao mesmo tempo aplicariam o" "$PROJECT_DIR")"
+  c_ylw "$(t "  mesmo supabase/baseline.sql no MESMO banco em paralelo — foi o que produziu o par de erros")"
+  c_ylw "$(t "  'cannot change name of input parameter' do incidente 1.118 → 1.119.")"
+  c_ylw "$(t "  Não parei serviço, não baixei código, não toquei no backup nem no banco.")"
+  c_ylw "$(t "  Espere a atualização em andamento terminar e rode este comando de novo.")"
+  c_ylw "$(t "  Para acompanhar a que está rodando:  tail -f {1}/.update.log" "$PROJECT_DIR")"
   exit 0
 }
 tomar_trava_de_atualizacao() {
@@ -81,7 +81,7 @@ tomar_trava_de_atualizacao() {
     # melhor que inventar uma recusa que o operador não consegue resolver — e o
     # `agent.sh` já sai sem o flock, então a corrida do painel não existe por
     # esse caminho.
-    c_ylw "⚠ O comando 'flock' não existe neste servidor: sigo SEM o cadeado que impede duas atualizações ao mesmo tempo. Não clique em \"Atualizar agora\" no painel enquanto esta estiver rodando."
+    c_ylw "$(t "⚠ O comando 'flock' não existe neste servidor: sigo SEM o cadeado que impede duas atualizações ao mesmo tempo. Não clique em \"Atualizar agora\" no painel enquanto esta estiver rodando.")"
     return 0
   fi
   if fd="$(trava_herdada)"; then
@@ -136,14 +136,14 @@ done
 # Antes do cron e antes do git: uma segunda cópia que atualiza por cima recria o
 # parque com o .env DELA. Foi o que deixou o WhatsApp de uma VPS real três dias
 # em 401. Ver `recusar_projeto_de_outra_arvore` em _common.sh.
-recusar_projeto_de_outra_arvore || die "Atualização interrompida para não quebrar a instalação que está no ar."
+recusar_projeto_de_outra_arvore || die "$(t "Atualização interrompida para não quebrar a instalação que está no ar.")"
 
 # Single-server: o Supabase desta VPS também tem dono. E o e-mail de acesso
 # (GoTrue) acompanha o SMTP do CRM AQUI, antes da decisão de versão: é este
 # comando que o instalador ensina a rodar depois de configurar /admin/email, e
 # "já está na versão mais recente" sairia sem entregar a troca.
 if [ "${SINGLE_SERVER:-0}" = "1" ]; then
-  recusar_supabase_de_outra_arvore || die "Atualização interrompida para não mexer no Supabase de outra instalação."
+  recusar_supabase_de_outra_arvore || die "$(t "Atualização interrompida para não mexer no Supabase de outra instalação.")"
   # A porta direta do GoTrue acompanha o `signup_mode` da instalação (#1653).
   # Antes do SMTP de propósito: é o caminho que roda MESMO quando o update não
   # tem nada a atualizar (a saída "você já está na versão mais recente" fica
@@ -153,16 +153,16 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
   # kit ANTERIOR ao checkout; a da versão nova fica dentro de
   # `atualizar_supabase_single_server` (_common.sh), mais abaixo.
   if sincronizar_signup_mode_do_gotrue; then
-    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "⚠ Não consegui reiniciar o auth do Supabase com o modo de cadastro (#1653)."
+    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "$(t "⚠ Não consegui reiniciar o auth do Supabase com o modo de cadastro (#1653).")"
   fi
   if sincronizar_smtp_do_gotrue; then
-    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "⚠ Não consegui reiniciar o auth do Supabase com o SMTP do CRM."
+    dc_supabase up -d --no-deps auth >/dev/null 2>&1 || c_ylw "$(t "⚠ Não consegui reiniciar o auth do Supabase com o SMTP do CRM.")"
   else
     # #2755 — o aviso diz POR QUE rodar de novo: o app não leva o SMTP de
     # /admin/email ao GoTrue, quem leva é a chamada logo acima. Sem o porquê,
     # "rode de novo" parecia ordem sem motivo. Não citamos o painel de
     # Atualização: o botão dele só aparece quando há versão nova.
-    c_ylw "⚠ Sem SMTP no CRM: 'esqueci a senha' e a confirmação de cadastro não enviam e-mail. Configure em /admin/email e rode bash hostgator-setup-kit/update.sh de novo (ele roda mesmo sem versão nova) — é ele que leva o SMTP ao serviço de login."
+    c_ylw "$(t "⚠ Sem SMTP no CRM: 'esqueci a senha' e a confirmação de cadastro não enviam e-mail. Configure em /admin/email e rode bash hostgator-setup-kit/update.sh de novo (ele roda mesmo sem versão nova) — é ele que leva o SMTP ao serviço de login.")"
   fi
 fi
 
@@ -212,17 +212,17 @@ subir_para_ler_o_par() {
 }
 
 # ── 1. Tem atualização mesmo? ────────────────────────────────────────────────
-step "Procurando atualizações"
-git fetch --tags --quiet origin 2>/dev/null || c_ylw "⚠ não consegui falar com o GitHub — sigo com o código que já está aqui."
+step "$(t "Procurando atualizações")"
+git fetch --tags --quiet origin 2>/dev/null || c_ylw "$(t "⚠ não consegui falar com o GitHub — sigo com o código que já está aqui.")"
 # A AUTORIDADE é a release publicada, NUNCA a maior tag — ver
 # `ultima_release_estavel` em _common.sh. Um `TARGET_TAG` passado à mão
 # continua valendo (instalar uma versão específica é operação legítima de
 # quem sabe o que está fazendo); o que deixou de existir é ESCOLHER sozinho a
 # maior tag, que instalaria código sem release publicada.
 [ -n "$TARGET_TAG" ] || TARGET_TAG="$(ultima_release_estavel)"
-[ -n "$TARGET_TAG" ] || die "Não encontrei nenhuma versão publicada para instalar. (Tag existir não basta: o alvo é a última release estável publicada no GitHub. Se o servidor não conseguiu falar com a API, tente de novo mais tarde; para instalar uma versão específica, passe --to vX.Y.Z.)"
+[ -n "$TARGET_TAG" ] || die "$(t "Não encontrei nenhuma versão publicada para instalar. (Tag existir não basta: o alvo é a última release estável publicada no GitHub. Se o servidor não conseguiu falar com a API, tente de novo mais tarde; para instalar uma versão específica, passe --to vX.Y.Z.)")"
 git rev-parse --verify --quiet "${TARGET_TAG}^{commit}" >/dev/null \
-  || die "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
+  || die "$(t "Não conheço a versão {1} aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub." "$TARGET_TAG")"
 CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
 
 # O código estar em dia NÃO significa que o app está: quem roda é a imagem.
@@ -267,14 +267,14 @@ if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && ! image_desatualizada; then
   # quando não há aviso nenhum de pé, que é o caso comum desta saída.
   if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$NOME_DA_MANUTENCAO"; then
     manutencao_desce
-    c_ylw "⚠ Havia um aviso de manutenção preso de uma atualização anterior — removido."
-    c_ylw "  Enquanto ele estava de pé, o CRM respondia 503 para todo mundo."
+    c_ylw "$(t "⚠ Havia um aviso de manutenção preso de uma atualização anterior — removido.")"
+    c_ylw "$(t "  Enquanto ele estava de pé, o CRM respondia 503 para todo mundo.")"
     # Aviso preso = a execução anterior morreu no meio (banco e/ou imagem pela
     # metade); "nada a atualizar" sozinho deixaria o app na imagem antiga.
-    c_ylw "  A atualização anterior não terminou. Para concluí-la:"
+    c_ylw "$(t "  A atualização anterior não terminou. Para concluí-la:")"
     c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
   fi
-  c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
+  c_grn "$(t "✓ Você já está na versão mais recente ({1}). Nada a atualizar." "$TARGET_TAG")"
   subir_para_ler_o_par
   exit 0
 fi
@@ -324,14 +324,14 @@ if [ -n "$MESMA_TAG" ] && [ -n "$FORCE" ]; then
   # para refazer (é a saída que a própria atualização ensina quando o banco não
   # termina limpo). Dizer "o app está rodando uma imagem antiga" seria inventar.
   if [ -n "$SKIP_BACKUP" ]; then
-    c_ylw "Refazendo a versão $TARGET_TAG, como pedido (--force): banco de novo, e confere o app."
+    c_ylw "$(t "Refazendo a versão {1}, como pedido (--force): banco de novo, e confere o app." "$TARGET_TAG")"
   else
-    c_ylw "Refazendo a versão $TARGET_TAG, como pedido (--force): backup e banco de novo, e confere o app."
+    c_ylw "$(t "Refazendo a versão {1}, como pedido (--force): backup e banco de novo, e confere o app." "$TARGET_TAG")"
   fi
 elif [ -n "$MESMA_TAG" ]; then
-  c_ylw "O código já está na $TARGET_TAG, mas o app está rodando uma imagem antiga. Vou atualizar a imagem."
+  c_ylw "$(t "O código já está na {1}, mas o app está rodando uma imagem antiga. Vou atualizar a imagem." "$TARGET_TAG")"
 else
-  c_ylw "Vou atualizar para a versão $TARGET_TAG com segurança."
+  c_ylw "$(t "Vou atualizar para a versão {1} com segurança." "$TARGET_TAG")"
 fi
 
 # ── 1.4 Espaço em disco: a atualização cabe? (#4837) ────────────────────────
@@ -344,11 +344,11 @@ fi
 # A conta é conservadora de propósito (imagens em uso + último backup + 20%):
 # quem tem espaço de sobra nem percebe; quem está no limite recebe o número, o
 # motivo e o que fazer, em vez de um `no space left on device` no meio do pull.
-step "Conferindo o espaço em disco"
+step "$(t "Conferindo o espaço em disco")"
 if ! checar_espaco_para_atualizacao; then
   refuse "$(mensagem_de_espaco_curto)"
 fi
-c_grn "✓ espaço em disco: $(kb_em_gb "$ESPACO_LIVRE_KB") livres; esta atualização pede $(kb_em_gb "$ESPACO_NECESSARIO_KB")"
+c_grn "$(t "✓ espaço em disco: {1} livres; esta atualização pede {2}" "$(kb_em_gb "$ESPACO_LIVRE_KB")" "$(kb_em_gb "$ESPACO_NECESSARIO_KB")")"
 
 # ── 1.5 Preflight: dá para atualizar sem derrubar o que está no ar? (#1955) ──
 # MEDIDO numa instalação real, reproduzido 2x: sem esta pergunta o update parava
@@ -359,7 +359,7 @@ c_grn "✓ espaço em disco: $(kb_em_gb "$ESPACO_LIVRE_KB") livres; esta atualiz
 # ANTES do backup, do checkout e de QUALQUER `docker stop`, de propósito: quando
 # o preflight falha, `refuse` devolve RC 3 (o agent.sh lê como "esta atualização
 # nunca começou" e não tenta desfazer nada) e a versão ATUAL segue no ar.
-step "Conferindo se dá para atualizar (preflight)"
+step "$(t "Conferindo se dá para atualizar (preflight)")"
 if ! MOTIVO_PREFLIGHT="$(preflight_atualizacao "$TARGET_TAG")"; then
   refuse "Atualização NÃO começou — nada foi parado, nada foi baixado, e a versão atual segue no ar.
   Motivo: $MOTIVO_PREFLIGHT
@@ -367,9 +367,9 @@ if ! MOTIVO_PREFLIGHT="$(preflight_atualizacao "$TARGET_TAG")"; then
     bash hostgator-setup-kit/update.sh"
 fi
 if build_local_pedido; then
-  c_grn "✓ preflight — o Docker respondeu; construção local pedida (DESKCOMM_BUILD_LOCAL), sem depender do registro."
+  c_grn "$(t "✓ preflight — o Docker respondeu; construção local pedida (DESKCOMM_BUILD_LOCAL), sem depender do registro.")"
 else
-  c_grn "✓ preflight — as quatro imagens da $TARGET_TAG estão prontas no registro."
+  c_grn "$(t "✓ preflight — as quatro imagens da {1} estão prontas no registro." "$TARGET_TAG")"
 fi
 
 # ── 1.6 A volta fica de prontidão (#2757) ──────────────────────────────────
@@ -405,29 +405,29 @@ if [ -z "$MESMA_TAG" ]; then
   is_already_in_head "$TARGET_TAG" && VOLTA_NO_TEMPO=1 || VOLTA_NO_TEMPO=""
 fi
 if [ -n "$VOLTA_NO_TEMPO" ]; then
-  c_ylw "Volta para a $TARGET_TAG — a vigência pós-atualização não re-arma: quem está voltando não vigia."
+  c_ylw "$(t "Volta para a {1} — a vigência pós-atualização não re-arma: quem está voltando não vigia." "$TARGET_TAG")"
 else
   vigia_armar "$CURRENT_TAG"
 fi
 
 # ── 2. Backup de segurança ANTES de tocar no banco ───────────────────────────
 if [ -z "$SKIP_BACKUP" ]; then
-  step "Backup de segurança (antes de mexer no banco)"
+  step "$(t "Backup de segurança (antes de mexer no banco)")"
   # BACKUP_ESPERA_LOCK: dois caminhos chamam o backup.sh (este e o cron diário),
   # e no mesmo segundo eles disputam a mesma pasta (#4222). Aqui não vale "o
   # outro está fazendo": este backup é a rede de segurança DESTA atualização, e
   # seguir sem ele seria pior que esperar o outro terminar. A trava é do
   # backup.sh; aqui só se diz que ela pode ser esperada.
   if BACKUP_ESPERA_LOCK=300 bash "$KIT_DIR/backup.sh"; then
-    c_grn "✓ backup feito. Ele só volta num banco VAZIO, não por cima deste (restore.sh; ver hostgator-setup-kit/README.md)."
+    c_grn "$(t "✓ backup feito. Ele só volta num banco VAZIO, não por cima deste (restore.sh; ver hostgator-setup-kit/README.md).")"
   else
     if [ -n "${DESKCOMM_AGENT_REPORT:-}" ] || [ ! -t 0 ]; then
-      die "O backup preventivo falhou. Atualização automática interrompida para proteger os dados."
+      die "$(t "O backup preventivo falhou. Atualização automática interrompida para proteger os dados.")"
     fi
-    c_ylw "⚠ o backup falhou. A atualização NÃO apaga dados (só reorganiza os contatos),"
-    c_ylw "  mas o ideal é ter backup."
+    c_ylw "$(t "⚠ o backup falhou. A atualização NÃO apaga dados (só reorganiza os contatos),")"
+    c_ylw "$(t "  mas o ideal é ter backup.")"
     read -r -p "Deseja continuar MESMO SEM BACKUP? Digite 'CONTINUAR': " conf
-    [ "$conf" = "CONTINUAR" ] || die "Atualização cancelada pelo operador para investigar a falha do backup."
+    [ "$conf" = "CONTINUAR" ] || die "$(t "Atualização cancelada pelo operador para investigar a falha do backup.")"
   fi
 fi
 # Avisa o agente do host (se for ele quem está dirigindo) — é o que faz a tela
@@ -435,7 +435,7 @@ fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" backup
 
 # ── 3. Código novo ───────────────────────────────────────────────────────────
-step "Baixando o código novo"
+step "$(t "Baixando o código novo")"
 if ! git checkout --quiet "$TARGET_TAG" 2>&1; then
   die "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
@@ -475,7 +475,7 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
   # Esta função também sincroniza o modo de cadastro com o GoTrue (#1653). A
   # chamada mora DENTRO dela, e não numa linha aqui, porque é o corpo dela que
   # o update.sh antigo executa na atualização que traz o conserto.
-  atualizar_supabase_single_server || die "O Supabase desta VPS não subiu (erro acima). NÃO mexi no banco do CRM."
+  atualizar_supabase_single_server || die "$(t "O Supabase desta VPS não subiu (erro acima). NÃO mexi no banco do CRM.")"
 fi
 
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
@@ -512,7 +512,7 @@ fi
 # instalacao com as pecas do banco paradas, que foi o que se mediu.
 trap restaurar_servicos EXIT INT TERM HUP
 
-step "Atualizando o banco de dados"
+step "$(t "Atualizando o banco de dados")"
 # O que sobrou de errado no banco, para ser repetido no FIM da execução.
 # Vazio = o banco terminou limpo (ou não havia baseline para aplicar).
 BANCO_INCOMPLETO=""
@@ -526,23 +526,23 @@ orientar_banco_incompleto() {
   # As duas metades SOMAM: uma lista pode ter disputa (que repetir cura) e erro de
   # permissão ou de dado (que não). Escolher uma só escondia a ação possível.
   if [ "$BANCO_RESTANTE" != "$BANCO_INCOMPLETO" ]; then
-    c_ylw "  Parte não aplicou porque o banco seguiu ocupado ou fora de alcance nas $BASELINE_PASSADAS passadas."
-    c_ylw "  Confira se o banco está no ar e repita a atualização, de preferência num horário de pouco"
-    c_ylw "  movimento (reaplica o banco; o site pode piscar por alguns segundos):"
+    c_ylw "$(t "  Parte não aplicou porque o banco seguiu ocupado ou fora de alcance nas {1} passadas." "$BASELINE_PASSADAS")"
+    c_ylw "$(t "  Confira se o banco está no ar e repita a atualização, de preferência num horário de pouco")"
+    c_ylw "$(t "  movimento (reaplica o banco; o site pode piscar por alguns segundos):")"
     c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
   fi
   case "$BANCO_RESTANTE" in
     "") ;;
     *permission\ denied*|*must\ be\ owner*|*permissão\ negada*)
-      c_ylw "  Há erros de PERMISSÃO, e esses repetir não cura: a conexão do .env não é o dono do banco."
-      c_ylw "  Num Supabase próprio, declare SUPABASE_DB_ADMIN_URL no .env — é ela que roda o schema — e"
-      c_ylw "  repita a atualização:"
+      c_ylw "$(t "  Há erros de PERMISSÃO, e esses repetir não cura: a conexão do .env não é o dono do banco.")"
+      c_ylw "$(t "  Num Supabase próprio, declare SUPABASE_DB_ADMIN_URL no .env — é ela que roda o schema — e")"
+      c_ylw "$(t "  repita a atualização:")"
       c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
     *)
-      c_ylw "  O resto dos erros acima repetir não cura: guarde a mensagem e peça ajuda." ;;
+      c_ylw "$(t "  O resto dos erros acima repetir não cura: guarde a mensagem e peça ajuda.")" ;;
   esac
-  c_ylw "  O backup feito antes desta atualização NÃO volta por cima deste banco (o restore.sh só"
-  c_ylw "  restaura num banco vazio). Se precisar voltar o banco ao estado anterior, peça ajuda."
+  c_ylw "$(t "  O backup feito antes desta atualização NÃO volta por cima deste banco (o restore.sh só")"
+  c_ylw "$(t "  restaura num banco vazio). Se precisar voltar o banco ao estado anterior, peça ajuda.")"
 }
 if [ -f supabase/baseline.sql ]; then
   # O aviso PRIMEIRO: entre pausar e anunciar, quem estivesse com a tela aberta
@@ -569,19 +569,19 @@ if [ -f supabase/baseline.sql ]; then
   # TODAS as passadas, cada uma com cabeçalho — melhor que a saída da última.
   if reaplicar_baseline "$PROJECT_DIR/supabase/baseline.sql" "$PROJECT_DIR/.deskcomm-banco.log"; then
     if [ "$BASELINE_PASSADAS" -gt 1 ]; then
-      c_grn "✓ banco atualizado na passada $BASELINE_PASSADAS — as anteriores não aplicaram tudo (banco ocupado ou conexão instável; o que faltou está listado acima)."
+      c_grn "$(t "✓ banco atualizado na passada {1} — as anteriores não aplicaram tudo (banco ocupado ou conexão instável; o que faltou está listado acima)." "$BASELINE_PASSADAS")"
     else
-      c_grn "✓ banco atualizado (e conversas reorganizadas, se havia bagunça)."
+      c_grn "$(t "✓ banco atualizado (e conversas reorganizadas, se havia bagunça).")"
     fi
   else
     BANCO_INCOMPLETO="$BASELINE_INESPERADO"
     BANCO_RESTANTE="$(printf '%s\n' "$BANCO_INCOMPLETO" | grep -viE "$BASELINE_ERROS_DE_DISPUTA" || true)"
-    c_ylw "⚠ Apareceram avisos no banco que NÃO são os esperados:"
+    c_ylw "$(t "⚠ Apareceram avisos no banco que NÃO são os esperados:")"
     # Sem `| head`: com pipefail, o head que fecha cedo mata o printf com SIGPIPE
     # numa lista grande — e o set -e derrubava o script aqui, antes do aviso de
     # PERMISSÃO, que foi escrito justamente para ela.
     listar_erros_do_banco "$BANCO_INCOMPLETO" 20
-    c_ylw "  O app pode ainda funcionar."
+    c_ylw "$(t "  O app pode ainda funcionar.")"
     orientar_banco_incompleto
   fi
   # ── E AS REGRAS DE ISOLAMENTO SÃO CONFERIDAS ──────────────────────────────
@@ -714,7 +714,7 @@ if [ -f supabase/baseline.sql ]; then
     #
     # E não é uma segunda cópia das 92 declarações: o comando sai do PRÓPRIO
     # `baseline.sql`, recortado dele. Nada aqui sabe o que uma regra diz.
-    c_ylw "⚠ Faltaram regras de isolamento. Recriando exatamente as que faltam…"
+    c_ylw "$(t "⚠ Faltaram regras de isolamento. Recriando exatamente as que faltam…")"
     faltam_arq="$PROJECT_DIR/.deskcomm-regras-faltando.txt"
     printf '%s\n' "$faltando" > "$faltam_arq"
 
@@ -757,12 +757,12 @@ if [ -f supabase/baseline.sql ]; then
   fi
 
   if [ -n "$faltando" ]; then
-    c_red "⛔ REGRAS DE ISOLAMENTO AUSENTES — NÃO use o sistema até resolver."
-    c_red "   Sem elas o banco NEGA a leitura em silêncio: telas aparecem VAZIAS,"
-    c_red "   sem erro nenhum, e isso é indistinguível de 'não há dados'."
+    c_red "$(t "⛔ REGRAS DE ISOLAMENTO AUSENTES — NÃO use o sistema até resolver.")"
+    c_red "$(t "   Sem elas o banco NEGA a leitura em silêncio: telas aparecem VAZIAS,")"
+    c_red "$(t "   sem erro nenhum, e isso é indistinguível de 'não há dados'.")"
     printf '%s\n' "$faltando" | sed 's/|/ na tabela /; s/^/   • /' | head -20
-    c_ylw "   O log do banco está em .deskcomm-banco.log — mande-o para o suporte."
-    c_ylw "   O backup NÃO volta por cima deste banco (restore.sh só em banco vazio): peça ajuda."
+    c_ylw "$(t "   O log do banco está em .deskcomm-banco.log — mande-o para o suporte.")"
+    c_ylw "$(t "   O backup NÃO volta por cima deste banco (restore.sh só em banco vazio): peça ajuda.")"
     # ⛔ E A ATUALIZAÇÃO PARA AQUI.
     #
     # Antes ela seguia: imprimia este bloco vermelho e ia para o passo 5, que
@@ -777,7 +777,7 @@ if [ -f supabase/baseline.sql ]; then
     REGRAS_FALTANDO="$faltando"
     exit 1
   else
-    c_grn "✓ regras de isolamento conferidas ($(printf '%s\n' "$esperadas" | grep -c . ) declaradas, todas no lugar)."
+    c_grn "$(t "✓ regras de isolamento conferidas ({1} declaradas, todas no lugar)." "$(printf '%s\n' "$esperadas" | grep -c . )")"
     # ── O BANCO RELIGA AQUI, e nao no fim do script ──────────────────────────
     #
     # MEDIDO na instalacao real em 2026-09-13: as pecas pararam as 03:10:18 e o
@@ -795,14 +795,14 @@ if [ -f supabase/baseline.sql ]; then
     religar_o_supabase
   fi
 else
-  c_ylw "⚠ supabase/baseline.sql não encontrado — pulei a parte do banco."
+  c_ylw "$(t "⚠ supabase/baseline.sql não encontrado — pulei a parte do banco.")"
 fi
 # Retentativa não cura estes: a migration NÃO chegou, e seguir daqui trocava o
 # app por cima de um banco pela metade com status 0 — o "deu certo" do cron.
 # DEPOIS da conferência das regras de isolamento, nunca antes: ela recria as que
 # faltam e, se não conseguir, mantém o CRM parado. Sair antes dela deixaria o
 # trap subir o app sem regra — tela vazia para todo mundo.
-[ -z "$BANCO_RESTANTE" ] || die "O banco NÃO terminou limpo e os erros acima repetir não cura: a migration NÃO chegou. A atualização PARA aqui."
+[ -z "$BANCO_RESTANTE" ] || die "$(t "O banco NÃO terminou limpo e os erros acima repetir não cura: a migration NÃO chegou. A atualização PARA aqui.")"
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 
 # ── 4.5 E-mails de acesso, para quem já estava instalado ────────────────────
@@ -836,7 +836,7 @@ elif [ ! -e "$MARCA_AVISO_SITE_URL" ]; then
 fi
 
 # ── 5. App novo ──────────────────────────────────────────────────────────────
-step "Baixando a versão nova do app e reiniciando"
+step "$(t "Baixando a versão nova do app e reiniciando")"
 # Imagem da TAG publicada (não "latest" solto): garante que o código (checkout
 # acima) e a imagem do container sejam sempre da mesma versão. Gravada no .env,
 # não só exportada: o compose lê a imagem de lá, e um `up -d` rodado à mão
@@ -909,7 +909,7 @@ gravar_imagens .env "$VERSAO_ALVO"
 # segredos num editor dentro da VPS, que é o passo manual que a doutrina de
 # packaging proíbe.
 VOZ_CRIADA="$(completar_segredos_da_voz .env)" || VOZ_CRIADA=""
-[ -n "$VOZ_CRIADA" ] && c_ylw "  (preparei as credenciais da chamada de voz no .env — ela segue DESLIGADA)"
+[ -n "$VOZ_CRIADA" ] && c_ylw "$(t "  (preparei as credenciais da chamada de voz no .env — ela segue DESLIGADA)")"
 
 # `dc pull` falha se alguma das três imagens ainda não existir no registro
 # (quatro com o profile `telefonia`, que liga o voice-agent) — o
@@ -935,10 +935,10 @@ if ! dc pull; then
   # UMA vez, não um laço: retentativa infinita contra registro fora do ar
   # trocaria "cai no build local" por "atualização que nunca termina", e o
   # `up -d` de baixo é justamente quem aciona o portão da #1955.
-  c_ylw "⚠ O pull das imagens da versão ${VERSAO_ALVO} falhou na primeira tentativa."
-  c_ylw "  Queda transitória de rede/CDN é comum: vou tentar o pull UMA vez mais."
+  c_ylw "$(t "⚠ O pull das imagens da versão {1} falhou na primeira tentativa." "${VERSAO_ALVO}")"
+  c_ylw "$(t "  Queda transitória de rede/CDN é comum: vou tentar o pull UMA vez mais.")"
   if dc pull; then
-    c_grn "✓ O pull passou na segunda tentativa — nada será construído aqui por causa dele."
+    c_grn "$(t "✓ O pull passou na segunda tentativa — nada será construído aqui por causa dele.")"
   else
   # A mensagem distingue os dois casos porque a CAUSA é diferente, e uma frase
   # tranquilizadora sobre o caso errado é o pior desfecho possível. Se a do app
@@ -952,17 +952,17 @@ if ! dc pull; then
   # também contam coisas distintas: "o app veio e falta outra peça" × "o app não
   # veio", que aponta para a versão ainda não publicada (ou o pacote privado).
   if dc pull app >/dev/null 2>&1; then
-    c_ylw "⚠ Não consegui puxar todas as imagens da versão ${VERSAO_ALVO} (nem na retentativa)."
-    c_ylw "  A do app veio; o que faltar é construído aqui (mais lento, mesmo resultado)."
-    c_ylw "  A construção leva a versão e a revisão junto (#5196): não é imagem anônima."
+    c_ylw "$(t "⚠ Não consegui puxar todas as imagens da versão {1} (nem na retentativa)." "${VERSAO_ALVO}")"
+    c_ylw "$(t "  A do app veio; o que faltar é construído aqui (mais lento, mesmo resultado).")"
+    c_ylw "$(t "  A construção leva a versão e a revisão junto (#5196): não é imagem anônima.")"
   else
-    c_ylw "⚠ Não consegui puxar a imagem do APP na versão ${VERSAO_ALVO} (nem na retentativa)."
-    c_ylw "  Causas comuns: a versão ainda está publicando, ou o pacote está privado no GHCR."
-    c_ylw "  Vou tentar subir mesmo assim — se o up -d falhar, quem decide o passo"
-    c_ylw "  seguinte é a recuperação: com o registro respondendo ela constrói as"
-    c_ylw "  imagens desta versão aqui (15 a 25 min); sem resposta do registro ela"
-    c_ylw "  recusa, de propósito, para não gastar a memória desta VPS."
-    c_ylw "  Se não subir, rode de novo em alguns minutos."
+    c_ylw "$(t "⚠ Não consegui puxar a imagem do APP na versão {1} (nem na retentativa)." "${VERSAO_ALVO}")"
+    c_ylw "$(t "  Causas comuns: a versão ainda está publicando, ou o pacote está privado no GHCR.")"
+    c_ylw "$(t "  Vou tentar subir mesmo assim — se o up -d falhar, quem decide o passo")"
+    c_ylw "$(t "  seguinte é a recuperação: com o registro respondendo ela constrói as")"
+    c_ylw "$(t "  imagens desta versão aqui (15 a 25 min); sem resposta do registro ela")"
+    c_ylw "$(t "  recusa, de propósito, para não gastar a memória desta VPS.")"
+    c_ylw "$(t "  Se não subir, rode de novo em alguns minutos.")"
   fi
   fi
 fi
@@ -1023,21 +1023,21 @@ if ! subir_o_parque; then
   # recuperação de arquitetura do #1060/#1143 e ela não pode sumir. Quem quer
   # construir de propósito pede com DESKCOMM_BUILD_LOCAL=1.
   if ! build_local_permitido "$VERSAO_ALVO"; then
-    c_red "✖ A atualização não terminou: o registro de imagens não responde, e a construção local está DESLIGADA por padrão."
-    c_ylw "  Sem resposta do registro (DNS/rede) a construção local gastaria a memória"
-    c_ylw "  desta VPS e deixaria os serviços parados — é exatamente o defeito da #1955."
-    c_ylw "  A versão anterior volta sozinha no fim desta saída; o diagnóstico fica em:"
+    c_red "$(t "✖ A atualização não terminou: o registro de imagens não responde, e a construção local está DESLIGADA por padrão.")"
+    c_ylw "$(t "  Sem resposta do registro (DNS/rede) a construção local gastaria a memória")"
+    c_ylw "$(t "  desta VPS e deixaria os serviços parados — é exatamente o defeito da #1955.")"
+    c_ylw "$(t "  A versão anterior volta sozinha no fim desta saída; o diagnóstico fica em:")"
     c_ylw "    .deskcomm-update-diagnostico.log"
-    c_ylw "  Para construir as imagens aqui DE PROPÓSITO (mais lento, exige memória):"
+    c_ylw "$(t "  Para construir as imagens aqui DE PROPÓSITO (mais lento, exige memória):")"
     c_ylw "    DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
     exit 1
   fi
   if construir_aqui_e_subir "$VERSAO_ALVO"; then
     CONSTRUIU_AQUI=1
   else
-    c_red "✖ A atualização não terminou: nem as imagens prontas desta versão nem a construção aqui funcionaram."
-    c_ylw "  A versão anterior volta sozinha no fim desta saída. O erro está logo acima;"
-    c_ylw "  para reproduzir só a construção: docker compose $(dc_files) -f ${COMPOSE_BUILD} build"
+    c_red "$(t "✖ A atualização não terminou: nem as imagens prontas desta versão nem a construção aqui funcionaram.")"
+    c_ylw "$(t "  A versão anterior volta sozinha no fim desta saída. O erro está logo acima;")"
+    c_ylw "$(t "  para reproduzir só a construção: docker compose {1} -f {2} build" "$(dc_files)" "${COMPOSE_BUILD}")"
     exit 1
   fi
 fi
@@ -1060,7 +1060,7 @@ fi
 # momento em que o dono precisa confiar no que está lendo.
 case "${REVERSE_PROXY:-caddy}" in
 traefik|npm|cloudflared)
-  c_grn "✓ proxy externo (${REVERSE_PROXY}): o Caddy não é usado aqui — nada a recarregar"
+  c_grn "$(t "✓ proxy externo ({1}): o Caddy não é usado aqui — nada a recarregar" "${REVERSE_PROXY}")"
   ;;
 *)
   recriar_o_proxy || true
@@ -1068,7 +1068,7 @@ traefik|npm|cloudflared)
 esac
 
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
-step "Conferindo se o app voltou no ar"
+step "$(t "Conferindo se o app voltou no ar")"
 ok=""
 wait_app_healthy 20 3 >/dev/null && ok=1
 if [ -n "$ok" ]; then
@@ -1080,7 +1080,7 @@ if [ -n "$ok" ]; then
   # (o `ps` não respondeu) não derruba nada: só se devolve a versão anterior
   # havendo um serviço positivamente fora do ar.
   FORA_DO_AR="$(servicos_fora_do_ar || true)"
-  if [ -n "$FORA_DO_AR" ]; then c_red "✖ O app respondeu, mas estes serviços NÃO subiram: $FORA_DO_AR"; c_ylw "  Voltando para a versão anterior automaticamente — o desfecho está no fim desta saída."; exit 1; fi
+  if [ -n "$FORA_DO_AR" ]; then c_red "$(t "✖ O app respondeu, mas estes serviços NÃO subiram: {1}" "$FORA_DO_AR")"; c_ylw "$(t "  Voltando para a versão anterior automaticamente — o desfecho está no fim desta saída.")"; exit 1; fi
   # Daqui para baixo a atualização ACABOU: é o único ponto em que todas as
   # peças provaram estar de pé, e por isso é aqui que o rollback é desarmado.
   UPDATE_STATUS="concluído"
@@ -1092,24 +1092,24 @@ if [ -n "$ok" ]; then
   # contêiner para arquiteturas que ainda não têm imagens publicadas.
   marcar_instalacao_feita "$TARGET_TAG" || true
   if [ -n "$BANCO_INCOMPLETO" ]; then
-    c_ylw "⚠ App no ar e saudável, mas o banco NÃO terminou limpo — o que fazer está no fim desta saída."
+    c_ylw "$(t "⚠ App no ar e saudável, mas o banco NÃO terminou limpo — o que fazer está no fim desta saída.")"
   else
-    c_grn "✓ Atualização concluída — app no ar e saudável."
+    c_grn "$(t "✓ Atualização concluída — app no ar e saudável.")"
     # Dito AQUI, no fim, porque é o que sobra na tela do site: o agent.sh manda o
     # rabo da saída, e o build local encheu as linhas de cima com a própria
     # construção. Sem esta frase o dono lê "concluída" e não faz ideia de que a
     # VPS dele passou 20 minutos construindo imagens.
     if [ -n "$CONSTRUIU_AQUI" ]; then
-      c_ylw "  (as três imagens desta versão foram construídas aqui nesta VPS: as"
-      c_ylw "   prontas não servem para a arquitetura dela. Toda atualização aqui"
-      c_ylw "   segue o mesmo caminho — é mais lento e não precisa de nada manual.)"
+      c_ylw "$(t "  (as três imagens desta versão foram construídas aqui nesta VPS: as")"
+      c_ylw "$(t "   prontas não servem para a arquitetura dela. Toda atualização aqui")"
+      c_ylw "$(t "   segue o mesmo caminho — é mais lento e não precisa de nada manual.)")"
     fi
   fi
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução
   # anterior deixou o pin pela metade, ele nunca soube — a tela dizia "concluída"
   # e o worker seguia um canal móvel. Agora ele sabe que existiu e que acabou.
   if [ -n "$PIN_FALTANDO_ANTES" ]; then
-    c_ylw "  (de quebra: a versão de $PIN_FALTANDO_ANTES estava solta e foi fixada agora)"
+    c_ylw "$(t "  (de quebra: a versão de {1} estava solta e foi fixada agora)" "$PIN_FALTANDO_ANTES")"
   fi
   # Dito aqui pelo mesmo motivo do pin: é no fim que o dono lê.
   if [ -n "$AVISO_SITE_URL" ]; then
@@ -1119,7 +1119,7 @@ if [ -n "$ok" ]; then
     : > "$MARCA_AVISO_SITE_URL" 2>/dev/null || true
   fi
 else
-  c_ylw "⚠ Atualizei, mas o app não respondeu 'ok'. Veja os logs:"
+  c_ylw "$(t "⚠ Atualizei, mas o app não respondeu 'ok'. Veja os logs:")"
   c_ylw "  docker compose $(dc_files) logs --tail=50 app"
   # Código de saída != 0: é o que o agent.sh usa pra saber que precisa voltar
   # pra imagem anterior (guardada por ele ANTES do pull). Sem isso, não existe
@@ -1128,7 +1128,7 @@ else
 fi
 
 # ── 7. Automações (cron do drain de eventos; o da tela já subiu no bloco 0) ──
-step "Conferindo as automações"
+step "$(t "Conferindo as automações")"
 ensure_encryption_key .env
 setup_event_log_drain_cron
 
@@ -1138,7 +1138,7 @@ setup_event_log_drain_cron
 # para onde ele vai. Podar antes da prova trocaria "atualização falhou" por
 # "atualização falhou e não há como voltar". Falha da poda é aviso, nunca
 # aborto: a atualização já está concluída, e espaço é o que menos importa agora.
-step "Liberando espaço das imagens antigas"
+step "$(t "Liberando espaço das imagens antigas")"
 podar_imagens_nao_usadas || true
 
 # ── Fim: o banco que não terminou limpo é a ÚLTIMA coisa na tela ─────────────
@@ -1146,7 +1146,7 @@ podar_imagens_nao_usadas || true
 # linhas do docker pull, e as últimas linhas da tela eram ✓ verdes. É aqui,
 # depois de tudo, que o dono lê.
 if [ -n "$BANCO_INCOMPLETO" ]; then
-  step "Atenção: o banco NÃO terminou limpo nesta atualização"
-  c_ylw "  Os avisos completos estão no passo \"Atualizando o banco de dados\", acima."
+  step "$(t "Atenção: o banco NÃO terminou limpo nesta atualização")"
+  c_ylw "$(t "  Os avisos completos estão no passo \"Atualizando o banco de dados\", acima.")"
   orientar_banco_incompleto
 fi

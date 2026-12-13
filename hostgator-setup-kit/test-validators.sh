@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 #
 # Testa os validadores do install.sh — as guardas que impedem alguém de avançar
 # a instalação com um dado errado. Só casos que NÃO dependem de rede: formato,

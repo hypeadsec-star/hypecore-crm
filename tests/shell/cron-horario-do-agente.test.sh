@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova que a JANELA DE MANUTENÇÃO da atualização é configurável por ambiente
 # (`SYSTEM_UPDATE_WINDOW`) e que ela segura SÓ a execução do pedido — issue
 # #4334, no desenho que o mantenedor pediu em 11/11.
@@ -415,7 +417,7 @@ preparar_agente() {  # preparar_agente [janela]
 }
 
 rodar_agente() {
-  ( cd "$AG" && env -i PATH="$WORK/bin:$PATH" HOME="$WORK" \
+  ( cd "$AG" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$WORK/bin:$PATH" HOME="$WORK" \
       CHAMADAS_LOG="$CHAMADAS_LOG" POSTS_LOG="$POSTS_LOG" DUB="$DUB" \
       DOCKER_LOG="$DOCKER_LOG" FAKE_CRONTAB="$FAKE_CRONTAB" CRONTAB_ARQUIVO="$FAKE_CRONTAB" \
       bash hostgator-setup-kit/agent.sh ) > "$WORK/agente-saida.txt" 2>&1

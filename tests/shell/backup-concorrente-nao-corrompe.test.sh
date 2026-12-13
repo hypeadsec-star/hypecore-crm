@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Dois `backup.sh` no MESMO segundo, na MESMA pasta: um publica o dump que acabou
 # de validar e o outro, que ainda tem o mesmo `.parcial` aberto para escrita,
 # escreve por cima dele — o arquivo publicado deixa de passar no `gzip -t`

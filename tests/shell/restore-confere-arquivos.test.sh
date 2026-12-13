@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # O restore não pode descobrir um arquivo corrompido depois de escrever o banco
 # ou apagar a sessão/anexos anteriores. gzip e tar são REAIS; só o Docker/psql
 # é um dublê, e as montagens são pastas descartáveis deste teste.

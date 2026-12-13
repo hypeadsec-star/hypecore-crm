@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de que o `update.sh` acha o `backup.sh` DO KIT quando é invocado de OUTRO
 # diretório — é o defeito da issue 1437.
 #

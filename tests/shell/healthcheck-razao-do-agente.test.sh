@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # O healthcheck mostra a RAZÃO da última falha do agente de atualização.
 #
 #   bash tests/shell/healthcheck-razao-do-agente.test.sh
@@ -41,7 +43,7 @@ LOG="$PROJ/.update-agent.log"
 
 # A linha logo depois do aviso — é ela que carrega a razão.
 razao() {
-  ( cd "$PROJ" && env -i PATH="$WORK/bin:$PATH" HOME="$WORK" bash "$KIT_REAL/healthcheck.sh" ) 2>&1 \
+  ( cd "$PROJ" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$WORK/bin:$PATH" HOME="$WORK" bash "$KIT_REAL/healthcheck.sh" ) 2>&1 \
     | awk '/o agente falhou recentemente/{getline; print; exit}'
 }
 contem() { printf '%s' "$1" | grep -qF -- "$2"; }

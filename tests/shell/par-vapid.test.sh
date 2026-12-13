@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # O par VAPID (avisos com o app fechado) nasce sozinho pelo kit, só na lacuna, e
 # nunca é trocado depois — num `.env` descartável, sem docker.
 #

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova que a senha das rotinas que o log do sistema guardou (#1054) é trocada
 # sozinha, UMA vez, sem pedir edição de `.env` — e que a troca não acontece onde
 # quebraria alguém.

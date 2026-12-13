@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de `reaplicar_baseline` (hostgator-setup-kit/_common.sh), com `docker`
 # substituído por um dublê que devolve a saída do psql passada a passada.
 #

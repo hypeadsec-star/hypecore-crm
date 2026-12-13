@@ -69,7 +69,7 @@ while [ $# -gt 0 ]; do
     # chama; por isso a origem é um parâmetro, não uma adivinhação.
     --projeto)   PROJ_DIR="${2:-}"; shift 2 || shift;;
     -h|--help)   sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0;;
-    *)           c_ylw "opção desconhecida: $1"; exit 0;;
+    *)           c_ylw "$(t "opção desconhecida: {1}" "$1")"; exit 0;;
   esac
 done
 [ -n "$ENV_FILE" ] || ENV_FILE="$PROJ_DIR/.env"
@@ -117,31 +117,31 @@ instrua_e_saia() {
     # do Supabase. Não há painel da nuvem a abrir.
     local dir_sb
     dir_sb="$(PROJECT_DIR="$PROJ_DIR" dir_do_supabase)"
-    c_dim "  Este Supabase é o do kit (na VPS) — o caminho é o do kit, não um painel:"
-    c_dim "    bash hostgator-setup-kit/update.sh   # grava os moldes no GoTrue e reinicia o auth"
-    c_dim "    Site URL / Redirect URLs, no .env do Supabase desta VPS (${dir_sb}/.env):"
+    c_dim "$(t "  Este Supabase é o do kit (na VPS) — o caminho é o do kit, não um painel:")"
+    c_dim "$(t "    bash hostgator-setup-kit/update.sh   # grava os moldes no GoTrue e reinicia o auth")"
+    c_dim "$(t "    Site URL / Redirect URLs, no .env do Supabase desta VPS ({1}/.env):" "${dir_sb}")"
     c_dim "         SITE_URL:                 ${APP_URL:-https://SEU_DOMINIO}"
     c_dim "         ADDITIONAL_REDIRECT_URLS: ${APP_URL:-https://SEU_DOMINIO}/auth/confirm"
-    c_dim "    (ao mudar o .env, recrie o auth; um restart não relê o .env: cd ${dir_sb} && docker compose up -d --no-deps auth)"
+    c_dim "$(t "    (ao mudar o .env, recrie o auth; um restart não relê o .env: cd {1} && docker compose up -d --no-deps auth)" "${dir_sb}")"
     ;;
   proprio)
     # Supabase próprio FORA do kit: também não há painel da nuvem — a
     # conferência é no `.env` DELE (mesmo texto de aviso_do_site_url).
-    c_dim "  Seu Supabase é próprio (não é da nuvem) — o caminho é o .env DELE:"
+    c_dim "$(t "  Seu Supabase é próprio (não é da nuvem) — o caminho é o .env DELE:")"
     c_dim "    Site URL / Redirect URLs:"
     c_dim "         SITE_URL:                 ${APP_URL:-https://SEU_DOMINIO}"
     c_dim "         ADDITIONAL_REDIRECT_URLS: ${APP_URL:-https://SEU_DOMINIO}/auth/confirm"
-    c_dim "    ao mudar, recrie o auth dele: docker compose up -d auth (na pasta do Supabase)"
-    c_dim "    Modelos: aponte GOTRUE_MAILER_TEMPLATES_* para a rota do app, que resolve a marca pelo banco."
+    c_dim "$(t "    ao mudar, recrie o auth dele: docker compose up -d auth (na pasta do Supabase)")"
+    c_dim "$(t "    Modelos: aponte GOTRUE_MAILER_TEMPLATES_* para a rota do app, que resolve a marca pelo banco.")"
     ;;
   *)
-    c_dim "  Para fazer à mão, no painel do Supabase:"
+    c_dim "$(t "  Para fazer à mão, no painel do Supabase:")"
     c_dim "    1. Authentication → URL Configuration"
     c_dim "         Site URL:      ${APP_URL:-https://SEU_DOMINIO}"
     c_dim "         Redirect URLs: ${APP_URL:-https://SEU_DOMINIO}/auth/confirm"
     c_dim "    2. Authentication → Email Templates → Confirm signup / Reset password"
     c_dim "         <a href=\"{{ .RedirectTo }}&token_hash={{ .TokenHash }}\">Confirmar</a>"
-    c_dim "         ⚠ o separador é & — um ? aqui quebra o link (vira ?type=x?token_hash=y)"
+    c_dim "$(t "         ⚠ o separador é & — um ? aqui quebra o link (vira ?type=x?token_hash=y)")"
     ;;
   esac
   printf '\n' >&2
@@ -292,9 +292,9 @@ if [ -n "$RENDER_EM" ]; then
   mkdir -p "$RENDER_EM" || instrua_e_saia "não consegui escrever em $RENDER_EM"
   printf '%s\n' "$HTML_CONFIRM"  > "$RENDER_EM/confirmation.html"
   printf '%s\n' "$HTML_RECOVERY" > "$RENDER_EM/recovery.html"
-  c_grn "✓ modelos renderizados em $RENDER_EM (marca: $APP_NOME, accent: $ACCENT)"
-  c_dim "  Isto e so o HTML renderizado -- NAO aponte GOTRUE_MAILER_TEMPLATES_* para estes arquivos."
-  c_dim "  Num Supabase proprio, aponte para a rota do app, que resolve a marca pelo BANCO:"
+  c_grn "$(t "✓ modelos renderizados em {1} (marca: {2}, accent: {3})" "$RENDER_EM" "$APP_NOME" "$ACCENT")"
+  c_dim "$(t "  Isto e so o HTML renderizado -- NAO aponte GOTRUE_MAILER_TEMPLATES_* para estes arquivos.")"
+  c_dim "$(t "  Num Supabase proprio, aponte para a rota do app, que resolve a marca pelo BANCO:")"
   # No single-server o auth alcanca o app pela rede privada, nao pelo dominio
   # publico (#2587) -- e quem grava e o update.sh.
   if [ "${SINGLE_SERVER:-0}" = "1" ]; then
@@ -320,11 +320,11 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
   env_sb="$(PROJECT_DIR="$PROJ_DIR" dir_do_supabase)/.env"
   if [ -n "$(valor_do_env "$env_sb" GOTRUE_MAILER_TEMPLATES_CONFIRMATION)" ] \
      && [ -n "$(valor_do_env "$env_sb" GOTRUE_MAILER_TEMPLATES_RECOVERY)" ]; then
-    c_grn "✓ Supabase desta VPS: os e-mails de acesso já usam os moldes do app (gravados no GoTrue)."
+    c_grn "$(t "✓ Supabase desta VPS: os e-mails de acesso já usam os moldes do app (gravados no GoTrue).")"
   else
     anota_pendencia "o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app — rode: bash hostgator-setup-kit/update.sh"
-    c_ylw "⚠ o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app."
-    c_dim "  Rode: bash hostgator-setup-kit/update.sh  (ele grava os moldes e reinicia o auth)"
+    c_ylw "$(t "⚠ o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app.")"
+    c_dim "$(t "  Rode: bash hostgator-setup-kit/update.sh  (ele grava os moldes e reinicia o auth)")"
   fi
   exit 0
 fi
@@ -381,7 +381,7 @@ json_escape() {
          printf "%s%s", (NR>1 ? "\\n" : ""), $0 }' <<<"$1"
 }
 
-step "Configurando os e-mails de acesso (marca: $APP_NOME)"
+step "$(t "Configurando os e-mails de acesso (marca: {1})" "$APP_NOME")"
 
 atual="$(api GET "/projects/$REF/config/auth")"
 case "$atual" in
@@ -404,7 +404,7 @@ if [ -n "$APP_URL" ]; then
     ""|"http://localhost:3000"|"http://localhost:3000/") SITE_NOVO="$APP_URL";;
     *)
       if [ "${SITE_ATUAL%/}" != "${APP_URL%/}" ]; then
-        c_ylw "  • Site URL já está em $SITE_ATUAL (deixei como está; o app usa $APP_URL)"
+        c_ylw "$(t "  • Site URL já está em {1} (deixei como está; o app usa {2})" "$SITE_ATUAL" "$APP_URL")"
       fi;;
   esac
 fi
@@ -439,9 +439,9 @@ resposta="$(api PATCH "/projects/$REF/config/auth" "$corpo")"
 # ACEITA e IGNORA — que nenhum código de status denuncia.
 depois="$(api GET "/projects/$REF/config/auth")"
 if grep -qF "$MARCADOR" <<<"$depois"; then
-  c_grn "✓ e-mails de acesso configurados e CONFERIDOS (reli o que gravei)"
-  c_dim "    assunto:  Confirme seu e-mail — $APP_NOME"
-  c_dim "    botão:    $ACCENT sobre texto $ACCENT_FG"
+  c_grn "$(t "✓ e-mails de acesso configurados e CONFERIDOS (reli o que gravei)")"
+  c_dim "$(t "    assunto:  Confirme seu e-mail — {1}" "$APP_NOME")"
+  c_dim "$(t "    botão:    {1} sobre texto {2}" "$ACCENT" "$ACCENT_FG")"
   [ "$SITE_NOVO" = "$SITE_ATUAL" ] || c_dim "    site url: $SITE_NOVO"
   [ "$ALLOW_NOVO" = "$ALLOW_ATUAL" ] || c_dim "    redirect: $ALLOW_NOVO"
 
@@ -458,8 +458,8 @@ if grep -qF "$MARCADOR" <<<"$depois"; then
   # operador escolheu. Em ambos, o fato observado é este, e é ele que se anota.
   SITE_DEPOIS="$(json_str "$depois" site_url)"
   if [ -n "$APP_URL" ] && [ "${SITE_DEPOIS%/}" != "${APP_URL%/}" ]; then
-    c_ylw "  ⚠ o Site URL do projeto está em '${SITE_DEPOIS:-vazio}', não em $APP_URL"
-    c_ylw "    — os modelos subiram, mas o LINK dos e-mails ainda não leva a este app."
+    c_ylw "$(t "  ⚠ o Site URL do projeto está em '{1}', não em {2}" "${SITE_DEPOIS:-vazio}" "$APP_URL")"
+    c_ylw "$(t "    — os modelos subiram, mas o LINK dos e-mails ainda não leva a este app.")"
     anota_pendencia "o Site URL do projeto Supabase está em '${SITE_DEPOIS:-vazio}', e este app roda em $APP_URL.
     Os modelos de e-mail subiram; o que falta é o endereço para onde o link leva.
     (Se o valor atual é um domínio SEU, escolhido de propósito, eu não o

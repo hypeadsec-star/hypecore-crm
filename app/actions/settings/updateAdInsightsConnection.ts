@@ -81,7 +81,11 @@ const entradaSchema = z.object({
   default_account_id: z
     .string()
     .trim()
-    .regex(/^act_\d+$/, "conta no formato act_<id>")
+    // Quem copia o número do Gerenciador de Anúncios cola só os dígitos; o
+    // prefixo `act_` é obrigatório na Graph API, então é completado aqui em vez
+    // de recusar o formulário inteiro com "algum valor não está no formato".
+    .transform((v) => (/^\d+$/.test(v) ? `act_${v}` : v))
+    .pipe(z.string().regex(/^act_\d+$/, "conta no formato act_<id>"))
     .nullable()
     .optional(),
 });

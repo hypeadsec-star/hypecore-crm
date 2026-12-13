@@ -124,7 +124,7 @@ export function InteligenciaDele({ inicial }: { inicial: EstadoDaChave }) {
               {/* A assinatura do ChatGPT nunca: ela não se cola, conecta-se pelo login em Credenciais. */}
               {PROVEDORES.filter((p) => p.id !== PROVEDOR_POR_ASSINATURA || p.id === provedor).map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.rotulo}
+                  {t(p.rotulo)}
                 </option>
               ))}
             </select>
@@ -171,7 +171,7 @@ export function InteligenciaDele({ inicial }: { inicial: EstadoDaChave }) {
               setChave({
                 origem: "org",
                 provedor,
-                rotulo: PROVEDORES.find((p) => p.id === provedor)?.rotulo ?? provedor,
+                rotulo: t(PROVEDORES.find((p) => p.id === provedor)?.rotulo ?? provedor),
                 final: r.final,
               });
               // A escolha acima passa a valer para a empresa inteira; quando ela

@@ -1,4 +1,5 @@
 "use client";
+import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,7 @@ export function MemberInterfaceDialog({
   onClose: () => void;
 }) {
   const t = useT();
+  const { activeOrg } = useAuth();
   const [settings, setSettings] = useState(lerInterface(member.interface_settings).settings);
   const qc = useQueryClient();
   const router = useRouter();
@@ -85,6 +87,8 @@ export function MemberInterfaceDialog({
           // A INTERSEÇÃO com a empresa: uma porta que ela ocultou não é oferecida
           // como entrada, porque a entrada a descartaria e cairia no padrão.
           visiveis={combinarInterfaces(interfaceDaEmpresa, settings)}
+          modulos={activeOrg?.modulos_ligados}
+          capacidades={activeOrg?.capacidades_ligadas}
           disabled={save.isPending}
         />
         <Button

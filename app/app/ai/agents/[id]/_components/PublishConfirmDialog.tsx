@@ -85,8 +85,8 @@ export function PublishConfirmDialog({
             <p>
               <strong>{t("Empresa:")}</strong>{" "}
               {published
-                ? `${rotuloDoProvedor(published.provider)} → ${rotuloDoProvedor(draft.provider)}`
-                : rotuloDoProvedor(draft.provider)}
+                ? `${t(rotuloDoProvedor(published.provider))} → ${t(rotuloDoProvedor(draft.provider))}`
+                : t(rotuloDoProvedor(draft.provider))}
             </p>
           ) : null}
           {modelChanged ? (

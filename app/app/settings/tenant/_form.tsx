@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateTenant } from "@/app/actions/settings/updateTenant";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { irAoDesafioDeMfa } from "@/lib/auth/ir-ao-desafio-de-mfa";
 import { IDIOMAS_VISIVEIS } from "@/lib/i18n/registro";
@@ -40,6 +41,7 @@ const TIMEZONES = FUSOS_OFERECIDOS.map((f) => f.codigo);
 
 export function TenantForm({ initial, onSave, onSaved }: Props) {
   const t = useT();
+  const idioma = useIdioma();
   const [form, setForm] = useState<TenantInput>(initial);
   const [isPending, startTransition] = useTransition();
 
@@ -48,6 +50,11 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
   // contato muda estes dois rótulos. Escrevê-los aqui em duro mostrava
   // "Razão social"/"CNPJ" para uma organização em Portugal.
   const perfil = perfilDoPais(form.country);
+  // Só existem os perfis BR e PT, e o Brasil é o que `perfilDoPais` devolve quando o país está
+  // em branco. Quem lê a tela em espanhol está num país de língua espanhola (a instalação
+  // HYPECORE nasce em Ecuador), onde o número da empresa é o RUC: escrever "CNPJ" ali é
+  // mostrar o documento de outro país. Em português e com Portugal nada muda.
+  const numeroDaEmpresaEmEspanhol = idioma === "es" && perfil.codigo === "BR";
 
   function set<K extends keyof TenantInput>(key: K, value: TenantInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -93,7 +100,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cnpj">{t(perfil.empresa.rotuloNumero)}</Label>
+            <Label htmlFor="cnpj">{numeroDaEmpresaEmEspanhol ? "RUC" : t(perfil.empresa.rotuloNumero)}</Label>
             <Input
               id="cnpj"
               value={form.cnpj ?? ""}

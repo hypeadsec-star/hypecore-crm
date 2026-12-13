@@ -62,6 +62,7 @@ const ALARME = {
   limitCents: 1000,
   orgName: "Equipe Sintética",
   dashboardUrl: "https://crm.exemplo.test/app/ai",
+  marca: MARCA,
 };
 
 /**
@@ -182,6 +183,9 @@ describe("(a) alerta de orçamento de IA: assunto e corpo no mesmo idioma", () =
 
     expect(subject.startsWith("Alerta IA: el presupuesto alcanzó 80.00%")).toBe(true);
     expect(subject).not.toContain("orçamento");
+    // A marca é a resolvida (`marcaDaSaida`), nunca o nome do produto à mão.
+    expect(subject.endsWith(" — Acme")).toBe(true);
+    expect(html).toContain("background:#506d48;color:#ffffff;");
     expect(html).toContain('<html lang="es">');
     expect(html).toContain("El presupuesto mensual de IA alcanzó 80.00%");
     expect(html).toContain("Organización:");

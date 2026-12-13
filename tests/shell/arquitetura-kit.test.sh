@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -110,7 +112,7 @@ for arch in aarch64 arm64; do
 
   imagem_waha="$(cd "$TMP" && env FAKE_ARCH="$arch" PATH="$TMP/bin:$PATH" \
     bash -c '. "$1"; imagem_waha_padrao_para_host' _ "$COMMON")"
-  if [ "$imagem_waha" != 'devlikeapro/waha:noweb-arm-2026.7.2' ]; then
+  if [ "$imagem_waha" != 'devlikeapro/waha:noweb-arm-2026.11.1' ]; then
     printf '✗ ARM64 (%s) escolheu WAHA inesperado: %s\n' "$arch" "$imagem_waha"; fail=1
   else
     printf '✓ ARM64 (%s) escolhe WAHA NOWEB ARM64 pinado\n' "$arch"
@@ -119,7 +121,7 @@ done
 
 imagem_waha="$(cd "$TMP" && env FAKE_ARCH=x86_64 PATH="$TMP/bin:$PATH" \
   bash -c '. "$1"; imagem_waha_padrao_para_host' _ "$COMMON")"
-if [ "$imagem_waha" != 'devlikeapro/waha:latest-2026.7.2' ]; then
+if [ "$imagem_waha" != 'devlikeapro/waha:latest-2026.11.1' ]; then
   printf '✗ x86_64 escolheu WAHA inesperado: %s\n' "$imagem_waha"; fail=1
 else
   printf '✓ x86_64 mantém o WAHA NOWEB pinado atual\n'

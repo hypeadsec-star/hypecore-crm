@@ -2327,6 +2327,14 @@ curl -fsS -X POST "${SUPABASE_INTERNAL_URL:-${NEXT_PUBLIC_SUPABASE_URL}}/auth/v1
   -d "{\"email\":\"${OWNER_EMAIL}\",\"password\":\"${OWNER_PASSWORD}\",\"email_confirm\":true,\"user_metadata\":{\"locale\":\"${APP_LOCALE:-pt-BR}\"}}" \
   >/dev/null 2>&1 || true
 
+# HYPECORE: o nome da empresa que nasce aqui é DADO gravado, e segue o idioma
+# escolhido — uma instalação em espanhol não pode nascer com "Minha Empresa".
+# O slug fica 'minha-empresa' nos dois idiomas: é a chave da re-execução abaixo.
+case "${APP_LOCALE:-pt-BR}" in
+  es) NOME_EMPRESA_PADRAO="Mi Empresa";;
+  *)  NOME_EMPRESA_PADRAO="Minha Empresa";;
+esac
+
 # 2) Resolve o id direto do auth.users e cria org + membership + platform_admin.
 #    Resolver o uid DENTRO do SQL evita parsing frágil de JSON e funciona tanto para
 #    usuário recém-criado quanto para um que já existia (re-execução).
@@ -2349,7 +2357,7 @@ begin
     -- própria cai neste valor, então gravar só no dono entregaria o sistema em
     -- português para todo mundo que ele convidasse numa instalação em espanhol.
     insert into public.organizations (slug, display_name, legal_name, locale, created_by)
-    values ('minha-empresa','Minha Empresa','Minha Empresa','${APP_LOCALE:-pt-BR}', v_uid)
+    values ('minha-empresa','${NOME_EMPRESA_PADRAO}','${NOME_EMPRESA_PADRAO}','${APP_LOCALE:-pt-BR}', v_uid)
     returning id into v_org;
   else
     -- Re-execução do instalador com outra resposta: quem rodou de novo para

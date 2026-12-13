@@ -23,6 +23,8 @@ import {
   type PropostaDeFunil,
 } from "@/lib/onboarding/proposta-de-funil";
 import { escolherPacotePorTexto, sugerirFunil, type Sugestao } from "@/lib/onboarding/sugerir-funil";
+import { pacoteNoIdioma } from "@/lib/onboarding/pacotes-de-funil";
+import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 import { requireOnboardingCtx, patchOnboardingState, loadOnboardingState, OnboardingError } from "./_shared";
 
 /** O funil que o gatilho semeou — o que a pessoa tem antes deste passo. */
@@ -117,6 +119,25 @@ async function carregarQuadroAtual(
 export interface DadosDoPasso {
   atual: QuadroAtual | null;
   sugestao: Sugestao;
+  /**
+   * HYPECORE: o idioma da ORGANIZAÇÃO, não o de quem olha. O quadro é dado da
+   * empresa — os modelos prontos que a tela oferece entram nos campos já neste
+   * idioma, porque o que estiver no campo é o que se grava.
+   */
+  idioma: Idioma;
+}
+
+/** `organizations.locale`, fechando para o padrão diante de qualquer falha. */
+async function idiomaDaOrganizacao(
+  admin: ReturnType<typeof createAdminClient>,
+  orgId: string,
+): Promise<Idioma> {
+  try {
+    const { data } = await admin.from("organizations").select("locale").eq("id", orgId).maybeSingle();
+    return normalizarIdioma((data as { locale?: string | null } | null)?.locale ?? null);
+  } catch {
+    return normalizarIdioma(null);
+  }
 }
 
 /**
@@ -129,6 +150,7 @@ export interface DadosDoPasso {
 export async function dadosDoPasso(orgId: string, negocio: string): Promise<DadosDoPasso> {
   const admin = createAdminClient();
   const atual = await carregarQuadroAtual(admin, orgId);
+  const idioma = await idiomaDaOrganizacao(admin, orgId);
 
   let oQueFaz = "";
   try {
@@ -138,15 +160,16 @@ export async function dadosDoPasso(orgId: string, negocio: string): Promise<Dado
     oQueFaz = "";
   }
 
-  const ctx = { nome: negocio, oQueFaz };
+  const ctx = { nome: negocio, oQueFaz, idioma };
   const cerebro = await cerebroDoFuncionario(admin, orgId);
 
   if ("erro" in cerebro) {
     return {
       atual,
+      idioma,
       sugestao: {
         origem: "pacote",
-        pacote: escolherPacotePorTexto(`${negocio} ${oQueFaz}`),
+        pacote: pacoteNoIdioma(escolherPacotePorTexto(`${negocio} ${oQueFaz}`), idioma),
         porque: cerebro.erro,
       },
     };
@@ -165,7 +188,7 @@ export async function dadosDoPasso(orgId: string, negocio: string): Promise<Dado
     return r.text;
   });
 
-  return { atual, sugestao };
+  return { atual, sugestao, idioma };
 }
 
 export type ResultadoDoQuadro =

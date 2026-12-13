@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Atualizacao em andamento</title>
+    <title>Actualización en curso</title>
     <style>
       :root { color-scheme: light dark; }
       body {
@@ -20,11 +20,28 @@
   </head>
   <body>
     <main>
-      <h1>Estamos atualizando o sistema</h1>
-      <p>Leva alguns minutos. Nada do seu trabalho se perde.</p>
-      <p class="fraca">Esta pagina volta sozinha quando terminar.</p>
+      <h1 id="titulo">Estamos actualizando el sistema</h1>
+      <p id="texto">Tarda unos minutos. No se pierde nada de tu trabajo.</p>
+      <p id="nota" class="fraca">Esta página vuelve sola cuando termine.</p>
     </main>
     <script>
+      // Esta página é estática (servida pelo proxy, sem acesso ao idioma da conta): o texto
+      // nasce em espanhol, o idioma da instalação HYPECORE, e o navegador de quem vê a troca
+      // para português ou inglês. Sem JavaScript, fica o espanhol.
+      (function () {
+        var textos = {
+          pt: ["Atualização em andamento", "Estamos atualizando o sistema", "Leva alguns minutos. Nada do seu trabalho se perde.", "Esta página volta sozinha quando terminar."],
+          en: ["Update in progress", "We are updating the system", "It takes a few minutes. None of your work is lost.", "This page comes back on its own when it is done."]
+        };
+        var lingua = ((navigator.language || "es") + "").slice(0, 2).toLowerCase();
+        var t = textos[lingua];
+        if (!t) return;
+        document.documentElement.lang = lingua;
+        document.title = t[0];
+        document.getElementById("titulo").textContent = t[1];
+        document.getElementById("texto").textContent = t[2];
+        document.getElementById("nota").textContent = t[3];
+      })();
       // Recarrega sozinha: quando o CRM voltar, o roteamento deixa de apontar
       // para ca e a pessoa cai direto na tela dela, sem precisar saber de nada.
       setTimeout(function () { location.reload(); }, 15000);

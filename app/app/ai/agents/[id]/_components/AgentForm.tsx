@@ -1204,7 +1204,7 @@ export function AgentForm(props: Props) {
                       p.id === form.provider,
                   ).map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.rotulo}
+                      {t(p.rotulo)}
                     </SelectItem>
                   ))}
                 </SelectContent>

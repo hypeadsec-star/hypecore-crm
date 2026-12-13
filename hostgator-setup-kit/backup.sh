@@ -27,7 +27,7 @@ BACKUP_KEEP="${BACKUP_KEEP:-14}"
 umask 077
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR" 2>/dev/null \
-  || c_ylw "⚠ não consegui fechar a pasta $BACKUP_DIR (chmod 700): os arquivos deste backup saem legíveis só pelo dono, mas a pasta ficou como estava."
+  || c_ylw "$(t "⚠ não consegui fechar a pasta {1} (chmod 700): os arquivos deste backup saem legíveis só pelo dono, mas a pasta ficou como estava." "$BACKUP_DIR")"
 # ── Um backup por pasta de destino (#4222) ───────────────────────────────────
 # O cron diário e o backup de segurança do update.sh são DOIS caminhos para este
 # script, e o timestamp do host tem precisão de segundo: dois processos no mesmo
@@ -57,16 +57,16 @@ if command -v flock >/dev/null 2>&1; then
   if exec 9>"$lock"; then
     if ! flock -w "$espera" 9; then
       if [ "$espera" -gt 0 ]; then
-        die "outro backup em curso nesta pasta ($BACKUP_DIR) há mais de ${espera}s — não sigo sem um backup deste momento."
+        die "$(t "outro backup em curso nesta pasta ({1}) há mais de {2}s — não sigo sem um backup deste momento." "$BACKUP_DIR" "${espera}")"
       fi
-      c_ylw "⚠ outro backup em curso nesta pasta ($BACKUP_DIR) — saindo sem tocar em arquivo nenhum. O backup que está rodando publica o dump dele; dois ao mesmo tempo corromperiam o arquivo (#4222)."
+      c_ylw "$(t "⚠ outro backup em curso nesta pasta ({1}) — saindo sem tocar em arquivo nenhum. O backup que está rodando publica o dump dele; dois ao mesmo tempo corromperiam o arquivo (#4222)." "$BACKUP_DIR")"
       exit 0
     fi
   else
-    c_ylw "⚠ não consegui criar a trava $lock: sigo sem exclusão mútua — não rode dois backups ao mesmo tempo nesta pasta."
+    c_ylw "$(t "⚠ não consegui criar a trava {1}: sigo sem exclusão mútua — não rode dois backups ao mesmo tempo nesta pasta." "$lock")"
   fi
 else
-  c_ylw "⚠ flock não existe neste sistema: sigo sem exclusão mútua — não rode dois backups ao mesmo tempo nesta pasta."
+  c_ylw "$(t "⚠ flock não existe neste sistema: sigo sem exclusão mútua — não rode dois backups ao mesmo tempo nesta pasta.")"
 fi
 
 # `--podar` aplica SÓ a retenção e sai: é o comando que a recusa por falta de
@@ -74,7 +74,7 @@ fi
 # quem está com o disco cheio passaria primeiro por um backup novo — ocupando
 # mais espaço antes de liberar qualquer coisa.
 if [ "${1:-}" = "--podar" ]; then
-  step "Aplicando a retenção dos backups (mantém $BACKUP_KEEP por tipo)"
+  step "$(t "Aplicando a retenção dos backups (mantém {1} por tipo)" "$BACKUP_KEEP")"
   podar_backups "$BACKUP_DIR" "$BACKUP_KEEP"
   exit 0
 fi
@@ -83,7 +83,7 @@ fi
 # Depois da trava de propósito: dois processos não podem nascer com o mesmo nome.
 ts="$(date +%Y%m%d-%H%M%S)"
 
-step "Dump do banco → $BACKUP_DIR/db-$ts.sql.gz"
+step "$(t "Dump do banco → {1}/db-{2}.sql.gz" "$BACKUP_DIR" "$ts")"
 # Pela conexão de SCHEMA (url_do_schema), não pela do app: `pg_dump` só despeja
 # o que a role enxerga, e com uma role menor — a que recomendamos no `.env` de
 # quem usa Supabase próprio — o backup sai PARCIAL e sai verde. Falha silenciosa
@@ -100,16 +100,16 @@ parcial_db="$BACKUP_DIR/.db-$ts.sql.gz.parcial"
 if ! pg_container postgres:17-alpine pg_dump "$(url_do_schema)" --no-owner --no-privileges \
      | gzip > "$parcial_db"; then
   rm -f "$parcial_db"
-  die "o dump do banco falhou no meio (disco cheio? pg_dump interrompido?) — removi o arquivo incompleto. Sem backup válido, não siga com atualização."
+  die "$(t "o dump do banco falhou no meio (disco cheio? pg_dump interrompido?) — removi o arquivo incompleto. Sem backup válido, não siga com atualização.")"
 fi
 if ! gzip -t "$parcial_db" 2>/dev/null; then
   rm -f "$parcial_db"
-  die "o dump do banco saiu corrompido (gzip -t reprovou) — removi o arquivo para ninguém confiar nele. Sem backup válido, não siga com atualização."
+  die "$(t "o dump do banco saiu corrompido (gzip -t reprovou) — removi o arquivo para ninguém confiar nele. Sem backup válido, não siga com atualização.")"
 fi
 mv "$parcial_db" "$BACKUP_DIR/db-$ts.sql.gz"
-c_grn "✓ banco: $(du -h "$BACKUP_DIR/db-$ts.sql.gz" | awk '{print $1}') (conferido)"
+c_grn "$(t "✓ banco: {1} (conferido)" "$(du -h "$BACKUP_DIR/db-$ts.sql.gz" | awk '{print $1}')")"
 
-step "Snapshot das sessões do WhatsApp → $BACKUP_DIR/waha-$ts.tgz"
+step "$(t "Snapshot das sessões do WhatsApp → {1}/waha-{2}.tgz" "$BACKUP_DIR" "$ts")"
 vol="$(volume_waha_data)"
 # O arquivo só recebe o nome definitivo depois de PROVADO que tem sessão dentro.
 # Volume errado (ou vazio) renderia um .tgz de ~87 bytes cujo `tar` sai com zero:
@@ -119,13 +119,13 @@ vol="$(volume_waha_data)"
 parcial="$BACKUP_DIR/.waha-$ts.tgz.parcial"
 if ! docker run --rm -v "${vol}:/data:ro" alpine:3.20 tar czf - -C /data . 2>/dev/null > "$parcial"; then
   rm -f "$parcial"
-  c_ylw "⚠ não consegui ler o volume das sessões ('$vol'): o backup do banco está feito, mas o pareamento do WhatsApp NÃO entrou nele."
+  c_ylw "$(t "⚠ não consegui ler o volume das sessões ('{1}'): o backup do banco está feito, mas o pareamento do WhatsApp NÃO entrou nele." "$vol")"
 elif ! tar_tem_sessao "$parcial"; then
   rm -f "$parcial"
-  c_ylw "⚠ o snapshot das sessões saiu VAZIO — a montagem /app/.sessions do contêiner waha resolveu para '$vol' e não tem sessão gravada. Este backup NÃO salva o pareamento do WhatsApp (o restore vai pedir o QR code de novo). Confira a montagem antes de considerar o backup completo."
+  c_ylw "$(t "⚠ o snapshot das sessões saiu VAZIO — a montagem /app/.sessions do contêiner waha resolveu para '{1}' e não tem sessão gravada. Este backup NÃO salva o pareamento do WhatsApp (o restore vai pedir o QR code de novo). Confira a montagem antes de considerar o backup completo." "$vol")"
 else
   mv "$parcial" "$BACKUP_DIR/waha-$ts.tgz"
-  c_grn "✓ sessões WhatsApp salvas ($(du -h "$BACKUP_DIR/waha-$ts.tgz" | awk '{print $1}'))"
+  c_grn "$(t "✓ sessões WhatsApp salvas ({1})" "$(du -h "$BACKUP_DIR/waha-$ts.tgz" | awk '{print $1}')")"
 fi
 
 # Single-server: os ANEXOS (fotos, documentos) moram no disco desta VPS, no
@@ -133,7 +133,7 @@ fi
 # que apontam para eles. Sem este passo o backup dizia "concluído" e a
 # restauração devolvia anexos quebrados. Por isso aqui falha é FALHA.
 if [ "${SINGLE_SERVER:-0}" = "1" ]; then
-  step "Arquivos anexados (Storage) → $BACKUP_DIR/storage-$ts.tgz"
+  step "$(t "Arquivos anexados (Storage) → {1}/storage-{2}.tgz" "$BACKUP_DIR" "$ts")"
   parcial_st="$BACKUP_DIR/.storage-$ts.tgz.parcial"
   origem_storage="$(dir_do_supabase)/volumes/storage"
   # -v cria a origem ausente e o tar arquiva uma pasta vazia com sucesso.
@@ -142,16 +142,16 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
        --mount "type=bind,\"source=${origem_storage//\"/\"\"}\",target=/data,readonly" alpine:3.20 \
        tar czf - -C /data . > "$parcial_st"; then
     rm -f "$parcial_st"
-    die "Não consegui salvar os arquivos anexados: este backup NÃO está completo."
+    die "$(t "Não consegui salvar os arquivos anexados: este backup NÃO está completo.")"
   fi
   mv "$parcial_st" "$BACKUP_DIR/storage-$ts.tgz"
-  c_grn "✓ anexos: $(du -h "$BACKUP_DIR/storage-$ts.tgz" | awk '{print $1}')"
+  c_grn "$(t "✓ anexos: {1}" "$(du -h "$BACKUP_DIR/storage-$ts.tgz" | awk '{print $1}')")"
 fi
 
 # Retenção: os N mais recentes de cada tipo (#4837). A quantidade vem do .env
 # (BACKUP_KEEP, padrão 14) porque 14 cópias de 1,6 GB são 22 GB num disco de
 # 96 GB. A poda mora no `_common.sh`: apaga do mais antigo para o mais
 # novo e NUNCA o mais recente — nem quando a instalação tem um arquivo só.
-step "Limpando backups antigos (mantém $BACKUP_KEEP por tipo)"
+step "$(t "Limpando backups antigos (mantém {1} por tipo)" "$BACKUP_KEEP")"
 podar_backups "$BACKUP_DIR" "$BACKUP_KEEP"
-c_grn "✓ backup concluído em $BACKUP_DIR"
+c_grn "$(t "✓ backup concluído em {1}" "$BACKUP_DIR")"

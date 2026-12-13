@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova o caminho DECLARADO da CA do Supabase (#829): uma variável só
 # (`SUPABASE_SSL_ROOT_CERT`, no .env) alimenta os três consumidores que a issue
 # lista — o runtime (app/worker/scheduler), os clientes Postgres efêmeros do kit
@@ -66,7 +68,7 @@ roda_kit() {  # roda_kit <variáveis NOME=valor...> -- <comando...>
   while [ "$1" != "--" ]; do vars+=("$1"); shift; done
   shift
   : > "$DOCKER_LOG"
-  ( cd "$PROJ" && env -i PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" \
+  ( cd "$PROJ" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" \
       ${vars[@]+"${vars[@]}"} bash -c ". '$KIT_REAL/_common.sh'; $*" ) 2>&1
 }
 
@@ -122,7 +124,7 @@ check "duas execuções => um mount por execução (sem duplicação)" \
 
 # ── 3. Caminho relativo é resolvido para absoluto (o docker exige) ───────────
 echo "── 3. Caminho relativo vira absoluto"
-saida="$( (cd "$CERTS" && env -i PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" \
+saida="$( (cd "$CERTS" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" \
   SUPABASE_SSL_ROOT_CERT=prod-ca-2021.crt bash -c ". '$KIT_REAL/_common.sh'; ca_do_supabase" 2>&1) )"
 # `env -i` descarta o PWD, e o bash recalcula o caminho FÍSICO: no macOS o
 # mktemp devolve /var/..., que é symlink de /private/var/... A comparação é com
@@ -177,7 +179,7 @@ check "o compose interpolate a variável do .env (sem default que esconda erro)"
 echo "── 7. healthcheck.sh (diagnóstico)"
 roda_healthcheck() {  # roda_healthcheck → stdout+stderr
   : > "$DOCKER_LOG"
-  ( cd "$PROJ" && env -i PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" "$@" \
+  ( cd "$PROJ" && env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH="$PATH" HOME="$HOME" DOCKER_LOG="$DOCKER_LOG" "$@" \
       bash "$KIT_REAL/healthcheck.sh" ) 2>&1
 }
 # Sem CA no .env: é o cenário da issue — o diagnóstico tem de apontar a variável.

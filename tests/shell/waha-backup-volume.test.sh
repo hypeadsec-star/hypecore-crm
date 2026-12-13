@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de `volume_waha_data` e `tar_tem_sessao` (_common.sh) — o volume que
 # backup.sh e restore.sh montam para salvar e restaurar as sessões do WhatsApp —
 # e da ponta que decide se o snapshot presta (backup.sh).

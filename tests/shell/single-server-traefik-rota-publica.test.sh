@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # #2945 — o FIM da instalação volta a PROVAR que a rota PÚBLICA `/auth/v1/*`
 # chega ao GoTrue do Supabase no modo `REVERSE_PROXY=traefik`.
 #

@@ -4,6 +4,8 @@ import { useId } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
 import type { Role } from "@/lib/auth/types";
+import type { ModuloOpcional } from "@/lib/instalacao/modulos";
+import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
 import {
   destinosDaInterface,
   essencial,
@@ -28,6 +30,8 @@ export function TelaInicialSelect({
   onChange,
   role,
   visiveis,
+  modulos,
+  capacidades,
   disabled = false,
 }: {
   value: InterfaceSettings["inicio"];
@@ -35,11 +39,14 @@ export function TelaInicialSelect({
   role: Role;
   /** O que decide quais portas estão na tela (a empresa, ou empresa ∩ vínculo). */
   visiveis: unknown;
+  /** Módulos e capacidades LIGADOS: sem eles a lista oferecia entrada em tela 404. */
+  modulos?: readonly ModuloOpcional[];
+  capacidades?: readonly CapacidadeDaOrganizacao[];
   disabled?: boolean;
 }) {
   const t = useT();
   const id = useId();
-  const opcoes = destinosDaInterface(visiveis, false, role).filter((d) => !essencial(d, role));
+  const opcoes = destinosDaInterface(visiveis, false, role, modulos, capacidades).filter((d) => !essencial(d, role));
   // Escolha que não está (mais) entre as opções aparece como PADRÃO: mostrar uma
   // porta que a pessoa não enxerga faria a tela prometer o que a entrada não faz.
   const atual = value && opcoes.some((d) => d.href === value) ? value : "";

@@ -25,7 +25,7 @@ import { PROVEDOR_POR_ID } from "@/lib/ai/pontos/provedores";
 /** "openrouter" no meio de uma frase é identificador vazando para a tela. */
 function provedorLegivel(id: string | null, t: (texto: string) => string): string {
   if (!id) return t("da inteligência escolhida na instalação");
-  return `${t("da")} ${PROVEDOR_POR_ID.get(id)?.rotulo ?? id}`;
+  return `${t("da")} ${t(PROVEDOR_POR_ID.get(id)?.rotulo ?? id)}`;
 }
 
 const JEITOS: { id: PromptTemplate; titulo: string; desc: string }[] = [

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # ── #1266 — a guarda do #1042 NÃO pode matar a recuperação do #1060/#1143 ─────
 #
 # O DEFEITO, e por que os dois testes que já existiam não o pegaram:
@@ -307,8 +309,10 @@ check "o scheduler recebe a mesma versão do app" \
   grep -q "^SCHEDULER_IMAGE=${NS}/deskcomm-scheduler:0.9.0$" "$ENV3B"
 check "a voz recebe a mesma versão do app" \
   grep -q "^VOICE_AGENT_IMAGE=${NS}/deskcomm-voice-agent:0.9.0$" "$ENV3B"
-check "a atualização preserva o WAHA ARM64 escolhido na instalação" \
-  grep -q '^WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.7.2$' "$ENV3B"
+# HYPECORE 0.3.0: o pin antigo que o próprio kit gravava (2026.7.2) é levado ao atual;
+# a escolha de um operador (caso 3d) continua intacta.
+check "a atualização leva o pin ARM64 antigo do kit ao atual" \
+  grep -q '^WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.11.1$' "$ENV3B"
 
 # ─────────────────────────────────────────────────────────────────────────────
 echo
@@ -322,10 +326,10 @@ rodar_update "$R3C" aarch64 0 "$OUT3C"; RC3C="$RC"
 ENV3C="$R3C/deskcommcrm/.env"
 check "em ARM64 com WAHA amd64 o update.sh sai com 0 (rc=$RC3C)" test "$RC3C" -eq 0
 check "o .env passa a ter o WAHA NOWEB ARM64" \
-  grep -q '^WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.7.2$' "$ENV3C"
+  grep -q '^WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.11.1$' "$ENV3C"
 check "e só uma linha de WAHA_IMAGE" test "$(grep -c '^WAHA_IMAGE=' "$ENV3C")" -eq 1
 check "o pull já sai com o WAHA ARM64 no ambiente (o ambiente vence o .env)" \
-  grep -q '^ambiente WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.7.2$' "$DOCKER_LOG"
+  grep -q '^ambiente WAHA_IMAGE=devlikeapro/waha:noweb-arm-2026.11.1$' "$DOCKER_LOG"
 check "a troca é anunciada numa linha" grep -q 'WAHA trocado para a variante oficial ARM64' "$OUT3C"
 
 R3D="$WORK/caso3d"; mkdir -p "$R3D"
@@ -335,8 +339,8 @@ rodar_update "$R3D" aarch64 0 "$OUT3D"; RC3D="$RC"
 check "em ARM64 um WAHA escolhido pelo operador fica intacto (rc=$RC3D)" \
   grep -q '^WAHA_IMAGE=devlikeapro/waha-plus:2026.7.2$' "$R3D/deskcommcrm/.env"
 
-check "em x86_64 o WAHA amd64 não muda" \
-  grep -q '^WAHA_IMAGE=devlikeapro/waha:latest-2026.7.2$' "$R3/deskcommcrm/.env"
+check "em x86_64 o pin antigo do kit passa ao atual (HYPECORE 0.3.0)" \
+  grep -q '^WAHA_IMAGE=devlikeapro/waha:latest-2026.11.1$' "$R3/deskcommcrm/.env"
 
 # ─────────────────────────────────────────────────────────────────────────────
 echo

@@ -2,6 +2,7 @@ import { NavHub } from "@/components/shell/NavHub";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { modulosLigados } from "@/lib/instalacao/modulos";
+import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
@@ -24,12 +25,17 @@ export default async function AiHubPage() {
   const activeOrg = await resolveActiveOrg(user);
   const idioma = user.idioma;
 
+  const capacidadesLigadas = activeOrg
+    ? await capacidadesDaOrganizacao(createAdminClient(), activeOrg.orgId)
+    : [];
+
   return (
     <NavHub
       group="ia"
       isPlatformAdmin={user.is_platform_admin && !user.support}
       role={activeOrg?.role ?? null}
       interfaceSettings={activeOrg?.interface_settings}
+      capacidadesLigadas={capacidadesLigadas}
       modulosLigados={await modulosLigados(createAdminClient(), activeOrg?.orgId)}
       title={traduzir("Agente de IA", idioma)}
       subtitle={traduzir(

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # ── install.sh: a recusa de construir SEPARA as causas (#2648) ───────────────
 #
 # O DEFEITO: o portão `build_local_permitido` lê o veredito 'indisponivel', e

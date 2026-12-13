@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # O passo "Saúde interna do app" do healthcheck TERMINA (#5055).
 #
 #   bash tests/shell/healthcheck-com-prazo-nao-trava.test.sh
@@ -128,7 +130,7 @@ chmod +x "$WORK/bin/docker"
 
 inicio=$(date +%s)
 saida="$(cd "$WORK/projeto" && timeout -k 2 40 script -qec \
-  "env -i PATH='$WORK/bin:$PATH' HOME='$WORK' bash '$KIT/healthcheck.sh'" /dev/null 2>&1)"; rc=$?
+  "env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH='$WORK/bin:$PATH' HOME='$WORK' bash '$KIT/healthcheck.sh'" /dev/null 2>&1)"; rc=$?
 seg=$(( $(date +%s) - inicio ))
 printf '    veredito em %ss\n' "$seg"
 check "o healthcheck terminou (rc=0)" test "$rc" -eq 0
@@ -153,7 +155,7 @@ chmod +x "$WORK/bin-mudo/docker"
 
 inicio=$(date +%s)
 saida="$(cd "$WORK/projeto" && timeout -k 2 45 script -qec \
-  "env -i PATH='$WORK/bin-mudo:$PATH' HOME='$WORK' bash '$KIT/healthcheck.sh'" /dev/null 2>&1)"; rc=$?
+  "env -i DESKCOMM_IDIOMA_CLI=pt-BR PATH='$WORK/bin-mudo:$PATH' HOME='$WORK' bash '$KIT/healthcheck.sh'" /dev/null 2>&1)"; rc=$?
 seg=$(( $(date +%s) - inicio ))
 printf '    veredito em %ss (rc=%s)\n' "$seg" "$rc"
 check "o passo terminou no prazo (≤ 38s para um prazo de 30s)" test "$seg" -le 38

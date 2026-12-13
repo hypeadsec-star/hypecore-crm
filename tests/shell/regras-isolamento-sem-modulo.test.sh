@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova de que o `update.sh` só cobra regra de isolamento de tabela que EXISTE
 # no banco — e não de regra escrita dentro do corpo de uma função que ainda não
 # rodou (issue #1897; mesma causa na #1893 e na #1899).

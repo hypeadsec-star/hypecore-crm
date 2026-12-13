@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova que o `update.sh` TOMA o `.update.lock` — o mesmo cadeado que o botão
 # "Atualizar agora" (agent.sh) usa — e que o caminho do botão continua passando.
 #

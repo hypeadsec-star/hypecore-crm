@@ -291,7 +291,7 @@ export function GaleriaDeAparencia({
               <option value="">{t("A do template")}</option>
               {CHAVES_DE_FONTE.map((chave) => (
                 <option key={chave} value={chave}>
-                  {FONTES[chave].nome}
+                  {t(FONTES[chave].nome)}
                 </option>
               ))}
             </select>
@@ -436,8 +436,8 @@ function CartaoDoTemplate({
         </p>
         {template ? (
           <p className="text-xs text-muted-foreground">
-            {FONTES[template.fonteTitulo].nome}
-            {template.fonteTitulo !== template.fonteTexto ? ` + ${FONTES[template.fonteTexto].nome}` : ""}
+            {t(FONTES[template.fonteTitulo].nome)}
+            {template.fonteTitulo !== template.fonteTexto ? ` + ${t(FONTES[template.fonteTexto].nome)}` : ""}
           </p>
         ) : null}
       </div>

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # ── O install.sh não deixa arquivo temporário para trás ─────────────────────
 #
 # O DEFEITO: o passo dos e-mails de acesso (passo 7) cria

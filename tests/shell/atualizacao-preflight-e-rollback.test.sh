@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Prova dos critérios da issue #1955: o `update.sh` não pode deixar a
 # instalação offline quando o registro de imagens não responde.
 #

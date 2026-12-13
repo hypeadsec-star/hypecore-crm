@@ -59,7 +59,7 @@ describe("o update.sh guarda a evidência e confere o resultado", () => {
     // vazias" significa.
     const bloco = UPDATE.slice(UPDATE.indexOf("REGRAS DE ISOLAMENTO AUSENTES"));
     expect(bloco.slice(0, 600)).toMatch(/VAZIA/i);
-    expect(UPDATE).toMatch(/c_red "⛔ REGRAS DE ISOLAMENTO AUSENTES/);
+    expect(UPDATE).toMatch(/c_red "\$\(t "⛔ REGRAS DE ISOLAMENTO AUSENTES/);
   });
 
   it("⛔ NÃO reaplica o arquivo inteiro — isso não converge", () => {

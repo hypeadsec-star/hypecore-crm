@@ -25,35 +25,35 @@ enter_project
 
 ATUAL="${1:-}"
 NOVO="${2:-}"
-[ -n "$ATUAL" ] && [ -n "$NOVO" ] || die "Uso: change-email.sh <email-atual> <email-novo>"
+[ -n "$ATUAL" ] && [ -n "$NOVO" ] || die "$(t "Uso: change-email.sh <email-atual> <email-novo>")"
 
 # A validação não é enfeite: o endereço vira o LOGIN do dono e o corpo do PUT.
 # Um e-mail com espaço, aspa ou barra invertida ou quebra o JSON ou cria um
 # login que ninguém consegue digitar — e, nos dois casos, o dono descobre
 # depois de perder o acesso.
 [[ "$NOVO" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] \
-  || die "'$NOVO' não parece um e-mail. Nada foi alterado."
+  || die "$(t "'{1}' não parece um e-mail. Nada foi alterado." "$NOVO")"
 
-[ "$ATUAL" != "$NOVO" ] || die "O e-mail novo é o mesmo do atual — nada a fazer."
+[ "$ATUAL" != "$NOVO" ] || die "$(t "O e-mail novo é o mesmo do atual — nada a fazer.")"
 
-step "Procurando $ATUAL"
+step "$(t "Procurando {1}" "$ATUAL")"
 uid="$(owner_id_by_email "$ATUAL")"
-[ -n "$uid" ] || die "Usuário '$ATUAL' não encontrado. Confira o endereço com o dono (o instalador cria admin@<domínio>)."
+[ -n "$uid" ] || die "$(t "Usuário '{1}' não encontrado. Confira o endereço com o dono (o instalador cria admin@<domínio>)." "$ATUAL")"
 
-corpo="$(corpo_troca_de_email "$NOVO")" || die "Não consegui montar o pedido para '$NOVO'."
+corpo="$(corpo_troca_de_email "$NOVO")" || die "$(t "Não consegui montar o pedido para '{1}'." "$NOVO")"
 
 # A chave entra no cabeçalho `apikey` e no `Authorization` (como no
 # reset-password.sh). Sem ela o curl sai com "unbound variable" e a causa não
 # aparece — melhor dizer o que falta.
 [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ] \
-  || die "Falta SUPABASE_SERVICE_ROLE_KEY no .env desta instalação. Rode a partir da pasta do projeto."
+  || die "$(t "Falta SUPABASE_SERVICE_ROLE_KEY no .env desta instalação. Rode a partir da pasta do projeto.")"
 
 # Resposta do GoTrue vai para um arquivo: é dela que sai a frase do erro quando
 # o status não é 2xx (`email_exists`, endereço inválido, chave errada).
 resposta="$(mktemp)"
 trap 'rm -f "$resposta"' EXIT
 
-step "Trocando o e-mail de login"
+step "$(t "Trocando o e-mail de login")"
 # O status HTTP é conferido em separado, e não só pelo `-f` do curl: 4xx/5xx
 # também trazem corpo útil, e "sucesso" com HTTP != 2xx é exatamente o modo de
 # falha que este script não pode ter (o dono sairia daqui achando que trocou).
@@ -61,19 +61,19 @@ http="$(curl -sS -o "$resposta" -w '%{http_code}' -X PUT "$(url_admin_user "$uid
   -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
   -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
   -H "Content-Type: application/json" \
-  --data "$corpo")" || die "Falha de rede ao falar com o Supabase. Nada foi alterado."
+  --data "$corpo")" || die "$(t "Falha de rede ao falar com o Supabase. Nada foi alterado.")"
 
 case "$http" in
   2??) : ;;
   409|422)
-    die "O Supabase recusou ($http). Nada foi alterado. Detalhe: $(tr -d '\n' < "$resposta" | head -c 300)"
+    die "$(t "O Supabase recusou ({1}). Nada foi alterado. Detalhe: {2}" "$http" "$(tr -d '\n' < "$resposta" | head -c 300)")"
     ;;
   *)
-    die "O Supabase respondeu HTTP $http. Nada foi alterado. Detalhe: $(tr -d '\n' < "$resposta" | head -c 300)"
+    die "$(t "O Supabase respondeu HTTP {1}. Nada foi alterado. Detalhe: {2}" "$http" "$(tr -d '\n' < "$resposta" | head -c 300)")"
     ;;
 esac
 
-c_grn "✓ login trocado: $ATUAL → $NOVO (a senha continua a mesma)"
+c_grn "$(t "✓ login trocado: {1} → {2} (a senha continua a mesma)" "$ATUAL" "$NOVO")"
 
 # ── Os arquivos do kit que guardavam o endereço antigo ───────────────────────
 # O instalador grava o dono em DOIS lugares: `.runtime/admin-credentials`
@@ -106,10 +106,10 @@ if [ -f "${PROJECT_DIR:-.}/.env" ]; then
                      printf '%s' "${OWNER_EMAIL:-}" ) || true )"
   if [ "$atual_no_env" = "$ATUAL" ]; then
     set_env_var "${PROJECT_DIR:-.}/.env" OWNER_EMAIL "$NOVO"
-    c_grn "✓ OWNER_EMAIL do .env atualizado"
+    c_grn "$(t "✓ OWNER_EMAIL do .env atualizado")"
   fi
 fi
 
 printf '\n'
-c_ylw "A partir de agora entre com $NOVO. A caixa $ATUAL não recebe mais recuperação de senha nem avisos do CRM."
-c_ylw "Se a senha também se perdeu: bash hostgator-setup-kit/reset-password.sh $NOVO"
+c_ylw "$(t "A partir de agora entre com {1}. A caixa {2} não recebe mais recuperação de senha nem avisos do CRM." "$NOVO" "$ATUAL")"
+c_ylw "$(t "Se a senha também se perdeu: bash hostgator-setup-kit/reset-password.sh {1}" "$NOVO")"

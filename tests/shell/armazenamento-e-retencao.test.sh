@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HYPECORE: o padrão do kit é espanhol; esta prova mede o texto em português.
+export DESKCOMM_IDIOMA_CLI=pt-BR
 # Espaço antes do pull, retenção de backup e poda conservadora de imagens (#4837).
 #
 #   bash tests/shell/armazenamento-e-retencao.test.sh

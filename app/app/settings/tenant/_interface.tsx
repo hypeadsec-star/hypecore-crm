@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InterfaceEditor } from "@/components/team/InterfaceEditor";
 import { TelaInicialSelect } from "@/components/team/TelaInicialSelect";
+import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { irAoDesafioDeMfa } from "@/lib/auth/ir-ao-desafio-de-mfa";
 import type { Role } from "@/lib/auth/types";
@@ -30,6 +31,7 @@ interface Props {
  */
 export function InterfaceDaEmpresaForm({ initial, role, camposDeCompra = [] }: Props) {
   const t = useT();
+  const { activeOrg } = useAuth();
   const [value, setValue] = useState<InterfaceSettings>(() => lerInterface(initial).settings);
   const [isPending, startTransition] = useTransition();
 
@@ -107,6 +109,8 @@ export function InterfaceDaEmpresaForm({ initial, role, camposDeCompra = [] }: P
         }
         role={role}
         visiveis={value}
+        modulos={activeOrg?.modulos_ligados}
+        capacidades={activeOrg?.capacidades_ligadas}
         disabled={isPending}
       />
       {/*

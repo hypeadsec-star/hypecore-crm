@@ -267,8 +267,16 @@ export function interfaceTemDestino(
  * senão Perfil. Nunca 404, nunca tela vazia: um href fora de `visible` não é
  * devolvido por nenhum caminho.
  */
-export function homeDaInterface(raw: unknown, platform: boolean, role: Role | null): string {
-  const visible = destinosDaInterface(raw, platform, role);
+export function homeDaInterface(
+  raw: unknown,
+  platform: boolean,
+  role: Role | null,
+  modulos?: readonly ModuloOpcional[],
+  capacidades?: readonly CapacidadeDaOrganizacao[],
+): string {
+  // `modulos`/`capacidades` entram aqui pelo mesmo motivo que no menu: sem eles uma porta de
+  // módulo DESLIGADO era candidata à entrada, e a pessoa abria o sistema numa tela 404.
+  const visible = destinosDaInterface(raw, platform, role, modulos, capacidades);
   const { inicio } = lerInterface(raw).settings;
   const escolhida = inicio ? visible.find((d) => d.href === inicio) : undefined;
   if (escolhida) return escolhida.href;

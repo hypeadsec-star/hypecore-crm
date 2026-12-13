@@ -73,7 +73,9 @@ describe("porta do menu x condição da tela", () => {
 });
 
 describe("módulo desligado não vira porta em nenhum desenho do menu", () => {
-  const COM_MODULO = NAV_CATALOG.filter((d) => "modulo" in d && d.modulo).map((d) => d.href);
+  const COM_MODULO: readonly string[] = NAV_CATALOG.filter((d) => "modulo" in d && d.modulo).map(
+    (d) => d.href,
+  );
 
   it("sidebar, hubs e busca não trazem porta de módulo quando a lista de ligados é vazia", () => {
     const todas = [

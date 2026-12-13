@@ -7,8 +7,9 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDaMicrosoft } from "./_form";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Agenda do Outlook da instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Agenda do Outlook da instalação"));
 export const dynamic = "force-dynamic";
 
 /**

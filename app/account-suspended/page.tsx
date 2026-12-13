@@ -20,12 +20,11 @@ import { moduloLigado } from "@/lib/instalacao/modulos";
 import { logger } from "@/lib/logger";
 import { ehOperante, tipoDaSuspensao } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Conta suspensa",
-};
+export const generateMetadata = () => tituloDaTela((t) => t("Conta suspensa"));
 
 const PEDIDO = z.uuid();
 

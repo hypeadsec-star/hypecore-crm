@@ -37,8 +37,9 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { createClient } from "@/lib/supabase/server";
 
 import { GaleriaDeAparencia } from "./_galeria";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Aparência" };
+export const generateMetadata = () => tituloDaTela((t) => t("Aparência"));
 export const dynamic = "force-dynamic";
 
 export default async function AparenciaDaOrganizacaoPage() {

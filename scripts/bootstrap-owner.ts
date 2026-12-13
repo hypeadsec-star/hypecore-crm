@@ -42,7 +42,6 @@ const SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_ROLE = env.SUPABASE_SERVICE_ROLE_KEY;
 const OWNER_EMAIL = env.OWNER_EMAIL;
 const OWNER_PASSWORD = env.OWNER_PASSWORD;
-const ORG_NAME = env.OWNER_ORG_NAME || "Minha Empresa";
 /**
  * O idioma que quem instalou escolheu, gravado na ORGANIZAÇÃO.
  *
@@ -62,6 +61,27 @@ const APP_LOCALE = (IDIOMAS_SERVIDOS as readonly string[]).includes(
 )
   ? (env.APP_LOCALE as string).trim()
   : "pt-BR";
+
+/**
+ * HYPECORE: os nomes que o bootstrap inventa seguem o idioma escolhido. Uma
+ * instalação em espanhol nascia com a empresa "Minha Empresa" e o dono "Dono" —
+ * português gravado como DADO, que nenhuma tradução de tela alcança depois.
+ * `pt-BR` continua exatamente como era.
+ */
+const NOMES_PADRAO = {
+  "pt-BR": { empresa: "Minha Empresa", dono: "Dono" },
+  es: { empresa: "Mi Empresa", dono: "Propietario" },
+} as const;
+const ORG_NAME =
+  env.OWNER_ORG_NAME || NOMES_PADRAO[APP_LOCALE as keyof typeof NOMES_PADRAO].empresa;
+const OWNER_FULL_NAME = NOMES_PADRAO[APP_LOCALE as keyof typeof NOMES_PADRAO].dono;
+/**
+ * O slug NÃO acompanha o idioma: é o que identifica a organização na
+ * re-execução. Derivá-lo de "Mi Empresa" faria o bootstrap de uma instalação
+ * em espanhol que já existe (slug `minha-empresa`) criar uma SEGUNDA empresa.
+ * É também o slug fixo que o `install.sh` usa.
+ */
+const ORG_SLUG_BASE = env.OWNER_ORG_NAME || NOMES_PADRAO["pt-BR"].empresa;
 
 /**
  * HYPECORE: fuso e moeda da organização no nascimento (`APP_TIMEZONE`,
@@ -116,7 +136,7 @@ async function ensureOwnerUser(): Promise<string> {
     email_confirm: true,
     // O dono também nasce com a preferência: ele é o único que entra antes de
     // existir organização resolvida na sessão, no primeiro login.
-    user_metadata: { full_name: "Dono", locale: APP_LOCALE },
+    user_metadata: { full_name: OWNER_FULL_NAME, locale: APP_LOCALE },
   });
   if (error || !data?.user) throw new Error(`criar dono: ${error?.message}`);
   console.log(`[bootstrap] dono criado: ${data.user.id}`);
@@ -124,7 +144,7 @@ async function ensureOwnerUser(): Promise<string> {
 }
 
 async function ensureOrg(ownerId: string): Promise<string> {
-  const slug = slugify(ORG_NAME);
+  const slug = slugify(ORG_SLUG_BASE);
   const { data: existing } = await admin
     .from("organizations")
     .select("id")

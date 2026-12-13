@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { aplicarQuadro, pularQuadro, type QuadroAtual } from "@/app/actions/onboarding/montarQuadro";
 import { explicacaoDoPasso } from "@/lib/leads/agent-mapping";
 import { MAX_ETAPAS, MIN_ETAPAS, type PropostaDeFunil } from "@/lib/onboarding/proposta-de-funil";
-import { PACOTES } from "@/lib/onboarding/pacotes-de-funil";
+import { PACOTES, pacoteNoIdioma } from "@/lib/onboarding/pacotes-de-funil";
+import type { Idioma } from "@/lib/i18n/idiomas";
 import type { Sugestao } from "@/lib/onboarding/sugerir-funil";
 
 /**
@@ -22,11 +23,17 @@ import type { Sugestao } from "@/lib/onboarding/sugerir-funil";
 export function QuadroClient({
   atual,
   sugestao,
+  idioma,
 }: {
   atual: QuadroAtual | null;
   sugestao: Sugestao;
+  /** O idioma da ORGANIZAÇÃO: o modelo pronto entra no campo já nele. */
+  idioma: Idioma;
 }) {
   const t = useT();
+  // O que está no campo é o que se grava — o modelo pronto chega traduzido aqui,
+  // não na exibição, senão uma instalação em espanhol gravaria português.
+  const pacotes = PACOTES.map((p) => pacoteNoIdioma(p, idioma));
   const inicial: PropostaDeFunil =
     sugestao.origem === "ia" ? sugestao.proposta : sugestao.pacote.proposta;
 
@@ -68,7 +75,7 @@ export function QuadroClient({
   }
 
   function usarPacote(id: string) {
-    const p = PACOTES.find((x) => x.id === id);
+    const p = pacotes.find((x) => x.id === id);
     if (!p) return;
     setQuadro(p.proposta);
     // A origem acompanha: o resumo do onboarding registra de onde o quadro veio,
@@ -203,7 +210,7 @@ export function QuadroClient({
       <div className="space-y-3">
         {trocando ? (
           <div className="grid gap-2 sm:grid-cols-2">
-            {PACOTES.map((p) => (
+            {pacotes.map((p) => (
               <button
                 key={p.id}
                 type="button"

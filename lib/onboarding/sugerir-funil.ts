@@ -24,7 +24,13 @@ import {
   validarProposta,
   type PropostaDeFunil,
 } from "@/lib/onboarding/proposta-de-funil";
-import { PACOTES, PACOTE_PADRAO, type PacoteDeFunil } from "@/lib/onboarding/pacotes-de-funil";
+import {
+  PACOTES,
+  PACOTE_PADRAO,
+  pacoteNoIdioma,
+  type PacoteDeFunil,
+} from "@/lib/onboarding/pacotes-de-funil";
+import type { Idioma } from "@/lib/i18n/idiomas";
 
 /** O que se sabe do negócio quando a sugestão é pedida. */
 export interface ContextoDoNegocio {
@@ -32,7 +38,19 @@ export interface ContextoDoNegocio {
   nome: string;
   /** O que ele respondeu quando perguntamos o que o negócio faz. */
   oQueFaz: string;
+  /**
+   * HYPECORE: o idioma da ORGANIZAÇÃO (`organizations.locale`). O quadro vira
+   * dado gravado no funil dela, então os nomes das colunas saem neste idioma.
+   * Ausente = `pt-BR`, o comportamento de sempre.
+   */
+  idioma?: Idioma;
 }
+
+/** Como o idioma é nomeado DENTRO do pedido ao modelo. */
+const NOME_DO_IDIOMA: Partial<Record<Idioma, string>> = {
+  "pt-BR": "português do Brasil",
+  es: "espanhol",
+};
 
 /**
  * Palavras que o próprio dono usaria — não nomes de vertical de mercado.
@@ -90,14 +108,22 @@ export function pedidoDeSugestao(
     "null — coluna que só uma pessoa move, sem equivalente no atendimento",
   ].join("\n- ");
 
+  const idioma = ctx.idioma ?? "pt-BR";
+  const nomeDoIdioma = NOME_DO_IDIOMA[idioma] ?? "português do Brasil";
+
   return {
+    // O pedido não presume país: o produto serve instalações fora do Brasil
+    // (HYPECORE: Equador, em espanhol). O que decide a língua das colunas é o
+    // idioma da organização, dito explicitamente ao modelo.
     system:
-      "Você monta o quadro de clientes de um negócio brasileiro que atende por WhatsApp. " +
+      "Você monta o quadro de clientes de um negócio que atende por WhatsApp. " +
+      `Escreva o nome do quadro e de todas as colunas em ${nomeDoIdioma}. ` +
       "Escreva do jeito que o DONO fala, não como um manual de vendas: nada de " +
       '"prospecção", "MQL", "nutrição" ou "fundo de funil". ' +
       "Cada coluna é um momento concreto do atendimento dele. " +
       "Responda APENAS com o JSON, sem comentário e sem crases.",
     prompt: [
+      `Idioma do quadro: ${nomeDoIdioma}`,
       `Negócio: ${ctx.nome}`,
       `O que faz: ${ctx.oQueFaz}`,
       "",
@@ -154,7 +180,12 @@ export type Gerar = (entrada: { system: string; prompt: string }) => Promise<str
  * for investigar.
  */
 export async function sugerirFunil(ctx: ContextoDoNegocio, gerar: Gerar): Promise<Sugestao> {
-  const exemplo = escolherPacotePorTexto(`${ctx.nome} ${ctx.oQueFaz}`);
+  // O exemplo e o plano B saem no idioma da organização: o pacote cai direto
+  // nos campos do passo e vira nome de coluna gravado.
+  const exemplo = pacoteNoIdioma(
+    escolherPacotePorTexto(`${ctx.nome} ${ctx.oQueFaz}`),
+    ctx.idioma ?? "pt-BR",
+  );
 
   let texto: string;
   try {

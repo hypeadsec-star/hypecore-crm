@@ -18,6 +18,7 @@
  * quadro errado por um quadro certo e igualmente parado — ver o cabeçalho de
  * `proposta-de-funil.ts` para a medição.
  */
+import type { Idioma } from "@/lib/i18n/idiomas";
 import type { PropostaDeFunil } from "@/lib/onboarding/proposta-de-funil";
 
 export interface PacoteDeFunil {
@@ -145,3 +146,78 @@ export const PACOTE_PADRAO: PacoteDeFunil =
   (() => {
     throw new Error("PACOTES sem o pacote genérico — ele é o último recurso do passo do funil");
   })();
+
+/**
+ * HYPECORE: os nomes dos quadros prontos em espanhol.
+ *
+ * O que vai para os campos do passo do funil é DADO — o que a pessoa aprovar é
+ * gravado em `crm_pipelines.name` e `crm_stages.name` tal como está na tela.
+ * Uma instalação em espanhol que recebesse "Novo contato" e "Já respondi" nos
+ * campos gravaria português no quadro dela. Por isso a tradução acontece
+ * ANTES de o texto chegar ao campo, e não na exibição.
+ *
+ * Mapa explícito, e não o dicionário de telas: aqui cada entrada vira linha no
+ * banco, e um nome que a IA já devolveu no idioma certo não pode ser
+ * "traduzido" por coincidência com uma chave genérica da interface.
+ */
+const NOMES_ES: Readonly<Record<string, string>> = {
+  // nomes dos quadros
+  Agendamentos: "Citas",
+  Interessados: "Interesados",
+  "Orçamentos": "Presupuestos",
+  "Matrículas": "Inscripciones",
+  Vendas: "Ventas",
+  Clientes: "Clientes",
+  // colunas
+  "Novo contato": "Nuevo contacto",
+  "Já respondi": "Ya respondí",
+  "Entendendo o caso": "Entendiendo el caso",
+  "Quer agendar": "Quiere agendar",
+  "Escolhendo horário": "Eligiendo horario",
+  "Consulta marcada": "Cita agendada",
+  "Não vai marcar": "No va a agendar",
+  "Novo interessado": "Nuevo interesado",
+  "Entendendo o que procura": "Entendiendo lo que busca",
+  "Sei o que oferecer": "Sé qué ofrecer",
+  "Visitando imóveis": "Visitando propiedades",
+  "Fechou negócio": "Cerró el negocio",
+  Desistiu: "Desistió",
+  "Pedido novo": "Pedido nuevo",
+  "Entendendo o projeto": "Entendiendo el proyecto",
+  "Orçamento enviado": "Presupuesto enviado",
+  Negociando: "Negociando",
+  Fechou: "Cerró",
+  "Tirando dúvidas": "Resolviendo dudas",
+  "Quer entrar": "Quiere inscribirse",
+  "Fechando condições": "Cerrando condiciones",
+  Matriculado: "Inscrito",
+  "Escolhendo o produto": "Eligiendo el producto",
+  "Vai levar": "Va a comprar",
+  "Aguardando pagamento": "Esperando pago",
+  "Pedido pago": "Pedido pagado",
+  "Não comprou": "No compró",
+  "Entendendo a necessidade": "Entendiendo la necesidad",
+  "Proposta enviada": "Propuesta enviada",
+  "Não fechou": "No cerró",
+};
+
+/** Um nome do quadro pronto no idioma pedido; português devolve o original. */
+export function nomeDoPacoteNoIdioma(nome: string, idioma: Idioma): string {
+  if (idioma === "es") return NOMES_ES[nome] ?? nome;
+  return nome;
+}
+
+/**
+ * O pacote com os nomes no idioma da organização. `pt-BR` devolve o MESMO
+ * objeto — o comportamento de quem instala em português não muda em nada.
+ */
+export function pacoteNoIdioma(pacote: PacoteDeFunil, idioma: Idioma): PacoteDeFunil {
+  if (idioma === "pt-BR") return pacote;
+  return {
+    ...pacote,
+    proposta: {
+      nome: nomeDoPacoteNoIdioma(pacote.proposta.nome, idioma),
+      etapas: pacote.proposta.etapas.map((e) => ({ ...e, nome: nomeDoPacoteNoIdioma(e.nome, idioma) })),
+    },
+  };
+}

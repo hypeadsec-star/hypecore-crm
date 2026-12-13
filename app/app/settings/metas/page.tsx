@@ -25,8 +25,9 @@ import { mesLocal } from "@/lib/metas/periodo";
 import { createClient } from "@/lib/supabase/server";
 
 import { FormularioDaMeta } from "./_form";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Meta de vendas" };
+export const generateMetadata = () => tituloDaTela((t) => t("Meta de vendas"));
 export const dynamic = "force-dynamic";
 
 export default async function MetaDeVendasPage() {

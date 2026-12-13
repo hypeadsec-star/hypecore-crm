@@ -11,6 +11,7 @@ import { checkCompatibility } from "@/lib/extensions/manifest";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { LeituraDosEventos } from "./_components/leitura-dos-eventos";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 /** O manifesto do artefato diz o perfil; só `connected` tem quem busque eventos. */
 function ehConectada(artefato: unknown): boolean {
@@ -38,7 +39,7 @@ function motivoDeSuspensao(artefato: unknown): MotivoDeSuspensao | null {
   return r.reason === "host_api_unsupported" ? "faixa" : "outro";
 }
 
-export const metadata = { title: "Extensões da instalação" };
+export const generateMetadata = () => tituloDaTela((t) => t("Extensões da instalação"));
 export const dynamic = "force-dynamic";
 
 /**

@@ -6,8 +6,9 @@ import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import type { CampoDoFunilParaRotulo } from "@/lib/propostas/documento/rotulos-das-variaveis";
 import { createClient } from "@/lib/supabase/server";
 import { EditorDeModelo } from "./_client";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
-export const metadata = { title: "Modelo de proposta" };
+export const generateMetadata = () => tituloDaTela((t) => t("Modelo de proposta"));
 
 /**
  * Os campos do NEGÓCIO com o rótulo que a empresa deu (#4533) — a lista que o

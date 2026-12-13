@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 
 import { EditarCampanha } from "./_client";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Editar campanha" };
+export const generateMetadata = () => tituloDaTela((t) => t("Editar campanha"));
 
 export default async function EditarCampanhaPage({
   params,

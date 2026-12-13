@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -15,9 +14,10 @@ import { createClient } from "@/lib/supabase/server";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
 
 import { PainelDeInicio, type PortaDoMapa } from "./_components/PainelDeInicio";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Início" };
+export const generateMetadata = () => tituloDaTela((t) => t("Início"));
 
 /**
  * HYPECORE — a primeira tela depois do login: os números do período e o mapa

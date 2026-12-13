@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
@@ -26,9 +25,10 @@ import { createClient } from "@/lib/supabase/server";
 
 import { ProdutosClient } from "./_client";
 import { FonteDoFeed } from "./_fonte-do-feed";
+import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Produtos" };
+export const generateMetadata = () => tituloDaTela((t) => t("Produtos"));
 
 /**
  * O CATÁLOGO DA LOJA — onde o preço que a IA responde é cadastrado.

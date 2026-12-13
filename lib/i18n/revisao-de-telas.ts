@@ -109,4 +109,149 @@ export const TEXTOS_REVISAO_DE_TELAS = {
   "Uma ressalva: {faltando} — sobre isso não dá para dizer nem que está bem nem que está mal.": {
     es: "Una salvedad: {faltando}; sobre eso no se puede decir ni que está bien ni que está mal.",
   },
+  // ─── Revisão 0.3.1: /admin/sistema, /admin/configuracao e /admin/google ───
+  "Não cria porta no menu do CRM: o lugar é cadastrado na configuração do serviço, na Agenda, e escolhido ao reservar.":
+    {
+      es: "No crea una entrada en el menú del CRM: el lugar se registra en la configuración del servicio, en la Agenda, y se elige al reservar.",
+    },
+  "Não cria porta no menu do CRM: por enquanto o recebimento é registrado pela API, em /api/v1/conversations/[id]/pagamentos.":
+    {
+      es: "No crea una entrada en el menú del CRM: por ahora el cobro se registra por la API, en /api/v1/conversations/[id]/pagamentos.",
+    },
+  "Ligado, a atendente registra numa conversa o valor a cobrar e recebe um endereço de aviso, que ela cola como URL do Webhook ao criar o link de pagamento na InfinitePay. Quando o cliente paga, o aviso marca o recebimento como pago e leva o negócio para a etapa de ganho, se o valor bater com o registrado. Desligado, ninguém registra recebimento e os avisos são recusados; os recebimentos já registrados ficam guardados.":
+    {
+      es: "Activado, quien atiende registra en una conversación el monto a cobrar y recibe una dirección de aviso, que pega como URL del Webhook al crear el enlace de pago en InfinitePay. Cuando el cliente paga, el aviso marca el cobro como pagado y lleva el negocio a la etapa de ganado, si el monto coincide con el registrado. Desactivado, nadie registra cobros y los avisos se rechazan; los cobros ya registrados quedan guardados.",
+    },
+  "Chave do serviço de e-mail": { es: "Clave del servicio de correo" },
+  "Sem ela o sistema não consegue enviar e-mail nenhum — nem convite para a equipe, nem recuperação de senha.":
+    {
+      es: "Sin ella el sistema no puede enviar ningún correo: ni invitaciones al equipo ni recuperación de contraseña.",
+    },
+  "Endereço que aparece como remetente": { es: "Dirección que aparece como remitente" },
+  "O e-mail que seus clientes veem como remetente. Precisa ser de um domínio verificado no serviço de e-mail.":
+    {
+      es: "El correo que tus clientes ven como remitente. Debe ser de un dominio verificado en el servicio de correo.",
+    },
+  "Cole exatamente isto em “URIs de redirecionamento autorizados”, na tela de credenciais do Google Cloud.":
+    {
+      es: "Pega exactamente esto en “URIs de redireccionamiento autorizados”, en la pantalla de credenciales de Google Cloud.",
+    },
+  // ─── 0.3.1: Análise › Redes (orgânico) — /app/ads/organico ───
+  "Redes (orgânico)": { es: "Redes (orgánico)" },
+  "O que o Facebook e o Instagram entregaram sem anúncio: alcance, interações e melhores publicações.":
+    {
+      es: "Lo que Facebook e Instagram lograron sin anuncios: alcance, interacciones y mejores publicaciones.",
+    },
+  "O que as suas Páginas do Facebook e contas de Instagram entregaram sem anúncio. Os números vêm da plataforma na hora — nada fica guardado aqui.":
+    {
+      es: "Lo que tus Páginas de Facebook y cuentas de Instagram lograron sin anuncios. Los números vienen de la plataforma al momento: aquí no se guarda nada.",
+    },
+  "Nenhuma conta da Meta conectada.": { es: "Ninguna cuenta de Meta conectada." },
+  "Conecte o token de acesso da Meta para ver o desempenho das suas Páginas e do Instagram aqui.":
+    {
+      es: "Conecta el token de acceso de Meta para ver aquí el rendimiento de tus Páginas y de Instagram.",
+    },
+  "Peça a quem administra a organização para conectar a conta da Meta em Configurações.": {
+    es: "Pídele a quien administra la organización que conecte la cuenta de Meta en Configuración.",
+  },
+  "Conectar conta da Meta": { es: "Conectar cuenta de Meta" },
+  "O token não tem a permissão necessária para ler esta Página. Refaça o token marcando as permissões listadas em Configurações › Meta Ads.":
+    {
+      es: "El token no tiene el permiso necesario para leer esta Página. Rehaz el token marcando los permisos listados en Configuración › Meta Ads.",
+    },
+  "Seu papel não permite ver os dados desta tela.": {
+    es: "Tu rol no permite ver los datos de esta pantalla.",
+  },
+  "Falta a permissão pages_show_list no token: sem ela não dá para listar as suas Páginas.": {
+    es: "Falta el permiso pages_show_list en el token: sin él no se pueden listar tus Páginas.",
+  },
+  "Falta a permissão pages_read_engagement no token: sem ela não dá para ler os seguidores e as publicações da Página.":
+    {
+      es: "Falta el permiso pages_read_engagement en el token: sin él no se pueden leer los seguidores ni las publicaciones de la Página.",
+    },
+  "Falta a permissão read_insights no token: sem ela não dá para ler alcance, visualizações e interações da Página.":
+    {
+      es: "Falta el permiso read_insights en el token: sin él no se pueden leer el alcance, las visualizaciones ni las interacciones de la Página.",
+    },
+  "Falta a permissão instagram_basic no token: sem ela não dá para ler a conta de Instagram e as publicações dela.":
+    {
+      es: "Falta el permiso instagram_basic en el token: sin él no se pueden leer la cuenta de Instagram ni sus publicaciones.",
+    },
+  "Falta a permissão instagram_manage_insights no token: sem ela não dá para ler alcance, visualizações e interações do Instagram.":
+    {
+      es: "Falta el permiso instagram_manage_insights en el token: sin él no se pueden leer el alcance, las visualizaciones ni las interacciones de Instagram.",
+    },
+  "Lista de Páginas": { es: "Lista de Páginas" },
+  "Facebook: números do período": { es: "Facebook: números del período" },
+  "Facebook: publicações": { es: "Facebook: publicaciones" },
+  "Instagram: números do período": { es: "Instagram: números del período" },
+  "Instagram: publicações": { es: "Instagram: publicaciones" },
+  "A plataforma recusou o token de acesso nesta leitura.": {
+    es: "La plataforma rechazó el token de acceso en esta lectura.",
+  },
+  "A plataforma limitou as chamadas nesta leitura. Espere alguns minutos e atualize.": {
+    es: "La plataforma limitó las llamadas en esta lectura. Espera unos minutos y actualiza.",
+  },
+  "A plataforma não respondeu a esta leitura. Tente atualizar em instantes.": {
+    es: "La plataforma no respondió a esta lectura. Intenta actualizar en unos instantes.",
+  },
+  "Em períodos acima de 30 dias o Instagram entrega os números em blocos de 30 dias: o alcance soma os blocos, então quem apareceu em dois deles conta duas vezes.":
+    {
+      es: "En períodos de más de 30 días Instagram entrega los números en bloques de 30 días: el alcance suma los bloques, así que quien apareció en dos de ellos cuenta dos veces.",
+    },
+  "Sem texto": { es: "Sin texto" },
+  "Interações": { es: "Interacciones" },
+  "Comentários": { es: "Comentarios" },
+  "Visualizações": { es: "Visualizaciones" },
+  "Melhores publicações do período": { es: "Mejores publicaciones del período" },
+  "Nenhuma publicação encontrada neste período.": {
+    es: "No se encontró ninguna publicación en este período.",
+  },
+  "Nenhuma Página": { es: "Ninguna Página" },
+  "Últimos 28 dias": { es: "Últimos 28 días" },
+  "Nenhuma Página encontrada para este token.": {
+    es: "No se encontró ninguna Página para este token.",
+  },
+  "Use um token de usuário do sistema com as Páginas atribuídas a ele no Gerenciador de Negócios, e as permissões listadas em Configurações › Meta Ads.":
+    {
+      es: "Usa un token de usuario del sistema con las Páginas asignadas en el Administrador de Negocios y los permisos listados en Configuración › Meta Ads.",
+    },
+  "Esta Página não tem uma conta de Instagram Business ligada.": {
+    es: "Esta Página no tiene una cuenta de Instagram Business vinculada.",
+  },
+  // ─── 0.3.1: Configurações › Meta Ads — permissões da pauta e do orgânico ───
+  "Gere o token no Meta for Developers e cole abaixo — ele fica guardado criptografado e nunca é mostrado de volta. O mesmo token lê a pauta paga e o desempenho orgânico (Análise › Redes (orgânico)).":
+    {
+      es: "Genera el token en Meta for Developers y pégalo abajo: se guarda cifrado y nunca se vuelve a mostrar. El mismo token lee la pauta paga y el rendimiento orgánico (Análisis › Redes (orgánico)).",
+    },
+  "Permissões necessárias": { es: "Permisos necesarios" },
+  "pauta paga: campanhas, custo e resultado.": {
+    es: "pauta paga: campañas, costo y resultado.",
+  },
+  "Páginas do Facebook: seguidores, alcance e publicações.": {
+    es: "Páginas de Facebook: seguidores, alcance y publicaciones.",
+  },
+  "Instagram Business: seguidores, alcance e publicações.": {
+    es: "Instagram Business: seguidores, alcance y publicaciones.",
+  },
+  "Recomendado: um token de “usuário do sistema” do Gerenciador de Negócios, com as contas de anúncios e as Páginas atribuídas a ele, e a validade em “Nunca”. Token de usuário comum expira em cerca de 60 dias e a leitura para sem aviso.":
+    {
+      es: "Recomendado: un token de «usuario del sistema» del Administrador de Negocios, con las cuentas publicitarias y las Páginas asignadas, y la caducidad en «Nunca». Un token de usuario común vence en unos 60 días y la lectura se detiene sin aviso.",
+    },
+  "Precisa das permissões listadas acima.": { es: "Necesita los permisos listados arriba." },
+  Seguidores: { es: "Seguidores" },
+  Curtidas: { es: "Me gusta" },
+  Salvos: { es: "Guardados" },
+  Compartilhamentos: { es: "Compartidos" },
+  Carrossel: { es: "Carrusel" },
+  Reel: { es: "Reel" },
 } as const satisfies Record<string, { es: string }>;
+
+/**
+ * Frases que começam igual e terminam em dado (o nome de uma regra, um código).
+ * A tradução casa pelo COMEÇO e leva o resto como veio — o dado nunca se traduz.
+ * Só o espanhol, que é o idioma `completo`; os demais caem no português.
+ */
+export const PREFIXOS_DE_REVISAO_DE_TELAS = [
+  { pt: "Não enviei: bloqueado pela regra ", es: "No envié: bloqueado por la regla " },
+] as const satisfies ReadonlyArray<{ pt: string; es: string }>;

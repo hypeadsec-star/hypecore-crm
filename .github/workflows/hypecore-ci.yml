@@ -5,7 +5,7 @@ name: hypecore-ci
 # (workflow_dispatch) por decisión de Pablo: gastaban unos 150 minutos de
 # GitHub Actions por subida en un repo privado. Esta mide en ~10 minutos:
 #   - tipos (typecheck) y estilo (lint, lint:channels);
-#   - las pruebas unitarias de lo que el cambio toca (vitest --changed);
+#   - las pruebas unitarias que el PR modificó (git diff, sin --changed);
 #   - los guardas que más se rompen al tocar pantallas (español, menú, tokens).
 on:
   pull_request:
@@ -39,16 +39,28 @@ jobs:
       - name: Estilo
         run: pnpm lint && pnpm lint:channels
 
-      - name: Pruebas de lo que cambió
+      # Solo los archivos de prueba que el PR modificó + una lista fija de guardas
+      # rápidas. NO usa `--changed`: ese modo sigue el grafo de imports, y casi todo
+      # importa `lib/i18n/dicionario.ts`, así que un PR que lo toca arrastraba medio
+      # repo y agotaba los 60 minutos. Las guardas (español, menú, tokens, apariencia,
+      # canales) son las que más se rompen al tocar pantallas y siempre corren.
+      - name: Pruebas modificadas en el PR y guardas fijas
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm vitest run --project produto --changed "$BASE" --passWithNoTests
-
-      - name: Guardas de pantalla (español, menú, tokens, apariencia)
-        run: >-
-          pnpm vitest run --project produto
-          tests/unit/i18n-espanhol-cobre-a-tela
-          tests/unit/navegacao-completude.test.ts
-          tests/unit/tailwind-tokens.test.ts
-          lib/aparencia
-          lib/channels/solo-oficial.test.ts
+        run: |
+          set -euo pipefail
+          MODIFICADAS=""
+          if [ -n "${BASE:-}" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] \
+             && git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            MODIFICADAS="$(git diff --name-only --diff-filter=d "$BASE...HEAD" | grep -E '\.test\.tsx?$' || true)"
+          fi
+          echo "Pruebas modificadas:"; echo "${MODIFICADAS:-(ninguna)}"
+          GUARDAS=(
+            tests/unit/i18n-espanhol-cobre-a-tela
+            tests/unit/navegacao-completude.test.ts
+            tests/unit/tailwind-tokens.test.ts
+            lib/aparencia
+            lib/channels/solo-oficial.test.ts
+          )
+          # shellcheck disable=SC2086
+          pnpm vitest run --project produto --passWithNoTests "${GUARDAS[@]}" $MODIFICADAS

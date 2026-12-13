@@ -517,7 +517,7 @@ export function PainelDeInicio({
                       cor="#4d9bff"
                     />
                     <LinhaDeHoje
-                      href={painel.funil ? `/app/kanban/${painel.funil.id}` : "/app/kanban"}
+                      href={painel.funil ? `/app/pipelines/${painel.funil.id}` : "/app/kanban"}
                       numero={hoje.negociosParados}
                       titulo={t("Negócios sem movimento")}
                       detalhe={t("Sem mudanças há 3 dias ou mais")}
@@ -719,7 +719,7 @@ export function PainelDeInicio({
                   {painel.funil.etapas.map((e) => (
                     <li key={e.id}>
                       <Link
-                        href={`/app/kanban/${painel.funil!.id}`}
+                        href={`/app/pipelines/${painel.funil!.id}`}
                         className="flex flex-col gap-1.5 rounded-lg px-2 py-2 transition-colors hover:bg-surface-elevated"
                       >
                         <span className="flex items-baseline justify-between gap-3">

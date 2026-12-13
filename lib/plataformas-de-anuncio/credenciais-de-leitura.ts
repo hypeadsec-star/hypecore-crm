@@ -22,7 +22,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { decryptWebhookSecret } from "@/lib/webhooks/secrets";
-import type { CredencialDeLeitura, PlataformaDeAnuncio } from "./types";
+import type { CredencialDeLeitura, PlataformaDeLeitura } from "./types";
 
 /**
  * Três ausências, três significados, e nenhum deles é "não configurado".
@@ -41,7 +41,7 @@ export type LeituraDeCredencialDeLeitura =
 export async function lerCredencialDeLeitura(
   admin: SupabaseClient,
   organizationId: string,
-  plataforma: PlataformaDeAnuncio,
+  plataforma: PlataformaDeLeitura,
 ): Promise<LeituraDeCredencialDeLeitura> {
   const { data, error } = await admin
     .from("ad_insights_connections")
@@ -94,7 +94,7 @@ export async function lerCredencialDeLeitura(
 export async function existeConexaoDeLeitura(
   admin: SupabaseClient,
   organizationId: string,
-  plataforma: PlataformaDeAnuncio,
+  plataforma: PlataformaDeLeitura,
 ): Promise<{ conectada: boolean; contaPadrao: string | null }> {
   const { data, error } = await admin
     .from("ad_insights_connections")

@@ -20,6 +20,12 @@ export const MODELOS_DA_LEITURA: readonly ModeloDePorta[] = [
   // de sessão e não entra.
   "/api/v1/ads/meta/accounts",
   "/api/v1/ads/meta/campaigns",
+  // TikTok Ads e LinkedIn Ads: o mesmo par de leitura da Meta, pela mesma
+  // `resolveAuthDual` (`ads_insights`, `mcp:read`, manager).
+  "/api/v1/ads/tiktok/accounts",
+  "/api/v1/ads/tiktok/campaigns",
+  "/api/v1/ads/linkedin/accounts",
+  "/api/v1/ads/linkedin/campaigns",
   "/api/v1/audit",
   "/api/v1/imports",
   "/api/v1/imports/[id]",

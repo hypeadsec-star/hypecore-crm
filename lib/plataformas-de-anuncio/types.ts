@@ -196,6 +196,17 @@ export interface TransporteDeConversao {
 // credencial, interruptor nem caminho de falha. A separação está justificada por
 // extenso no cabeçalho da migration 0214.
 
+/**
+ * As plataformas que o eixo de LEITURA sabe consultar.
+ *
+ * Mais larga que `PlataformaDeAnuncio` de propósito: aquela também decide quem
+ * recebe conversão (e `Record<PlataformaDeAnuncio, Transporte>` em `registry.ts`
+ * é exaustivo). TikTok e LinkedIn só ganham o painel de leitura — não há
+ * transporte de conversão para eles, e acrescentá-los lá obrigaria a declarar um
+ * `null` que afirmaria uma intenção que não existe.
+ */
+export type PlataformaDeLeitura = PlataformaDeAnuncio | "tiktok_ads" | "linkedin_ads";
+
 /** As credenciais de leitura, já decifradas. */
 export interface CredencialDeLeitura {
   accessToken: string;
@@ -244,6 +255,9 @@ export interface ContaDeAnuncio {
  *                               conserto é um deploy desperdiça o dia dele.
  *                               Foi assim que `video_3_sec_watched_actions`
  *                               apareceu: válido até a v21, erro 100 na v22.
+ *  - `conta_nao_encontrada`   → a plataforma não conhece o id da conta, ou o
+ *                               token não a alcança. Corrigir o id em
+ *                               Configurações resolve (TikTok e LinkedIn).
  *  - `transitorio`            → rede, timeout, 5xx. Tentar de novo resolve.
  */
 export type FalhaDeLeitura =
@@ -251,6 +265,7 @@ export type FalhaDeLeitura =
   | "permissao_insuficiente"
   | "limite_de_chamadas"
   | "campo_invalido"
+  | "conta_nao_encontrada"
   | "transitorio";
 
 export type ResultadoDeLeitura<T> =
@@ -332,4 +347,34 @@ export interface LinhaDeCampanha {
   /** Percentual já calculado (reproduções ÷ impressões × 100). Nulo em campanha sem vídeo. */
   hookRate: number | null;
   thruPlays: number | null;
+}
+
+/**
+ * Uma linha do painel de TikTok Ads e LinkedIn Ads — o formato da CASA.
+ *
+ * Mais enxuta que `LinhaDeCampanha` (Meta) de propósito: aquela carrega
+ * vocabulário que só a Meta tem (veiculação, connect rate, indicador de
+ * resultado). Aqui só entra o que as duas plataformas medem do mesmo jeito, e
+ * tudo é nullable pelo mesmo motivo de lá: campanha sem veiculação não teve CTR
+ * zero, ela não teve medição, e a tela mostra "—".
+ */
+export interface LinhaDeDesempenho {
+  campanhaId: string;
+  nome: string;
+  /** Estado da campanha na plataforma, quando o endpoint o traz. */
+  status: string | null;
+  gasto: number | null;
+  impressoes: number | null;
+  alcance: number | null;
+  cliques: number | null;
+  /** Percentual (1,5 = 1,5%). */
+  ctr: number | null;
+  cpc: number | null;
+  cpm: number | null;
+  frequencia: number | null;
+  /** Conversões (TikTok) ou leads + conversões no site (LinkedIn). */
+  resultados: number | null;
+  custoPorResultado: number | null;
+  /** Reproduções de vídeo. Só o TikTok as devolve neste nível; o LinkedIn fica nulo. */
+  reproducoes: number | null;
 }

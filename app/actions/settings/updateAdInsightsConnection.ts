@@ -9,11 +9,17 @@ import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
+import {
+  PLATAFORMAS_DE_LEITURA_CONECTAVEIS,
+  entradaDeConexaoDeLeituraSchema,
+  type EntradaDeConexaoDeLeitura,
+  type PlataformaConectavel,
+} from "@/lib/plataformas-de-anuncio/conexao-de-leitura";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { encryptWebhookSecret } from "@/lib/webhooks/secrets";
 
 /**
- * Conectar a conta de anúncios para LER as métricas — pela tela.
+ * Conectar a conta de anúncios (Meta, TikTok ou LinkedIn) para LER as métricas — pela tela.
  *
  * Irmã de `updateAdPlatformConnection.ts`, que faz o mesmo para o eixo de
  * conversões, e separada dela pelas razões no cabeçalho da migration 0214 (a
@@ -61,32 +67,31 @@ export type UpdateAdInsightsConnectionResult =
       details?: unknown;
     };
 
-const entradaSchema = z.object({
-  /**
-   * Só `meta_ads` hoje. `google_ads` fica FORA do enum pela mesma razão da
-   * 0204: aceitar o cadastro de uma plataforma sem leitor deixaria o operador
-   * colar um token e esperar uma tabela que nunca carregaria.
-   */
-  platform: z.literal("meta_ads"),
-  /**
-   * OPCIONAL: permite trocar a conta padrão sem redigitar o token, que a tela
-   * nunca mostra de volta. Vazio = "mantenha o que está gravado", NUNCA
-   * "apague" — mesma regra da 0213, pelo mesmo motivo (um salvamento distraído
-   * não pode derrubar o que já funcionava).
-   *
-   * Na PRIMEIRA conexão ele é obrigatório, e quem garante isso é o handler
-   * abaixo: sem linha gravada, não há o que manter.
-   */
-  access_token: z.string().trim().min(20).max(1000).optional(),
-  default_account_id: z
-    .string()
-    .trim()
-    .regex(/^act_\d+$/, "conta no formato act_<id>")
-    .nullable()
-    .optional(),
-});
+/**
+ * O schema mora em `lib/plataformas-de-anuncio/conexao-de-leitura.ts`: um arquivo
+ * `"use server"` só exporta funções assíncronas, e o schema precisa ser testado
+ * sem Next. Meta, TikTok e LinkedIn passam pelo MESMO caminho — gate de papel,
+ * MFA, cifra, upsert e auditoria — e só diferem no formato da conta padrão.
+ * `google_ads` segue FORA do enum pela razão da 0204: aceitar o cadastro de uma
+ * plataforma sem leitor deixaria o operador colar um token e esperar uma tabela
+ * que nunca carregaria.
+ */
+const entradaSchema = entradaDeConexaoDeLeituraSchema;
 
-export type AdInsightsConnectionInput = z.infer<typeof entradaSchema>;
+const plataformaSchema = z.enum(PLATAFORMAS_DE_LEITURA_CONECTAVEIS);
+
+/** As telas que a gravação invalida, por plataforma. */
+const TELAS_DA_PLATAFORMA: Record<PlataformaConectavel, readonly string[]> = {
+  meta_ads: ["/app/settings/meta-ads", "/app/ads/meta"],
+  tiktok_ads: ["/app/settings/tiktok-ads", "/app/ads/tiktok"],
+  linkedin_ads: ["/app/settings/linkedin-ads", "/app/ads/linkedin"],
+};
+
+function revalidarTelas(plataforma: PlataformaConectavel): void {
+  for (const tela of TELAS_DA_PLATAFORMA[plataforma]) revalidatePath(tela);
+}
+
+export type AdInsightsConnectionInput = EntradaDeConexaoDeLeitura;
 
 export async function updateAdInsightsConnection(
   input: AdInsightsConnectionInput,
@@ -112,7 +117,7 @@ export async function updateAdInsightsConnection(
 
   const { data: existente, error: erroDeLeitura } = await admin
     .from("ad_insights_connections")
-    .select("id")
+    .select("id, default_account_id")
     .eq("organization_id", activeOrg.orgId)
     .eq("platform", parsed.data.platform)
     .maybeSingle();
@@ -131,6 +136,21 @@ export async function updateAdInsightsConnection(
       error: "validation_failed",
       details: { access_token: ["obrigatório na primeira conexão"] },
     };
+  }
+
+  // TikTok não tem "contas que o token alcança": quem diz quais anunciantes ler
+  // é quem conecta. Sem o id, a tela abriria vazia e a causa só apareceria como
+  // erro de leitura — então o cadastro exige o id (o gravado, se não vier outro).
+  if (parsed.data.platform === "tiktok_ads") {
+    const gravado = (existente as { default_account_id?: string | null } | null)?.default_account_id;
+    const efetivo = parsed.data.default_account_id === undefined ? gravado : parsed.data.default_account_id;
+    if (!efetivo) {
+      return {
+        ok: false,
+        error: "validation_failed",
+        details: { default_account_id: ["informe ao menos um id de anunciante"] },
+      };
+    }
   }
 
   const valores: Record<string, unknown> = {
@@ -181,8 +201,7 @@ export async function updateAdInsightsConnection(
     },
   });
 
-  revalidatePath("/app/settings/meta-ads");
-  revalidatePath("/app/ads/meta");
+  revalidarTelas(parsed.data.platform);
   return { ok: true };
 }
 
@@ -195,7 +214,11 @@ export async function updateAdInsightsConnection(
  * desconectar é apagar, e reconectar é colar o token de novo — o mesmo trabalho
  * que religar daria.
  */
-export async function disconnectAdInsights(): Promise<UpdateAdInsightsConnectionResult> {
+export async function disconnectAdInsights(
+  plataforma: PlataformaConectavel = "meta_ads",
+): Promise<UpdateAdInsightsConnectionResult> {
+  const alvo = plataformaSchema.safeParse(plataforma);
+  if (!alvo.success) return { ok: false, error: "validation_failed" };
   const authUser = await loadAuthUser();
   if (!authUser) return { ok: false, error: "unauthenticated" };
   if (supportWriteError(authUser.support)) return { ok: false, error: "forbidden_role" };
@@ -211,7 +234,7 @@ export async function disconnectAdInsights(): Promise<UpdateAdInsightsConnection
     .from("ad_insights_connections")
     .delete()
     .eq("organization_id", activeOrg.orgId)
-    .eq("platform", "meta_ads");
+    .eq("platform", alvo.data);
 
   if (error) return { ok: false, error: "erro_ao_gravar", details: error.message };
 
@@ -225,10 +248,9 @@ export async function disconnectAdInsights(): Promise<UpdateAdInsightsConnection
     requestId: hdrs.get("x-request-id") ?? undefined,
     ip: ipDoCliente(hdrs) ?? undefined,
     userAgent: hdrs.get("user-agent") ?? undefined,
-    metadata: { platform: "meta_ads" },
+    metadata: { platform: alvo.data },
   });
 
-  revalidatePath("/app/settings/meta-ads");
-  revalidatePath("/app/ads/meta");
+  revalidarTelas(alvo.data);
   return { ok: true };
 }

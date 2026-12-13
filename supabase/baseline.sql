@@ -93081,3 +93081,16 @@ for each row
 execute function public.fn_conversation_apply_channel_sector();
 
 notify pgrst, 'reload schema';
+
+-- ---- leitura de TikTok Ads e LinkedIn Ads (migration 9515) ----
+-- O CHECK de `ad_insights_connections.platform` abre para as duas plataformas
+-- novas do painel de leitura. Idempotente e auto-curativo: o `create table` da
+-- 0214 (acima) cria a constraint com o vocabulário antigo, e este apêndice a
+-- troca — tanto no banco novo (que acabou de criá-la) quanto no existente.
+-- Só a credencial de LEITURA muda; conversões e cache de hierarquia não.
+alter table public.ad_insights_connections
+  drop constraint if exists ad_insights_connections_platform_conhecida;
+
+alter table public.ad_insights_connections
+  add constraint ad_insights_connections_platform_conhecida
+  check (platform in ('meta_ads', 'google_ads', 'tiktok_ads', 'linkedin_ads'));

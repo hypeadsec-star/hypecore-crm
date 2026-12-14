@@ -68,7 +68,7 @@ describe("listarPaginasOrganicas", () => {
     const r = await listarPaginasOrganicas("t");
     expect(r).toEqual({
       ok: false,
-      aviso: { tipo: "permissao", onde: "paginas", permissao: "pages_show_list" },
+      aviso: { tipo: "permissao", onde: "paginas", permissao: "pages_show_list", meta: { codigo: 200 } },
     });
   });
 
@@ -122,6 +122,7 @@ describe("lerDesempenhoOrganico", () => {
       tipo: "permissao",
       onde: "facebook_metricas",
       permissao: "read_insights",
+      meta: { codigo: 10 },
     });
     // O aviso repetido (três métricas falharam) aparece uma vez.
     expect(d.avisos.filter((a) => a.onde === "facebook_metricas")).toHaveLength(1);
@@ -187,7 +188,7 @@ describe("lerDesempenhoOrganico", () => {
     roteador([[/\/111\?/, () => erroDaGraph(190, "Invalid OAuth access token", 401)]]);
     expect(await lerDesempenhoOrganico("t", "111", 7, agora)).toEqual({
       ok: false,
-      aviso: { tipo: "token", onde: "facebook_conta" },
+      aviso: { tipo: "token", onde: "facebook_conta", meta: { codigo: 190 } },
     });
   });
 });
@@ -208,3 +209,22 @@ describe("cópia curta em memória", () => {
     expect(lerDaCopia(k, 1_000 + 5 * 60_000 + 1)).toBeNull();
   });
 });
+
+describe("diagnóstico: o código da Meta chega ao aviso", () => {
+  it("guarda código, subcódigo e rastro, sem a mensagem nem o token", async () => {
+    vi.stubGlobal("fetch", async () =>
+      resposta(
+        { error: { code: 100, error_subcode: 33, message: "Unsupported get request", fbtrace_id: "AbC123" } },
+        400,
+      ),
+    );
+    const r = await listarPaginasOrganicas("TOKEN-SECRETO");
+    expect(r).toMatchObject({
+      ok: false,
+      aviso: { tipo: "indisponivel", onde: "paginas", meta: { codigo: 100, subcodigo: 33, traza: "AbC123" } },
+    });
+    expect(JSON.stringify(r)).not.toContain("TOKEN-SECRETO");
+    expect(JSON.stringify(r)).not.toContain("Unsupported");
+  });
+});
+

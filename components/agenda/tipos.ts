@@ -80,6 +80,12 @@ export type Agendamento = {
   local?: string;
   origem: OrigemDoAgendamento;
   situacao: SituacaoDoAgendamento;
+  /**
+   * `colorId` do Google ("1"–"11"). Só existe em ocupação do Google de uma conexão
+   * cuja dona optou por mostrar o nome dos eventos; ajuda a classificar o item
+   * quando o título não diz nada (`lib/agenda/categoria-visual.ts`).
+   */
+  corDoGoogle?: string | null;
 };
 
 /** Um horário oferecido pelo painel de marcação. */

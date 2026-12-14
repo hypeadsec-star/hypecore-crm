@@ -258,7 +258,7 @@ export default async function AgendaPage() {
   // não sumia depois de conectar. Segunda conexão era um clique no mesmo botão.
   const { data: conexoes } = await supabase
     .from("calendar_connections")
-    .select("account_email, status")
+    .select("account_email, status, share_event_titles")
     .eq("organization_id", activeOrg.orgId)
     .eq("user_id", user.id)
     // ⚠️ A CONSTANTE, e não o literal. Isto era `.eq("provider", "google")` — um
@@ -364,6 +364,9 @@ export default async function AgendaPage() {
         precisaReconectar: Boolean(contasDoOutlook?.some((c) => c.status !== "healthy")),
       }}
       contaConectada={conexoes?.map((c) => c.account_email).join(", ") || null}
+      // O opt-in de mostrar o NOME dos eventos (migration 9517). Só vale para a
+      // conexão de quem está logado — é a que o cartão controla.
+      mostrarNomesDosEventos={Boolean(conexoes?.some((c) => c.share_event_titles))}
       enderecoDeRetorno={enderecoDeRetorno(origemLocal ?? undefined)}
       faltaNoGoogle={faltaNoGoogle}
       // SÓ para quem administra a INSTALAÇÃO. A tela do app OAuth vive em
@@ -431,15 +434,18 @@ export default async function AgendaPage() {
          * Google" no rótulo acessível. O que faltava era alguém entregar os
          * dados: o tratamento existia e nunca recebia uma linha.
          *
-         * `titulo: "Ocupado"` é o rótulo, não o nome do evento — ver o
-         * comentário da consulta acima sobre por que o `title` não é lido.
+         * `titulo` é o nome do evento SÓ quando a dona da conexão optou por
+         * mostrá-lo; sem o opt-in é o rótulo "Ocupado" — ver o comentário da
+         * consulta acima sobre por que o `title` não é lido por padrão.
          * `quemSeraAtendido` fica ausente de propósito: o tipo já documenta essa
          * ausência como o caso do Google.
          */
         externos.map((e) => {
           return {
             id: e.id,
-            titulo: "Ocupado",
+            // O nome SÓ com o opt-in da dona da conexão; sem ele, o rótulo.
+            titulo: e.nome ?? "Ocupado",
+            corDoGoogle: e.corDoGoogle,
             responsavelId: e.donoId ?? "",
             comeca: e.iniciaEm,
             termina: e.terminaEm,

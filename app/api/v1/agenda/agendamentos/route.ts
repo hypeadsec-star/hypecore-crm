@@ -52,7 +52,11 @@ import {
  * A tela precisa distinguir, porque bloco vindo do Google não abre, não arrasta
  * e não se clica.
  */
-type AgendamentoDaResposta = AgendamentoListado & { origem?: "google_sync" };
+type AgendamentoDaResposta = AgendamentoListado & {
+  origem?: "google_sync";
+  /** `colorId` do Google — só com o opt-in da dona da conexão (migration 9517). */
+  corDoGoogle?: string | null;
+};
 
 const listarSchema = z.object({
   collective_only: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
@@ -377,10 +381,13 @@ export async function GET(req: NextRequest): Promise<Response> {
     for (const e of blocos) {
       externos.push({
         id: e.id,
-        // Rótulo, NUNCA o título do evento: a tabela tem a coluna `title` e esta
-        // resposta não o lê. Despejar o conteúdo da agenda pessoal na tela de
-        // trabalho é o que a consulta da semente também recusa.
-        titulo: "Ocupado",
+        // O nome do evento SÓ quando a dona da conexão optou por mostrá-lo
+        // (`calendar_connections.share_event_titles`, migration 9517): o corte é
+        // da função do banco, que devolve nulo para quem não optou — e então o
+        // rótulo é "Ocupado", como sempre foi. Despejar a agenda pessoal na tela
+        // de trabalho SEM esse opt-in é o que a decisão da 0225 proíbe.
+        titulo: e.nome ?? "Ocupado",
+        corDoGoogle: e.corDoGoogle,
         donoId: e.donoId,
         iniciaEm: e.iniciaEm,
         terminaEm: e.terminaEm,

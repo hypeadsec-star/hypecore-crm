@@ -15,6 +15,7 @@ import * as React from "react";
 
 import { AvisoDaConexaoGoogle } from "./_components/AvisoDaConexaoGoogle";
 import { CamadaDatasDosNegocios } from "./_components/CamadaDatasDosNegocios";
+import { LegendaDeCategorias } from "@/components/agenda/LegendaDeCategorias";
 import { CartaoDaConexaoGoogle } from "./_components/CartaoDaConexaoGoogle";
 import { CartaoDaConexaoOutlook } from "./_components/CartaoDaConexaoOutlook";
 
@@ -104,6 +105,7 @@ export function AgendaClient({
   googleConfigurado,
   outlook,
   contaConectada,
+  mostrarNomesDosEventos = false,
   enderecoDeRetorno,
   faltaNoGoogle,
   linkDeConfiguracaoDoGoogle,
@@ -131,6 +133,8 @@ export function AgendaClient({
   googleConfigurado: boolean;
   outlook?: { configurado: boolean; conta: string | null; precisaReconectar: boolean };
   contaConectada?: string | null;
+  /** A dona da conexão optou por mostrar o nome dos eventos do Google na agenda. */
+  mostrarNomesDosEventos?: boolean;
   enderecoDeRetorno?: string;
   faltaNoGoogle: string[];
   /** Preenchido só para quem administra a instalação — ver `page.tsx`. */
@@ -735,6 +739,7 @@ export function AgendaClient({
         falta={faltaNoGoogle}
         linkDeConfiguracao={linkDeConfiguracaoDoGoogle}
         contaConectada={contaConectada}
+        mostrarNomes={mostrarNomesDosEventos}
         enderecoDeRetorno={enderecoDeRetorno}
       />
       {outlook && (
@@ -1687,6 +1692,7 @@ export function AgendaClient({
           remarca. Toda a fiação (a consulta de horários da janela desenhada, a
           proposta de remarcação, o otimismo com volta atrás) mora em
           `AgendaInterativa`; aqui fica só o que esta tela já sabia. */}
+      <LegendaDeCategorias />
       <AgendaInterativa
         fuso={fusoDaAgenda}
         visao={visao}

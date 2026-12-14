@@ -827,6 +827,9 @@ export const AUDIT_ACTIONS = [
   "agenda.google.conexao_falhou",
   "agenda.google.conexao_concluida",
   "agenda.google.conexao_desconectada",
+  // A dona da conexão liga/desliga mostrar o NOME dos eventos do Google na agenda
+  // do CRM (opt-in de privacidade). Ligar e desligar são o mesmo ato, com `ativo`.
+  "agenda.google.nomes_dos_eventos_alterado",
   "agenda.microsoft.conexao_iniciada",
   "agenda.microsoft.conexao_falhou",
   "agenda.microsoft.conexao_concluida",

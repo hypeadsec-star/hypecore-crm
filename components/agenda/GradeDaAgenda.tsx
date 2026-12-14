@@ -39,6 +39,9 @@ import { diaLocalISO, instanteDe, partesNoFuso } from "@/lib/agenda/fuso";
 import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/i18n/useT";
 
+import { categoriaVisual } from "@/lib/agenda/categoria-visual";
+
+import { ESTILO_DA_CATEGORIA, useRotulosDasCategorias } from "./categoria-estilo";
 import { corDaTrilha, fundoDaTrilha } from "./paleta";
 import type { Agendamento, Pessoa, VisaoDaAgenda } from "./tipos";
 
@@ -572,17 +575,24 @@ function BlocoDeAgendamento({
   };
 }) {
   const t = useT();
+  const rotulos = useRotulosDasCategorias();
   const comeca = new Date(agendamento.comeca);
   const termina = new Date(agendamento.termina);
   const duracao = Math.max(differenceInMinutes(termina, comeca), 15);
   const trilha = pessoa?.trilha ?? 1;
   const doGoogle = agendamento.origem === "google_sync";
   const cancelado = agendamento.situacao === "cancelled";
+  // A CATEGORIA diz DO QUE é o item (urgente, publicação, reunião, entrega); a
+  // trilha diz DE QUEM é. Com categoria, a faixa lateral passa a ser a dela e o
+  // ícone entra ao lado do título; sem categoria, nada muda.
+  const categoria = categoriaVisual(agendamento.titulo, agendamento.corDoGoogle);
+  const estilo = categoria === "padrao" ? null : ESTILO_DA_CATEGORIA[categoria];
 
   return (
     <button
       type="button"
       data-testid={`agendamento-${agendamento.id}`}
+      data-categoria={categoria}
       data-origem={agendamento.origem}
       data-trilha={trilha}
       data-situacao={agendamento.situacao}
@@ -681,10 +691,26 @@ function BlocoDeAgendamento({
         aria-hidden
         data-testid={`faixa-${agendamento.id}`}
         className="absolute inset-y-0 left-0 w-[3px] rounded-l-sm"
-        style={{ backgroundColor: doGoogle ? "var(--color-border-strong)" : corDaTrilha(trilha) }}
+        style={{
+          backgroundColor: estilo
+            ? estilo.cor
+            : doGoogle
+              ? "var(--color-border-strong)"
+              : corDaTrilha(trilha),
+        }}
       />
-      <span className="ml-1 truncate text-[11px] font-semibold leading-4 text-text">
-        {agendamento.titulo}
+      <span className="ml-1 flex w-full min-w-0 items-center gap-1 text-[11px] font-semibold leading-4 text-text">
+        {estilo ? (
+          <estilo.Icone
+            size={11}
+            weight="bold"
+            aria-hidden
+            className="shrink-0"
+            style={{ color: estilo.cor }}
+          />
+        ) : null}
+        <span className="truncate">{agendamento.titulo}</span>
+        {categoria !== "padrao" ? <span className="sr-only"> · {rotulos[categoria]}</span> : null}
       </span>
       {duracao >= 45 && (
         <span className="ml-1 truncate text-[10px] leading-3 tabular-nums text-text-muted">
@@ -1153,10 +1179,13 @@ function VisaoDeMes({
                 })}
                 {doDia.slice(0, 2).map((c) => {
                   const trilha = pessoas.find((p) => p.id === c.responsavelId)?.trilha ?? 1;
+                  const categoria = categoriaVisual(c.titulo, c.corDoGoogle);
+                  const estilo = categoria === "padrao" ? null : ESTILO_DA_CATEGORIA[categoria];
                   return (
                     <div
                       key={c.id}
                       data-testid={`chip-mes-${c.id}`}
+                      data-categoria={categoria}
                       // A MESMA identidade que o bloco da semana carrega.
                       //
                       // Desde que a ocupação do Google passou a ser lida por
@@ -1172,11 +1201,21 @@ function VisaoDeMes({
                       className="flex items-center gap-1 rounded-sm px-1 py-0.5"
                       style={{ background: fundoDaTrilha(trilha, 14) }}
                     >
-                      <span
-                        aria-hidden
-                        className="h-1.5 w-1.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: corDaTrilha(trilha) }}
-                      />
+                      {estilo ? (
+                        <estilo.Icone
+                          size={10}
+                          weight="bold"
+                          aria-hidden
+                          className="shrink-0"
+                          style={{ color: estilo.cor }}
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: corDaTrilha(trilha) }}
+                        />
+                      )}
                       <span className="truncate text-[10px] leading-4 text-text">
                         {rotuloHora(new Date(c.comeca), fuso)} {c.titulo}
                       </span>

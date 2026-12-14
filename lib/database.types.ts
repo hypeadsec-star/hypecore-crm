@@ -3624,6 +3624,7 @@ export type Database = {
           organization_id: string;
           provider: string;
           scopes: string[];
+          share_event_titles: boolean;
           status: string;
           sync_token: string | null;
           token_expires_at: string | null;
@@ -3644,6 +3645,7 @@ export type Database = {
           organization_id: string;
           provider?: string;
           scopes?: string[];
+          share_event_titles?: boolean;
           status?: string;
           sync_token?: string | null;
           token_expires_at?: string | null;
@@ -3663,6 +3665,7 @@ export type Database = {
           organization_id?: string;
           provider?: string;
           scopes?: string[];
+          share_event_titles?: boolean;
           status?: string;
           sync_token?: string | null;
           token_expires_at?: string | null;
@@ -3843,6 +3846,7 @@ export type Database = {
       };
       calendar_external_events: {
         Row: {
+          color_id: string | null;
           connection_id: string;
           created_at: string;
           ends_at: string | null;
@@ -3864,6 +3868,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          color_id?: string | null;
           connection_id: string;
           created_at?: string;
           ends_at?: string | null;
@@ -3884,6 +3889,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          color_id?: string | null;
           connection_id?: string;
           created_at?: string;
           ends_at?: string | null;
@@ -15813,6 +15819,18 @@ export type Database = {
           ends_at: string;
           starts_at: string;
           status: string;
+          transparency: string;
+        }[];
+      };
+      fn_agenda_ocupacao_google_rotulada_do_dono: {
+        Args: { p_ate: string; p_de: string; p_org: string; p_owner: string };
+        Returns: {
+          color_id: string | null;
+          connection_status: string;
+          ends_at: string;
+          starts_at: string;
+          status: string;
+          title: string | null;
           transparency: string;
         }[];
       };

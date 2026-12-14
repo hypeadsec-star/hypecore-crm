@@ -29,6 +29,7 @@ export function CartaoDaConexaoGoogle({
   configurado,
   falta,
   contaConectada,
+  mostrarNomes = false,
   enderecoDeRetorno,
   linkDeConfiguracao,
 }: {
@@ -42,12 +43,21 @@ export function CartaoDaConexaoGoogle({
   /** O que falta, PELO NOME — para a tela dizer em vez de só esconder o botão. */
   falta: string[];
   contaConectada?: string | null;
+  /**
+   * O OPT-IN de mostrar o NOME dos eventos do Google na agenda do CRM (migration
+   * 9517). Desligado por padrão: a agenda conectada é pessoal e a tela é vista
+   * por gestor. A rota só deixa a DONA da conexão mudar.
+   */
+  mostrarNomes?: boolean;
   /** O endereço EXATO que o Google exige registrado. Ver o bloco no JSX. */
   enderecoDeRetorno?: string;
 }) {
   const t = useT();
   const router = useRouter();
   const [desconectando, setDesconectando] = React.useState(false);
+  const [nomes, setNomes] = React.useState(mostrarNomes);
+  const [salvandoNomes, setSalvandoNomes] = React.useState(false);
+  const [erroDosNomes, setErroDosNomes] = React.useState(false);
 
   if (!configurado) {
     return (
@@ -122,8 +132,9 @@ export function CartaoDaConexaoGoogle({
     return (
       <div
         data-testid="google-conectado"
-        className="flex items-center gap-2 rounded-lg border border-border bg-surface p-3"
+        className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3"
       >
+        <div className="flex items-center gap-2">
         <GoogleLogo size={16} weight="bold" className="shrink-0 text-text-muted" aria-hidden />
         <p className="min-w-0 flex-1 truncate text-sm">
           <span className="text-text-muted">{t("Agenda conectada:")} </span>
@@ -150,6 +161,51 @@ export function CartaoDaConexaoGoogle({
         >
           {desconectando ? t("Desconectando…") : t("Desconectar")}
         </Button>
+        </div>
+        {/* O OPT-IN DE PRIVACIDADE — desligado por padrão, e a explicação fica
+            colada ao controle porque quem liga precisa saber o que muda e para
+            quem. Só a dona desta conexão vê e altera: a rota filtra por quem
+            chama, e ninguém (nem gestor) liga a agenda de outra pessoa. */}
+        <label className="flex cursor-pointer items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            data-testid="mostrar-nomes-dos-eventos"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+            checked={nomes}
+            disabled={salvandoNomes}
+            onChange={(e) => {
+              const ativo = e.target.checked;
+              setSalvandoNomes(true);
+              setErroDosNomes(false);
+              void fetch("/api/v1/agenda/google/nomes-dos-eventos", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ativo }),
+              })
+                .then((r) => {
+                  if (!r.ok) throw new Error(String(r.status));
+                  setNomes(ativo);
+                  // Quem sabe o que foi gravado é o servidor: recarrega a agenda.
+                  router.refresh();
+                })
+                .catch(() => setErroDosNomes(true))
+                .finally(() => setSalvandoNomes(false));
+            }}
+          />
+          <span className="min-w-0">
+            <span className="font-medium text-text">
+              {t("Mostrar o nome dos meus eventos na agenda do CRM")}
+            </span>
+            <span className="mt-0.5 block text-xs leading-4 text-text-muted">
+              {t("Por padrão a equipe vê só \"Ocupado\", para proteger sua agenda pessoal. Se você ligar, quem vê a agenda deste CRM passa a ler o título (e a cor) dos eventos desta conta do Google. Ao desligar, os nomes guardados são apagados.")}
+            </span>
+            {erroDosNomes ? (
+              <span role="alert" data-testid="erro-nomes-dos-eventos" className="mt-0.5 block text-xs text-error">
+                {t("Não foi possível salvar esta opção. Tente de novo.")}
+              </span>
+            ) : null}
+          </span>
+        </label>
       </div>
     );
   }

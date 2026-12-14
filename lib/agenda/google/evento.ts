@@ -236,6 +236,8 @@ export interface EventoDoGoogle {
   /** `default | outOfOffice | focusTime | workingLocation | birthday | fromGmail`. */
   eventType?: string | null;
   summary?: string | null;
+  /** Cor do evento na paleta do Google ("1"–"11"); ausente = a cor da agenda. */
+  colorId?: string | null;
   description?: string | null;
   location?: string | null;
   start?: InstanteDoGoogle | null;

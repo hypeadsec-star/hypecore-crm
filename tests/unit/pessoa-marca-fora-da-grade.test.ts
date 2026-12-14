@@ -148,7 +148,7 @@ function bancoEmMemoria(tabelas: Record<string, Linha[]>, olhar: Olhar = "tudo")
       if (fn === "fn_google_coverage") return { data: false, error: null };
       // As duas da migration 0260 leem a tabela INTEIRA — independem do olhar —
       // e aplicam o que o corpo SQL aplica: organização, dono e cruzamento estrito.
-      if (fn === "fn_agenda_ocupacao_google_do_dono") {
+      if ((fn === "fn_agenda_ocupacao_google_do_dono" || fn === "fn_agenda_ocupacao_google_rotulada_do_dono")) {
         const ocupam = (tabelas.calendar_selected_external_events ?? []).filter((l) => {
           const conexao = l.calendar_connections as Linha;
           return (
@@ -651,7 +651,7 @@ describe("tomada durante consulta da agenda", () => {
       vi.spyOn(banco.client, "rpc").mockImplementation(((nome: string, args?: Record<string, unknown>) => {
         const resposta = rpc(nome, args);
         return resposta.then((result) => {
-          if (nome === "fn_agenda_ocupacao_google_do_dono") vigente = false;
+          if ((nome === "fn_agenda_ocupacao_google_do_dono" || nome === "fn_agenda_ocupacao_google_rotulada_do_dono")) vigente = false;
           return result;
         });
       }) as typeof banco.client.rpc);

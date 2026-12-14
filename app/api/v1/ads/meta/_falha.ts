@@ -77,6 +77,17 @@ export function respostaDeFalha(
         { requestId, details: detalhe },
       );
 
+    case "conta_nao_encontrada":
+      // A Meta não produz esta classe (conta fora do alcance do token é
+      // `permissao_insuficiente`, código 272); o caso existe porque a união é
+      // compartilhada com TikTok/LinkedIn e o `switch` é exaustivo.
+      return fail(
+        "ads_conta_nao_encontrada",
+        "A plataforma não encontrou esta conta, ou o token não a alcança. Confira o id em Configurações › Meta Ads.",
+        422,
+        { requestId, details: detalhe },
+      );
+
     case "transitorio":
       return fail(
         "upstream_unavailable",

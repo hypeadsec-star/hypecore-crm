@@ -1,6 +1,8 @@
 "use client";
 
 import { useT } from "@/hooks/i18n/useT";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { categoriaDePerdaNoIdioma } from "@/lib/i18n/vocabulario-semente";
 import { useTaxasDasEtapas } from "@/hooks/pipelines/useWinRates";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -1004,6 +1006,7 @@ function PipelineEditor({
   ehFunilPadrao: boolean;
 }) {
   const t = useT();
+  const idioma = useIdioma();
   // O tipo moeda diz a moeda da organização (« Moeda (EUR) »), não « (BRL) » em duro.
   const moeda = useMoedaDaOrgAtiva() ?? MOEDA_PADRAO;
   const v = pipeline.vocabulary ?? {};
@@ -1454,7 +1457,7 @@ function PipelineEditor({
                   <SelectItem value="__sem__">{t("Sem categoria")}</SelectItem>
                   {opcoes.map((categoria) => (
                     <SelectItem key={categoria} value={categoria}>
-                      {categoria}
+                      {categoriaDePerdaNoIdioma(categoria, idioma)}
                     </SelectItem>
                   ))}
                 </SelectContent>

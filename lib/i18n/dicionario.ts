@@ -38,8 +38,10 @@ import type { Idioma } from "./idiomas";
 import { TEXTOS_AGENDA_CONFIGURACAO } from "./agenda-configuracao";
 import { TEXTOS_AGENDA_SERVICOS } from "./agenda-servicos";
 import { TEXTOS_PAINEL_GOOGLE_ADS } from "./painel-google-ads";
+import { TEXTOS_ANUNCIOS_TIKTOK_LINKEDIN } from "./anuncios-tiktok-linkedin";
 import { TEXTOS_APARENCIA } from "./aparencia";
 import { TEXTOS_INICIO } from "./inicio";
+import { TEXTOS_INICIO_GADGETS } from "./inicio-gadgets";
 import { TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM } from "./prospeccao-arquivo-da-abordagem";
 import { TEXTOS_CONTRATACAO } from "./contratacao";
 import { TEXTOS_MCP_AGENTES } from "./mcp-agentes";
@@ -84,6 +86,7 @@ export const DICIONARIO: Traducoes = {
   "Informe de quantos em quantos dias.": { es: "Indique cada cuántos días." },
   "Insira de quantos em quantos dias": { es: "Indique cada cuántos días" },
   ...TEXTOS_PAINEL_GOOGLE_ADS,
+  ...TEXTOS_ANUNCIOS_TIKTOK_LINKEDIN,
   "O App ID e o Configuration ID são só números. Copie de novo do painel da Meta.": { es: "El App ID y el Configuration ID son solo números. Cópielos de nuevo del panel de Meta." },
   "Conexão pelo Facebook salva.": { es: "Conexión por Facebook guardada." },
   "Conexão pelo Facebook (Embedded Signup)": { es: "Conexión por Facebook (Embedded Signup)" },
@@ -200,6 +203,7 @@ export const DICIONARIO: Traducoes = {
   ...TEXTOS_APARENCIA,
   ...TEXTOS_REVISAO_DE_TELAS,
   ...TEXTOS_INICIO,
+  ...TEXTOS_INICIO_GADGETS,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,
   "Grupo de anúncios": { es: "Grupo de anuncios" },
   "Palavra-chave": { es: "Palabra clave" },

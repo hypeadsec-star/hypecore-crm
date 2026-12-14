@@ -21,6 +21,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { escolherModeloNoCatalogo } from "@/lib/ai/agents/escolher-modelo";
+import { ehEspanhol, etiquetasDeConversaDaSemente } from "@/lib/i18n/vocabulario-semente";
 
 /** Lê env do processo; completa com .env / .env.local se rodando localmente. */
 function loadEnv(): Record<string, string> {
@@ -171,7 +172,36 @@ async function ensureOrg(ownerId: string): Promise<string> {
   const orgId = (data as { id: string }).id;
   console.log(`[bootstrap] org criada: ${orgId}`);
   await aplicarProvedorEscolhido(orgId);
+  await semearEtiquetasNoIdioma(orgId);
   return orgId;
+}
+
+/**
+ * As etiquetas oficiais de conversa nascem no idioma da organização.
+ *
+ * Só para `es`: em pt-BR (e en) quem semeia é a migration 0033 / o baseline, e
+ * nada muda. Em espanhol a semente portuguesa do baseline é convertida pela
+ * migration 9515, mas a organização que nasce AGORA já entra em espanhol, sem
+ * esperar a próxima atualização. Só grava se a chave ainda não existe — nunca
+ * sobrescreve o que o admin editou. Falha não derruba a instalação.
+ */
+async function semearEtiquetasNoIdioma(orgId: string): Promise<void> {
+  if (!ehEspanhol(APP_LOCALE)) return;
+  const { data: org } = await admin.from("organizations").select("settings").eq("id", orgId).maybeSingle();
+  const settings = ((org as { settings?: Record<string, unknown> } | null)?.settings ?? {}) as Record<
+    string,
+    unknown
+  >;
+  if (Object.prototype.hasOwnProperty.call(settings, "canonical_conversation_tags")) return;
+  const { error } = await admin
+    .from("organizations")
+    .update({
+      settings: { ...settings, canonical_conversation_tags: etiquetasDeConversaDaSemente(APP_LOCALE) },
+    } as never)
+    .eq("id", orgId);
+  if (error) {
+    console.warn(`[bootstrap] não consegui semear as etiquetas de conversa em espanhol: ${error.message}`);
+  }
 }
 
 /**

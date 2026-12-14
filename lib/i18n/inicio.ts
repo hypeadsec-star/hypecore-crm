@@ -53,7 +53,7 @@ export const TEXTOS_INICIO = {
   "Em que etapa está cada lead, do primeiro contato ao contrato.": { es: "En qué etapa está cada lead, del primer contacto al contrato." },
   "Os diagnósticos e reuniões marcados.": { es: "Los diagnósticos y reuniones agendados." },
   "A ficha de cada pessoa: dados, histórico e de qual anúncio veio.": { es: "La ficha de cada persona: datos, historial y de qué anuncio vino." },
-  "Quanto custou cada lead no Meta Ads e no Google Ads.": { es: "Cuánto costó cada lead en Meta Ads y Google Ads." },
+  "Quanto custou cada lead no Meta Ads, Google Ads, TikTok Ads e LinkedIn Ads.": { es: "Cuánto costó cada lead en Meta Ads, Google Ads, TikTok Ads y LinkedIn Ads." },
   "O agente que responde, qualifica e agenda por você.": { es: "El agente que responde, califica y agenda por ti." },
   "Os sete lugares": { es: "Los siete lugares" },
   "Para hoje": { es: "Para hoy" },

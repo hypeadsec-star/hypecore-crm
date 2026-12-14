@@ -1053,6 +1053,33 @@ export const NAV_CATALOG = [
     minRole: "manager",
   },
   {
+    // Irmã de Meta Ads para o TikTok: mesma pergunta (quanto custou cada
+    // resultado), mesma leitura sob demanda, mesmo piso — o token expõe
+    // orçamento e performance da conta inteira.
+    href: "/app/ads/tiktok",
+    label: "TikTok Ads",
+    description: "Quanto custou cada resultado das campanhas do TikTok.",
+    icon: "Megaphone",
+    group: "analise",
+    section: "Os números do período",
+    minRole: "manager",
+    // SEM `sidebar`, como Google Ads: o menu lateral tem teto de itens (a dobra
+    // a 1280x900 — ver `interface-por-empresa.test.ts`), e as irmãs de Meta Ads
+    // ficam na porta do grupo Análise.
+  },
+  {
+    href: "/app/ads/linkedin",
+    label: "LinkedIn Ads",
+    description: "Quanto custou cada resultado das campanhas do LinkedIn.",
+    icon: "Megaphone",
+    group: "analise",
+    section: "Os números do período",
+    minRole: "manager",
+    // SEM `sidebar`, como Google Ads: o menu lateral tem teto de itens (a dobra
+    // a 1280x900 — ver `interface-por-empresa.test.ts`), e as irmãs de Meta Ads
+    // ficam na porta do grupo Análise.
+  },
+  {
     // Irmã de "Desempenho", não a mesma coisa: lá é DESFECHO (funil agora,
     // ganho/perdido por atendente); aqui é o TRABALHO que aconteceu no
     // período, com quem fez cada coisa. Um mês inteiro atendido pela IA e um
@@ -1309,6 +1336,27 @@ export const NAV_CATALOG = [
     // `admin` pelo mesmo critério da vizinha, mesmo o token sendo só de
     // leitura: ele expõe orçamento e performance da conta inteira, e quem
     // apenas LÊ a tela (`manager`) não precisa poder trocar a credencial.
+    minRole: "admin",
+  },
+  {
+    // Vizinhas de Meta Ads: um token de LEITURA por plataforma, cada uma em tela
+    // própria pelo mesmo motivo (escopos e validades diferentes — o do LinkedIn
+    // vence em 60 dias). `admin`, como a Meta: o token expõe a conta inteira.
+    href: "/app/settings/tiktok-ads",
+    label: "TikTok Ads",
+    description: "Conectar a conta de anúncios do TikTok para ler o desempenho das campanhas.",
+    icon: "Megaphone",
+    group: "organizacao",
+    section: "Sua empresa",
+    minRole: "admin",
+  },
+  {
+    href: "/app/settings/linkedin-ads",
+    label: "LinkedIn Ads",
+    description: "Conectar a conta de anúncios do LinkedIn para ler o desempenho das campanhas.",
+    icon: "Megaphone",
+    group: "organizacao",
+    section: "Sua empresa",
     minRole: "admin",
   },
   {

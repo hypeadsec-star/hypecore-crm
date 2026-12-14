@@ -33,9 +33,9 @@ export const LUGARES_DA_AGENCIA: readonly LugarDoMenu[] = [
   { rotulo: "Clientes", descricao: "A ficha de cada pessoa: dados, histórico e de qual anúncio veio.", href: "/app/contacts", portas: ["/app/contacts"], ativoEm: ["/app/contacts"] },
   {
     rotulo: "Campanhas",
-    descricao: "Quanto custou cada lead no Meta Ads e no Google Ads.",
+    descricao: "Quanto custou cada lead no Meta Ads, Google Ads, TikTok Ads e LinkedIn Ads.",
     href: "/app/ads/meta",
-    portas: ["/app/ads/meta", "/app/ads/google"],
+    portas: ["/app/ads/meta", "/app/ads/google", "/app/ads/tiktok", "/app/ads/linkedin"],
     ativoEm: ["/app/ads"],
   },
   {

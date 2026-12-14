@@ -996,6 +996,16 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint da Graph API do WhatsApp Cloud — 6 arquivos: envio de template, sincronização de modelos, validação de credencial, conversões e insights. É contrato da Meta, não escolha nossa.",
   },
+  "business-api.tiktok.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint da Marketing API do TikTok (leitura de anunciantes e relatórios, `lib/plataformas-de-anuncio/tiktok/insights.ts`). É contrato do TikTok, não escolha nossa: o painel de TikTok Ads só LÊ desempenho com o token que a organização cola.",
+  },
+  "api.linkedin.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint da Marketing API REST do LinkedIn (contas, campanhas e analytics, `lib/plataformas-de-anuncio/linkedin/insights.ts`). É contrato do LinkedIn, não escolha nossa: o painel de LinkedIn Ads só LÊ desempenho com o token que a organização cola.",
+  },
   "api.telegram.org": {
     categoria: "FORNECEDOR",
     motivo:

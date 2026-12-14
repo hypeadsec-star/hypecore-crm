@@ -291,46 +291,6 @@
           ]
         },
         {
-          "id": "p2",
-          "titulo": "O atalho do topo",
-          "texto": "Há um jeito mais rápido de trocar o idioma, de qualquer tela: o botão com a sigla do idioma em uso (\"PT\"), no canto de cima, ao lado do botão de tema. Ao escolher outro idioma ali, a página recarrega na hora já no idioma novo, e a escolha fica gravada no seu perfil.",
-          "antes": [
-            {
-              "acao": "press",
-              "tecla": "Escape"
-            },
-            {
-              "acao": "click",
-              "alvo": {
-                "testid": "seletor-de-idioma"
-              }
-            },
-            {
-              "acao": "aguardar",
-              "alvo": {
-                "role": "menu"
-              }
-            }
-          ],
-          "destaques": [
-            {
-              "alvo": {
-                "testid": "seletor-de-idioma"
-              },
-              "rotulo": "Idioma em uso",
-              "tipo": "seta"
-            },
-            {
-              "alvo": {
-                "role": "menu"
-              },
-              "rotulo": "Troca na hora",
-              "tipo": "caixa"
-            }
-          ],
-          "dica": "Escolher um idioma por este atalho faz você parar de acompanhar o idioma da empresa. Para voltar a acompanhá-lo, escolha \"Seguir o idioma da empresa\" no Perfil e clique em \"Salvar\"."
-        },
-        {
           "id": "p3",
           "titulo": "O fuso horário",
           "texto": "O campo \"Fuso horário\" lista as cidades pelo nome técnico, como \"America/Sao_Paulo\" (horário de Brasília) ou \"America/Manaus\". A escolha fica guardada no seu perfil quando você clica em \"Salvar\", mas hoje ela ainda não muda os horários que você vê: a Agenda segue o fuso da empresa, para todos da equipe verem a mesma semana.",

@@ -1,4 +1,5 @@
 "use client";
+import { useHrefEs } from "@/hooks/navigation/useHrefEs";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -139,6 +140,7 @@ function Resultados({
   const t = useT();
   const idioma = useIdioma();
   const router = useRouter();
+  const hrefDe = useHrefEs();
   const [busca, setBusca] = useState("");
   const [destacado, setDestacado] = useState(0);
   const [categoriaAtiva, setCategoriaAtiva] = useState<string>("todos");
@@ -212,7 +214,7 @@ function Resultados({
       destino.acao();
       return;
     }
-    router.push(destino.href);
+    router.push(hrefDe(destino.href));
   }
 
   /**

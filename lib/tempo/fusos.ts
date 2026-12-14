@@ -125,6 +125,13 @@ export const FUSOS_DO_ONBOARDING: { id: string; cidade: string }[] = [
 export const FUSO_PADRAO = "America/Sao_Paulo";
 
 /**
+ * O fuso com que nasce uma empresa da HYPECORE (só vende no Ecuador): Quito e
+ * Guayaquil. `FUSO_PADRAO` segue sendo o do código-fonte brasileiro (fallback
+ * de quem lê um fuso inválido); este é o do PRODUTO vendido.
+ */
+export const FUSO_DA_HYPECORE = "America/Guayaquil";
+
+/**
  * O runtime consegue usar este fuso?
  *
  * Pergunta ao `Intl`, e não a uma lista: é o `Intl` que o motor da janela usa, e

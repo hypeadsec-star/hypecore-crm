@@ -6,6 +6,7 @@ import { fetchDoServidor } from "@/lib/supabase/fetch-do-servidor";
 import { urlDoSupabaseNoServidor } from "@/lib/supabase/url-do-servidor";
 import { isPublicPath } from "@/lib/auth/public-paths";
 import { CAMINHO_DO_TUNEL, recusaDoTunelDoSentry } from "@/lib/sentry/tunel";
+import { decidirPonteDeSlugs, urlsEmEspanholLigado } from "@/lib/navigation/slugs-es";
 import { respostaDePonte } from "@/lib/auth/ponte-de-volta";
 import { safeNext } from "@/lib/auth/safe-next";
 import { marcaDaSaida } from "@/lib/branding/saida";
@@ -32,6 +33,26 @@ function navegacaoDeFora(request: NextRequest): boolean {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function proxy(request: NextRequest) {
+  // URLs em espanhol (ver `lib/navigation/slugs-es.ts`). ANTES de qualquer decisão
+  // de autenticação, e a partir daqui TODA decisão (público, /admin, MFA) opera no
+  // caminho INTERNO em português; só o `next` do login volta à forma pública.
+  // Redirect é só para navegação de documento: dados do cliente (RSC, prefetch),
+  // Server Actions, POST e /api seguem no caminho em que vieram.
+  const ponte = decidirPonteDeSlugs({
+    metodo: request.method,
+    pathname: request.nextUrl.pathname,
+    cabecalho: (nome) => request.headers.get(nome),
+    temRsc: request.nextUrl.searchParams.has("_rsc"),
+    redirecionar: urlsEmEspanholLigado(env.URLS_EM_ESPANHOL),
+  });
+  if (ponte.tipo === "redirecionar") {
+    const destino = request.nextUrl.clone();
+    destino.pathname = ponte.publico;
+    return NextResponse.redirect(destino, 307);
+  }
+  const caminhoPublico = request.nextUrl.pathname;
+  const caminhoInterno = ponte.tipo === "reescrever" ? ponte.interno : caminhoPublico;
+
   // Saída de emergência do CSS personalizado. ANTES do `NextResponse.next`: ele
   // copia os cabeçalhos da requisição no momento em que é criado, e o que for
   // posto depois não chega aos Server Components. Sempre gravado, para um
@@ -42,16 +63,24 @@ export async function proxy(request: NextRequest) {
   );
   // O caminho atual, para os Server Components (o `next` do desafio de MFA em
   // `exigirProvaDeMfa`). Mesma regra: antes do `next`, e sempre gravado.
-  request.headers.set("x-pathname", request.nextUrl.pathname);
+  request.headers.set("x-pathname", caminhoInterno);
   // O id da requisição (#3971): o que veio do navegador, se for um UUID, ou um
   // novo. Mesma regra: antes do `next`, para chegar a quem lê `x-request-id`
   // (Server Actions, `requestIdOf(req)`) e daí ao audit log.
   const recebido = request.headers.get("x-request-id");
   const requestId = recebido && UUID.test(recebido) ? recebido : crypto.randomUUID();
   request.headers.set("x-request-id", requestId);
-  const response = NextResponse.next({ request: { headers: request.headers } });
+  let response: NextResponse;
+  if (ponte.tipo === "reescrever") {
+    const alvo = request.nextUrl.clone();
+    alvo.pathname = ponte.interno;
+    response = NextResponse.rewrite(alvo, { request: { headers: request.headers } });
+  } else {
+    response = NextResponse.next({ request: { headers: request.headers } });
+  }
 
-  const { pathname, search } = request.nextUrl;
+  const pathname = caminhoInterno;
+  const { search } = request.nextUrl;
   // Sob `/api/`, o `X-Request-Id` da RESPOSTA é de `ok()`/`fail()`: é o id que a
   // rota grava no log e no audit. Cabeçalho posto aqui VENCE o da rota — o Next
   // só acrescenta o da rota quando o do middleware não existe — e o `ID:` que a
@@ -171,10 +200,10 @@ export async function proxy(request: NextRequest) {
     // redirect normal. Mesmo mecanismo de `lib/auth/ponte-de-volta.ts`.
     if (navegacaoDeFora(request)) {
       const marca = await marcaDaSaida(null);
-      return respostaDePonte(safeNext(pathname + search, "/app"), marca.nome, "Abrindo…");
+      return respostaDePonte(safeNext(caminhoPublico + search, "/app"), marca.nome, "Abrindo…");
     }
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname + search);
+    loginUrl.searchParams.set("next", caminhoPublico + search);
     return NextResponse.redirect(loginUrl);
   }
 

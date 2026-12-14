@@ -8,9 +8,7 @@ import { ProfileForm } from "./_form";
 /**
  * A tela de perfil em espanhol — o que ela MOSTRA e o que ela NÃO pode perder.
  *
- * 1. HIDRATAÇÃO: o form nascia em "pt-BR" sem receber o idioma salvo —
- *    salvar qualquer campo gravava pt-BR por cima. Sabotagem: remover
- *    `initialLocale` das props reprova o caso 1.
+ * 1. SEM SELETOR DE IDIOMA (HYPECORE: só espanhol): o campo saiu da tela.
  * 2. VOZ: o espanhol é tuteio neutro ("Escribe", "Elige"). Reintroduzir
  *    voseo ("Escribí") reprova o caso 3.
  */
@@ -34,13 +32,10 @@ function renderForm(locale: "pt-BR" | "es", initialLocale: "pt-BR" | "es") {
 }
 
 describe("ProfileForm em espanhol", () => {
-  it("hidrata o idioma salvo — não nasce em pt-BR", () => {
+  it("não há campo de idioma: a interface é só em espanhol", () => {
     renderForm("es", "es");
-    // O Radix Select também espelha as opções num <select> nativo oculto (por
-    // acessibilidade), então "Español" aparece nele mesmo sem ser o valor
-    // selecionado — asserção tem que mirar o valor VISÍVEL do combobox, não o
-    // texto solto, senão a sabotagem (remover initialLocale) não reprova nada.
-    expect(screen.getByRole("combobox", { name: "Idioma" })).toHaveTextContent("Español");
+    expect(screen.queryByRole("combobox", { name: "Idioma" })).toBeNull();
+    expect(screen.queryByText("Español")).toBeNull();
   });
 
   it("com locale es, os rótulos vêm do dicionário", () => {

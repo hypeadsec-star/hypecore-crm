@@ -22,7 +22,7 @@ import {
   Trophy,
   UserPlus,
 } from "@phosphor-icons/react";
-import Link from "next/link";
+import Link from "@/components/ui/LinkEs";
 import { type ReactNode, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 

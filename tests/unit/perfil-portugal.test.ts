@@ -19,14 +19,15 @@ import { computeDueAt } from "@/lib/lgpd/sla";
 import { contactCreateSchemaDoPais } from "@/lib/schemas/contacts";
 
 describe("perfil de Portugal (issue #1946)", () => {
-  it("Portugal está no registro E no seletor, com a lei revisada (doc 88)", () => {
+  it("Portugal está no registro com a lei revisada (doc 88) — e FORA do seletor (HYPECORE: só Ecuador)", () => {
     // INVERTIDO DE PROPÓSITO no PR do doc 88: até 2026-10-05 este caso provava
     // PT FORA da lista. A revisão da citação foi feita por IA, por delegação do
     // dono, e registrada no cabeçalho de `lib/legal/perfil-do-pais.ts`.
     expect(Object.keys(PERFIS_DO_PAIS)).toContain("PT");
-    const codigos = paisesOferecidos().map((p) => p.codigo);
-    expect(codigos).toContain("BR");
-    expect(codigos).toContain("PT");
+    // A decisão do dono da HYPECORE: o seletor oferece só Ecuador. BR e PT seguem
+    // no registro (o perfil degrada para o Brasil quando a coluna está vazia).
+    expect(paisesOferecidos().map((p) => p.codigo)).toEqual(["EC"]);
+    expect(perfilDoPais("PT").lei?.revisada).toBe(true);
   });
 
   it("o perfil PT não decai para o Brasil quando pedido por código", () => {
@@ -92,7 +93,7 @@ describe("perfil de Portugal (issue #1946)", () => {
     const porIa = Object.values(PERFIS_DO_PAIS)
       .filter((p) => p.lei?.revisadaPorIa)
       .map((p) => p.codigo);
-    expect(porIa).toEqual(["PT"]);
+    expect(porIa).toEqual(["PT"]); // Ecuador não declara: o aviso da tela fala de RGPD e NIF
     // O Brasil não ganha chave no data.json (o `foraDoBrasil` continua
     // devolvendo `{}`); o campo novo do PERFIL brasileiro existe desde a
     // issue #2344 e muda só o RÓTULO que o renderizador imprime: o art. 18 da

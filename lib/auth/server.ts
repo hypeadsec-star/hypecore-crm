@@ -33,7 +33,7 @@ import {
   type ExigenciaDeMfa,
   type PapelMinimoDeMfa,
 } from "@/lib/auth/politica-mfa";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { STATUS_OPERANTE, ehOperante } from "@/lib/organizacao/operante";
 import type { AuthUser, Role, UserOrgMembership, ActiveOrg } from "./types";
 
@@ -71,15 +71,6 @@ interface OrgJoin {
 /** O mesmo `organizations`, alcançado por outro embed: só as portas da EMPRESA. */
 interface OrgJoinEmpresa {
   interface_settings?: unknown;
-}
-
-/**
- * O idioma padrão da organização ativa — `null` se não há organização.
- */
-async function localeDaOrgAtiva(memberships: UserOrgMembership[]): Promise<string | null> {
-  if (memberships.length === 0) return null;
-  const store = await cookies();
-  return escolherMembroAtivo(memberships, store.get(ACTIVE_ORG_COOKIE)?.value)?.locale ?? null;
 }
 
 /**
@@ -481,16 +472,11 @@ export const loadAuthUser = cache(async (): Promise<AuthUser | null> => {
   const fullName = (user.user_metadata?.full_name as string | undefined) ?? null;
   const avatarUrl = (user.user_metadata?.avatar_url as string | undefined) ?? null;
   const locale = (user.user_metadata?.locale as string | undefined) ?? null;
-  // A cadeia inteira num lugar só: pessoa → organização ativa → padrão. Quem
-  // consome pede `idioma` e não precisa saber que existe uma ordem.
-  //
-  // O cookie só é lido quando a resposta DEPENDE dele: quem já tem preferência
-  // própria, e quem não pertence a organização nenhuma, não têm o que resolver.
-  // Ler assim mesmo faria toda tela do produto tocar o cookie para descartar o
-  // valor em seguida.
-  const idioma = normalizarIdioma(
-    locale ?? support?.locale ?? (await localeDaOrgAtiva(memberships)),
-  );
+  // O idioma da interface é SEMPRE espanhol (decisão do dono da HYPECORE): nem a
+  // preferência da pessoa, nem a da organização, nem o suporte o mudam. A cadeia
+  // antiga (pessoa → organização ativa → padrão) saiu junto com os seletores de
+  // idioma; `locale` segue no objeto só para quem lê a coluna crua.
+  const idioma = idiomaDaInterface();
   const timezone = (user.user_metadata?.timezone as string | undefined) ?? null;
 
   return {

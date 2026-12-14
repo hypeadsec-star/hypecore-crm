@@ -454,6 +454,13 @@ const schema = z.object({
     .default("false")
     .transform((v) => v === "true"),
 
+  /**
+   * URLs em espanhol (`lib/navigation/slugs-es.ts`): `false`/`0` desliga o redirect
+   * pt → es dos caminhos antigos. Vazio = ligado (padrão deste fork). O rewrite
+   * es → pt é sempre aceito.
+   */
+  URLS_EM_ESPANHOL: z.string().optional().default(""),
+
   // Sentry
   SENTRY_DSN: z.string().optional().default(""),
 

@@ -1187,6 +1187,11 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "site oficial da Comissão Nacional de Proteção de Dados, a autoridade de controlo portuguesa (`autoridadeDeSupervisao` do perfil PT em lib/legal/perfil-do-pais.ts). Sai impresso no relatório de acesso do titular, alínea f) do art. 15.º, n.º 1 (#2354). O código nunca chama o host — quem o visita é o titular que vai reclamar —, e trocá-lo pelo domínio do revendedor mandaria a reclamação para quem é reclamado.",
   },
+  "www.spdp.gob.ec": {
+    categoria: "AUTORIDADE",
+    motivo:
+      "site oficial da Superintendencia de Protección de Datos Personales, a autoridade de controle do Ecuador (`autoridadeDeSupervisao` do perfil EC em lib/legal/perfil-do-pais.ts). Sai impresso no relatório de acesso do titular. O código nunca chama o host — quem o visita é o titular que vai reclamar. Endereço informado pelo dono do produto; conferir no site oficial antes de publicar.",
+  },
   "deskcomm.app": {
     categoria: "PROTOCOLO",
     motivo:
@@ -1558,6 +1563,9 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // AUTORIDADE, porque não é painel, amostra nem plataforma: é o endereço
       // a que a lei manda o titular ir. País novo com lei revisada traz a sua.
       "www.cnpd.pt",
+      // Decisão escrita (HYPECORE, só Ecuador): a Superintendencia de Protección
+      // de Datos Personales, autoridade de controle do perfil EC. Mesma classe.
+      "www.spdp.gob.ec",
       // Ver a decisão escrita em `fb.com`: mesma classe, mesmo módulo, o rótulo
       // da rede na 1ª mensagem.
       "youtube.com",

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
-import { usePathname } from "next/navigation";
+import { useHrefEs, usePathnameInterno } from "@/hooks/navigation/useHrefEs";
 import { useEffect, useState, useTransition } from "react";
 import { ArrowRight, BookOpen, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,8 @@ export function SidebarContent({
   // A barra lateral aparece em TODA tela — traduzi-la aqui é o que faz a
   // escolha de idioma virar algo visível no primeiro clique.
   const t = useT();
-  const pathname = usePathname();
+  const pathname = usePathnameInterno();
+  const hrefDe = useHrefEs();
   const [isPending, startTransition] = useTransition();
   const { user, activeOrg } = useAuth();
   /**
@@ -369,7 +370,7 @@ export function SidebarContent({
               return (
                 <li key={lugar.href}>
                   <Link
-                    href={lugar.href}
+                    href={hrefDe(lugar.href)}
                     {...intencao(lugar.href)}
                     title={collapsed ? t(lugar.rotulo) : undefined}
                     aria-current={ativo ? "page" : undefined}
@@ -416,7 +417,7 @@ export function SidebarContent({
                   return (
                     <li key={item.href}>
                       <Link
-                        href={item.href}
+                        href={hrefDe(item.href)}
                         {...intencao(item.href)}
                         title={collapsed ? t(item.label) : undefined}
                         aria-current={ativo ? "page" : undefined}
@@ -442,7 +443,7 @@ export function SidebarContent({
                 {hubsDoMais.map((hub) => (
                   <li key={hub.href}>
                     <Link
-                      href={hub.href}
+                      href={hrefDe(hub.href)}
                       {...intencao(hub.href)}
                       title={collapsed ? t(hub.label) : undefined}
                       aria-current={pathname === hub.href ? "page" : undefined}
@@ -520,7 +521,7 @@ export function SidebarContent({
                     return (
                       <li key={item.href}>
                         <Link
-                          href={item.href}
+                          href={hrefDe(item.href)}
                           {...intencao(item.href)}
                           title={collapsed ? t(item.label) : undefined}
                           aria-current={isActive ? "page" : undefined}
@@ -560,7 +561,7 @@ export function SidebarContent({
                   {group.hub && (
                     <li>
                       <Link
-                        href={group.hub.href}
+                        href={hrefDe(group.hub.href)}
                         {...intencao(group.hub.href)}
                         title={collapsed ? t(group.hub.label) : undefined}
                         aria-current={pathname === group.hub.href ? "page" : undefined}
@@ -594,7 +595,7 @@ export function SidebarContent({
       <div className={cn("border-t px-2 py-1 nav-grupo", classeDoGrupo(GRUPO_NO_RODAPE))}>
         {rodape && (
           <Link
-            href={rodape.href}
+            href={hrefDe(rodape.href)}
             {...intencao(rodape.href)}
             title={collapsed ? t(agencia ? "Ajustes" : rodape.label) : undefined}
             aria-current={pathname.startsWith(rodape.href) ? "page" : undefined}
@@ -621,7 +622,7 @@ export function SidebarContent({
           // Configurações acima — rodapé com dois pesos diferentes lê-se como
           // dois assuntos diferentes.
           <Link
-            href={ajuda.href}
+            href={hrefDe(ajuda.href)}
             {...intencao(ajuda.href)}
             title={collapsed ? t(ajuda.label) : undefined}
             aria-current={pathname.startsWith(ajuda.href) ? "page" : undefined}

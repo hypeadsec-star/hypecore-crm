@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ModulosManager } from "@/components/modulos/ModulosManager";
 import { loadAuthUser } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { listarModulos } from "@/lib/modulos/service";
 import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const usuario = await loadAuthUser();
   if (!usuario?.is_platform_admin) notFound();
-  const idioma = normalizarIdioma(usuario.locale);
+  const idioma = idiomaDaInterface(usuario.locale);
   const t = (s: string) => traduzir(s, idioma);
 
   const modulos = await listarModulos();

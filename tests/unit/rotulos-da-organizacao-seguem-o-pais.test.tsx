@@ -24,6 +24,8 @@ import { TenantForm } from "@/app/app/settings/tenant/_form";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import type { TenantInput } from "@/lib/schemas/settings";
 
+import { oferecerPaisesNoTeste } from "./helpers/paises-oferecidos";
+
 vi.mock("@/app/actions/settings/updateTenant", () => ({
   updateTenant: vi.fn(async () => ({ ok: true })),
 }));
@@ -49,6 +51,10 @@ function tela(country: string | null, locale: "pt-BR" | "es" = "pt-BR") {
   );
 }
 
+// Em produção só Ecuador é oferecido; os rótulos de BR e PT são provados com os
+// dois países oferecidos só durante o caso.
+oferecerPaisesNoTeste("BR", "PT");
+
 describe("os rótulos da organização seguem o perfil do país", () => {
   it("Brasil rotula 'Razão social' e 'CNPJ', e nada de rótulo português", () => {
     tela("BR");
@@ -66,10 +72,17 @@ describe("os rótulos da organização seguem o perfil do país", () => {
     expect(screen.queryByLabelText("CNPJ")).toBeNull();
   });
 
-  it("país vazio (a coluna nula) vale Brasil — o mesmo degrau do resto do perfil", () => {
+  it("país vazio (a coluna nula) abre como Ecuador, o único oferecido", () => {
     tela(null);
-    expect(screen.getByLabelText("Razão social")).toBeTruthy();
-    expect(screen.getByLabelText("CNPJ")).toBeTruthy();
+    expect(screen.getByLabelText("Razón social")).toBeTruthy();
+    expect(screen.getByLabelText("RUC")).toBeTruthy();
+    expect(screen.queryByLabelText("CNPJ")).toBeNull();
+  });
+
+  it("Ecuador rotula 'Razón social' e 'RUC'", () => {
+    tela("EC", "es");
+    expect(screen.getByLabelText("Razón social")).toBeTruthy();
+    expect(screen.getByLabelText("RUC")).toBeTruthy();
   });
 
   it("em espanhol os rótulos de Portugal saem traduzidos", () => {

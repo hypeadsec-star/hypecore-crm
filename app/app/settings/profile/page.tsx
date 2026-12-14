@@ -1,7 +1,7 @@
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { SEM_PREFERENCIA_DE_IDIOMA } from "@/lib/schemas/settings";
 import { ProfileForm } from "./_form";
 
@@ -38,8 +38,8 @@ export default async function ProfilePage() {
         email={user.email}
         initialFullName={meta.full_name}
         initialAvatarUrl={meta.avatar_url}
-        initialLocale={user.locale ? normalizarIdioma(user.locale) : SEM_PREFERENCIA_DE_IDIOMA}
-        initialTimezone={meta.timezone ?? "America/Sao_Paulo"}
+        initialLocale={user.locale ? idiomaDaInterface(user.locale) : SEM_PREFERENCIA_DE_IDIOMA}
+        initialTimezone={meta.timezone ?? "America/Guayaquil"}
       />
     </div>
   );

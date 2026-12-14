@@ -9,6 +9,7 @@ import {
   citacaoDaLei,
   isValidCpf,
   PAIS_PADRAO,
+  PAISES_OFERECIDOS,
   paisesOferecidos,
   perfilDaOrganizacao,
   perfilDoPais,
@@ -133,8 +134,16 @@ describe("a régua para um país entrar (issue #1033)", () => {
     expect(paisesOferecidos().some((p) => p.codigo === "XI")).toBe(false);
   });
 
-  it("país com a citação revisada entra na lista que o seletor mostra", () => {
-    expect(paisesOferecidos().map((p) => p.codigo)).toContain("RV");
+  it("país com a citação revisada E oferecido entra na lista que o seletor mostra", () => {
+    // Ter a lei revisada é condição necessária; quem decide o que o seletor
+    // oferece é `PAISES_OFERECIDOS` (HYPECORE: só Ecuador).
+    expect(paisesOferecidos().map((p) => p.codigo)).not.toContain("RV");
+    PAISES_OFERECIDOS.push("RV");
+    try {
+      expect(paisesOferecidos().map((p) => p.codigo)).toContain("RV");
+    } finally {
+      PAISES_OFERECIDOS.splice(PAISES_OFERECIDOS.indexOf("RV"), 1);
+    }
   });
 
   it("perfil sem lei revisada não cita lei nenhuma — nem a brasileira", () => {

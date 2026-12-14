@@ -11,6 +11,26 @@
 export const TEXTOS_REVISAO_DE_TELAS = {
   "de quem instalou o sistema": { es: "de quien instaló el sistema" },
 
+  // Tela de atualização: como o banco terminou (lib/system/update-run.ts).
+  "O banco atualizou de uma vez, na primeira passada, sem disputa com o sistema no ar.": {
+    es: "La base de datos se actualizó de una vez, en la primera pasada, sin competir con el sistema en línea.",
+  },
+  "Houve disputa com o sistema usando o banco, mas a primeira passada fechou.": {
+    es: "El sistema estaba usando la base de datos al mismo tiempo, pero la primera pasada terminó bien.",
+  },
+  "O banco estava em disputa com o sistema no ar: foram duas passadas e uma retentativa até a atualização do banco fechar.": {
+    es: "La base de datos competía con el sistema en línea: hicieron falta dos pasadas y un reintento para terminar la actualización.",
+  },
+  "O banco estava em disputa com o sistema no ar: foram 3 passadas e 2 retentativas até a atualização do banco fechar.": {
+    es: "La base de datos competía con el sistema en línea: hicieron falta 3 pasadas y 2 reintentos para terminar la actualización.",
+  },
+  "O banco estava em disputa com o sistema no ar: foram 4 passadas e 3 retentativas até a atualização do banco fechar.": {
+    es: "La base de datos competía con el sistema en línea: hicieron falta 4 pasadas y 3 reintentos para terminar la actualización.",
+  },
+  "O banco estava em disputa com o sistema no ar: foram 5 passadas e 4 retentativas até a atualização do banco fechar.": {
+    es: "La base de datos competía con el sistema en línea: hicieron falta 5 pasadas y 4 reintentos para terminar la actualización.",
+  },
+
   "Tipo desativado.": { es: "Tipo desactivado." },
   "Tipo reativado.": { es: "Tipo reactivado." },
 

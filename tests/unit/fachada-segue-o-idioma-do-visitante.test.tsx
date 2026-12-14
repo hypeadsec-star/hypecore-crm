@@ -66,14 +66,14 @@ describe("a casca das telas de acesso segue o idioma do visitante", () => {
     expect(traduzir("Criar conta", "es")).not.toBe("Criar conta");
   });
 
-  it("sem sessão e sem cabeçalho: o padrão, português", async () => {
-    expect(await fachada()).toBe("Criar conta");
+  it("sem sessão e sem cabeçalho: espanhol — a interface é só em espanhol", async () => {
+    expect(await fachada()).toBe(traduzir("Criar conta", "es"));
   });
 
-  it("com sessão, o perfil vence o navegador", async () => {
+  it("com sessão, nem o perfil em português muda o idioma: é só espanhol", async () => {
     h.perfil = "pt-BR";
-    h.aceita = "es-ES";
-    expect(await fachada()).toBe("Criar conta");
+    h.aceita = "pt-BR";
+    expect(await fachada()).toBe(traduzir("Criar conta", "es"));
   });
 
   it("a casca e as páginas resolvem o idioma pela mesma função", () => {

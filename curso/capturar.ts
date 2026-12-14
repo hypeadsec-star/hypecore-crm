@@ -235,9 +235,10 @@ async function main() {
         const ctx = await browser.newContext({ viewport: { width: LARGURA, height: ALTURA } });
         const p = await ctx.newPage();
         await entrar(p, licao.papel);
-        const seletor = p.getByTestId("seletor-de-idioma");
-        await seletor.waitFor({ state: "visible", timeout: 15_000 });
-        if ((await seletor.innerText()).trim() !== (idioma === "es" ? "ES" : "PT")) {
+        // Sem seletor de idioma no topo (a interface é só em espanhol): o idioma da
+        // foto é o `lang` da página, que o IdiomaProvider grava ao hidratar.
+        await p.waitForFunction(() => document.documentElement.lang !== "", undefined, { timeout: 15_000 });
+        if ((await p.locator("html").getAttribute("lang")) !== (idioma === "es" ? "es" : "pt-BR")) {
           throw new Error(
             "a conta não está no idioma pedido para as fotos; prepare novamente a bancada",
           );

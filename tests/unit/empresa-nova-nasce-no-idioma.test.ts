@@ -18,89 +18,38 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { perfilDaEmpresaNova, pistasParaGuardar } from "@/lib/auth/perfil-da-empresa-nova";
 import { urlDeRetornoDoGoogle } from "@/lib/auth/entrada-com-google";
+import { paisesOferecidos } from "@/lib/legal/perfil-do-pais";
 import { MOEDAS_SERVIDAS } from "@/lib/money";
 import { FUSOS_OFERECIDOS } from "@/lib/tempo/fusos";
 
-const FUSOS_DO_BRASIL = [
-  "America/Sao_Paulo",
-  "America/Manaus",
-  "America/Belem",
-  "America/Recife",
-  "America/Fortaleza",
-  "America/Cuiaba",
-  "America/Rio_Branco",
-];
-
-describe("perfilDaEmpresaNova — a regra", () => {
-  it("⭐ espanhol + fuso da Cidade do México: es, America/Mexico_City e peso mexicano", () => {
-    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Mexico_City" })).toEqual({
-      locale: "es",
-      timezone: "America/Mexico_City",
-      currency: "MXN",
-    });
+describe("perfilDaEmpresaNova — a regra (HYPECORE: só Ecuador, só espanhol)", () => {
+  it("⭐ toda empresa nasce es, EC, USD — qualquer que seja o idioma da tela ou do navegador", () => {
+    const esperado = { locale: "es", timezone: "America/Guayaquil", currency: "USD", country: "EC" };
+    expect(perfilDaEmpresaNova({})).toEqual(esperado);
+    expect(perfilDaEmpresaNova({ idioma: "pt-BR", fuso: "America/Sao_Paulo", acceptLanguage: "pt-BR" }).locale).toBe("es");
+    expect(perfilDaEmpresaNova({ idioma: "es", acceptLanguage: "es-MX,es;q=0.9" })).toEqual(esperado);
+    expect(perfilDaEmpresaNova({ idioma: "xx", acceptLanguage: "pt-PT" })).toEqual(esperado);
   });
 
-  it("⭐ o país NÃO é gravado sem perfil legal revisado", () => {
-    // Gravar `MX` sem perfil faria Configurações › Empresa recusar o salvar —
-    // a empresa sem conseguir editar o próprio cadastro. Quando o perfil
-    // existir (`paisesOferecidos`), esta linha muda sozinha.
-    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Mexico_City" })).not.toHaveProperty("country");
+  it("o país gravado é sempre um que o seletor OFERECE (senão Configurações recusaria salvar)", () => {
+    for (const fuso of FUSOS_OFERECIDOS.map((f) => f.codigo)) {
+      const perfil = perfilDaEmpresaNova({ idioma: "es", fuso });
+      expect(paisesOferecidos().map((p) => p.codigo), fuso).toContain(perfil.country);
+    }
   });
 
-  it("com perfil revisado, o país entra (Lisboa → PT)", () => {
-    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "Europe/Lisbon" })).toEqual({
-      locale: "es",
-      timezone: "Europe/Lisbon",
-      currency: "EUR",
-      country: "PT",
-    });
+  it("o fuso do navegador vale quando é um fuso que Configurações consegue mostrar", () => {
+    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Bogota" }).timezone).toBe("America/Bogota");
+    // recusado pelo Intl, ou válido mas fora das opções: cai em Guayaquil
+    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Ciudad de México" }).timezone).toBe("America/Guayaquil");
+    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Caracas" }).timezone).toBe("America/Guayaquil");
   });
 
-  it("sem fuso do navegador, a região do Accept-Language decide (es-MX → México)", () => {
-    expect(perfilDaEmpresaNova({ idioma: "es", acceptLanguage: "es-MX,es;q=0.9,en;q=0.8" })).toEqual({
-      locale: "es",
-      timezone: "America/Mexico_City",
-      currency: "MXN",
-    });
-  });
-
-  it("⭐ pt-BR nasce como sempre nasceu: só o idioma, os defaults da coluna para o resto", () => {
-    // Mesmo com o navegador fora do Brasil: o cadastro em português não muda.
-    expect(perfilDaEmpresaNova({ idioma: "pt-BR", fuso: "Europe/Madrid" })).toEqual({ locale: "pt-BR" });
-    expect(perfilDaEmpresaNova({})).toEqual({ locale: "pt-BR" });
-  });
-
-  it("idioma da tela vence o cabeçalho; idioma desconhecido cai no cabeçalho", () => {
-    expect(perfilDaEmpresaNova({ idioma: "pt-BR", acceptLanguage: "es-MX" }).locale).toBe("pt-BR");
-    expect(perfilDaEmpresaNova({ idioma: "xx", acceptLanguage: "es-MX" }).locale).toBe("es");
-  });
-
-  it("fuso que o Intl recusa (escrito à mão) é ignorado, e a região do cabeçalho decide", () => {
-    const perfil = perfilDaEmpresaNova({ idioma: "es", fuso: "America/Ciudad de México", acceptLanguage: "es-MX" });
-    expect(perfil.timezone).toBe("America/Mexico_City");
-  });
-
-  it("fuso válido mas fora das opções de Configurações não é gravado (o <select> mostraria outro)", () => {
-    const perfil = perfilDaEmpresaNova({ idioma: "es", fuso: "America/Caracas" });
-    expect(perfil).toEqual({ locale: "es" });
-  });
-
-  it("país cuja moeda o produto não serve fica com a moeda padrão (não inventa)", () => {
-    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "America/Argentina/Buenos_Aires" })).toEqual({
-      locale: "es",
-      timezone: "America/Argentina/Buenos_Aires",
-    });
-    expect(perfilDaEmpresaNova({ idioma: "es", fuso: "Europe/Madrid" }).currency).toBe("EUR");
-  });
-
-  it("toda moeda da tabela é servida, e todo fuso da tabela é oferecido", () => {
-    // Fuso de Configurações fora do Brasil e de UTC sem país ficaria sem moeda e
-    // sem fuso de reserva; moeda não servida gravaria um código que a tela não mostra.
+  it("toda moeda gravada é servida, e todo fuso gravado é oferecido", () => {
     for (const codigo of FUSOS_OFERECIDOS.map((f) => f.codigo)) {
-      if (codigo === "UTC" || FUSOS_DO_BRASIL.includes(codigo)) continue;
       const perfil = perfilDaEmpresaNova({ idioma: "es", fuso: codigo });
       expect(perfil.timezone, codigo).toBe(codigo);
-      if (perfil.currency) expect(MOEDAS_SERVIDAS as readonly string[], codigo).toContain(perfil.currency);
+      expect(MOEDAS_SERVIDAS as readonly string[], codigo).toContain(perfil.currency);
     }
   });
 
@@ -200,7 +149,7 @@ describe("ensureTenantForUser — a empresa nasce com o perfil", () => {
     escritas.length = 0;
   });
 
-  it("⭐ cadastro em espanhol: o INSERT da organização leva es, o fuso e a moeda do país", async () => {
+  it("⭐ cadastro em espanhol: o INSERT da organização leva es, EC, USD e o fuso do navegador", async () => {
     const { ensureTenantForUser } = await import("@/lib/auth/provision");
     await ensureTenantForUser({
       id: "u-1",
@@ -208,20 +157,20 @@ describe("ensureTenantForUser — a empresa nasce com o perfil", () => {
       user_metadata: {
         org_name: "Ferretería",
         idioma_do_cadastro: "es",
-        fuso_do_cadastro: "America/Mexico_City",
+        fuso_do_cadastro: "America/Bogota",
       },
     });
 
     const org = escritas.find((e) => e.tabela === "organizations" && e.op === "insert");
     expect(org?.payload).toMatchObject({
       locale: "es",
-      timezone: "America/Mexico_City",
-      currency: "MXN",
+      timezone: "America/Bogota",
+      currency: "USD",
+      country: "EC",
     });
-    expect(org?.payload).not.toHaveProperty("country");
   });
 
-  it("⭐ cadastro em português: o INSERT é o de sempre", async () => {
+  it("⭐ cadastro em português: a empresa nasce em espanhol e Ecuador do mesmo jeito", async () => {
     const { ensureTenantForUser } = await import("@/lib/auth/provision");
     await ensureTenantForUser({
       id: "u-2",
@@ -229,40 +178,36 @@ describe("ensureTenantForUser — a empresa nasce com o perfil", () => {
       user_metadata: {
         org_name: "Loja",
         idioma_do_cadastro: "pt-BR",
-        fuso_do_cadastro: "Europe/Madrid",
+        fuso_do_cadastro: "America/Sao_Paulo",
       },
     });
 
     const org = escritas.find((e) => e.tabela === "organizations" && e.op === "insert");
-    expect(org?.payload).toMatchObject({ locale: "pt-BR" });
-    expect(org?.payload).not.toHaveProperty("timezone");
-    expect(org?.payload).not.toHaveProperty("currency");
-    expect(org?.payload).not.toHaveProperty("country");
+    expect(org?.payload).toMatchObject({ locale: "es", currency: "USD", country: "EC" });
   });
 
-  it("conta antiga, sem pistas no metadado: o Accept-Language da confirmação decide", async () => {
+  it("conta antiga, sem pistas no metadado: nasce com o padrão do Ecuador", async () => {
     const { ensureTenantForUser } = await import("@/lib/auth/provision");
     await ensureTenantForUser(
       { id: "u-3", email: "x@y.test", user_metadata: { org_name: "X" } },
-      { pistas: { acceptLanguage: "es-MX,es;q=0.9" } },
+      { pistas: { acceptLanguage: "pt-BR,pt;q=0.9" } },
     );
     const org = escritas.find((e) => e.tabela === "organizations" && e.op === "insert");
     expect(org?.payload).toMatchObject({
       locale: "es",
-      timezone: "America/Mexico_City",
-      currency: "MXN",
+      timezone: "America/Guayaquil",
+      currency: "USD",
+      country: "EC",
     });
   });
 
-  it("a URL de volta do Google vale como pista, e o metadado do cadastro vence ela", async () => {
+  it("a URL de volta do Google vale como pista de fuso", async () => {
     const { ensureTenantForUser } = await import("@/lib/auth/provision");
     await ensureTenantForUser(
       { id: "u-4", email: "g@y.test", user_metadata: { org_name: "G", idioma_do_cadastro: "es" } },
       { source: "signup", pistas: { idioma: "pt-BR", fuso: "Europe/Madrid" } },
     );
     const org = escritas.find((e) => e.tabela === "organizations" && e.op === "insert");
-    // O idioma do metadado (gravado quando a pessoa leu a tela) vence o da URL;
-    // o fuso, que o metadado não trouxe, vem da URL.
-    expect(org?.payload).toMatchObject({ locale: "es", timezone: "Europe/Madrid", currency: "EUR" });
+    expect(org?.payload).toMatchObject({ locale: "es", timezone: "Europe/Madrid", currency: "USD", country: "EC" });
   });
 });

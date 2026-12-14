@@ -19,6 +19,8 @@ import { TenantForm } from "@/app/app/settings/tenant/_form";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import type { TenantInput } from "@/lib/schemas/settings";
 
+import { oferecerPaisesNoTeste } from "./helpers/paises-oferecidos";
+
 vi.mock("@/app/actions/settings/updateTenant", () => ({
   updateTenant: vi.fn(async () => ({ ok: true })),
 }));
@@ -47,6 +49,8 @@ beforeAll(() => {
   proto.scrollIntoView ??= () => undefined;
 });
 afterEach(cleanup);
+// Em produção só Ecuador é oferecido; aqui o mecanismo do seletor precisa de BR e PT.
+oferecerPaisesNoTeste("BR", "PT");
 
 function tela(country: string | null) {
   render(

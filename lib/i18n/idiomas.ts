@@ -55,7 +55,22 @@ import { IDIOMAS_VISIVEIS, type IdiomaVisivel } from "./registro";
 export type Idioma = IdiomaVisivel["codigo"];
 export const IDIOMAS: readonly Idioma[] = IDIOMAS_VISIVEIS.map((idioma) => idioma.codigo);
 
+/**
+ * O idioma do CÓDIGO-FONTE: as strings literais do repositório estão em
+ * português e este é o valor de quem renderiza SEM provider (testes, e-mail
+ * montado fora da árvore). NÃO é o idioma que o usuário vê — esse é
+ * `IDIOMA_DA_INTERFACE`.
+ */
 export const IDIOMA_PADRAO: Idioma = "pt-BR";
+
+/**
+ * O ÚNICO idioma da interface (decisão do dono da HYPECORE: só se vende para a
+ * América Latina, em espanhol — "não quero a opção de trocar entre espanhol e
+ * português"). Todo resolvedor de idioma de interface devolve este valor,
+ * qualquer que seja a preferência gravada, o `Accept-Language` ou a coluna
+ * `organizations.locale`. Os seletores de idioma saíram das telas.
+ */
+export const IDIOMA_DA_INTERFACE: Idioma = "es";
 
 /**
  * O que veio do perfil é um idioma que sabemos servir?
@@ -68,6 +83,22 @@ export function normalizarIdioma(bruto: string | null | undefined): Idioma {
   return (IDIOMAS as readonly string[]).includes(bruto ?? "")
     ? (bruto as Idioma)
     : IDIOMA_PADRAO;
+}
+
+/**
+ * O idioma que a INTERFACE mostra — sempre `es`, qualquer que seja o valor
+ * gravado (preferência da pessoa, `organizations.locale`, `Accept-Language`).
+ *
+ * É o resolvedor das TELAS (`lib/auth/server.ts`, `idiomaDoVisitante`, as
+ * páginas de erro e de Configurações). Fica separado de `normalizarIdioma`, que
+ * continua sendo a validação de "este código é um idioma servido?" e é usada
+ * por quem lê `organizations.locale` em segundo plano (e-mails, cron, agente):
+ * a migration 9518 grava `es` em toda organização, então essas leituras também
+ * resolvem a `es` sem precisar de um segundo mecanismo.
+ */
+export function idiomaDaInterface(bruto?: string | null): Idioma {
+  void bruto;
+  return IDIOMA_DA_INTERFACE;
 }
 
 /**

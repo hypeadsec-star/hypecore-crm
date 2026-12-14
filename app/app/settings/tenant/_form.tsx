@@ -15,13 +15,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateTenant } from "@/app/actions/settings/updateTenant";
-import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { useT } from "@/hooks/i18n/useT";
 import { irAoDesafioDeMfa } from "@/lib/auth/ir-ao-desafio-de-mfa";
-import { IDIOMAS_VISIVEIS } from "@/lib/i18n/registro";
 import { MOEDAS_SERVIDAS, simboloDaMoeda, type MoedaServida } from "@/lib/money";
-import { paisesOferecidos, perfilDoPais } from "@/lib/legal/perfil-do-pais";
-import { tenantSchema, type Locale, type TenantInput } from "@/lib/schemas/settings";
+import { PAIS_DA_ORGANIZACAO_NOVA, paisesOferecidos, perfilDoPais } from "@/lib/legal/perfil-do-pais";
+import { tenantSchema, type TenantInput } from "@/lib/schemas/settings";
 import { FUSOS_OFERECIDOS } from "@/lib/tempo/fusos";
 
 interface Props {
@@ -41,8 +40,16 @@ const TIMEZONES = FUSOS_OFERECIDOS.map((f) => f.codigo);
 
 export function TenantForm({ initial, onSave, onSaved }: Props) {
   const t = useT();
-  const idioma = useIdioma();
-  const [form, setForm] = useState<TenantInput>(initial);
+  // Só Ecuador é oferecido e o idioma é só espanhol (decisão do dono): uma
+  // organização com país fora da lista (BR/PT/vazio) abre mostrando EC e, ao
+  // salvar, é corrigida para ele — a gravação recusa país não oferecido.
+  const [form, setForm] = useState<TenantInput>(() => ({
+    ...initial,
+    country: paisesOferecidos().some((p) => p.codigo === initial.country)
+      ? initial.country
+      : PAIS_DA_ORGANIZACAO_NOVA,
+    locale: idiomaDaInterface(initial.locale),
+  }));
   const [isPending, startTransition] = useTransition();
 
   // O rótulo do nome legal e do número da empresa vem do PERFIL DO PAÍS
@@ -50,11 +57,6 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
   // contato muda estes dois rótulos. Escrevê-los aqui em duro mostrava
   // "Razão social"/"CNPJ" para uma organização em Portugal.
   const perfil = perfilDoPais(form.country);
-  // Só existem os perfis BR e PT, e o Brasil é o que `perfilDoPais` devolve quando o país está
-  // em branco. Quem lê a tela em espanhol está num país de língua espanhola (a instalação
-  // HYPECORE nasce em Ecuador), onde o número da empresa é o RUC: escrever "CNPJ" ali é
-  // mostrar o documento de outro país. Em português e com Portugal nada muda.
-  const numeroDaEmpresaEmEspanhol = idioma === "es" && perfil.codigo === "BR";
 
   function set<K extends keyof TenantInput>(key: K, value: TenantInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -100,7 +102,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cnpj">{numeroDaEmpresaEmEspanhol ? "RUC" : t(perfil.empresa.rotuloNumero)}</Label>
+            <Label htmlFor="cnpj">{t(perfil.empresa.rotuloNumero)}</Label>
             <Input
               id="cnpj"
               value={form.cnpj ?? ""}
@@ -131,24 +133,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="locale">{t("Idioma")}</Label>
-            <Select
-              value={form.locale}
-              onValueChange={(v) => set("locale", v as Locale)}
-            >
-              <SelectTrigger id="locale">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {IDIOMAS_VISIVEIS.map(({ codigo, nomeNativo }) => (
-                  <SelectItem key={codigo} value={codigo}>
-                    {nomeNativo}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {/* O idioma da interface é só espanhol (decisão do dono): não há seletor. */}
           <div className="space-y-2">
             <Label htmlFor="currency">{t("Moeda")}</Label>
             <Select
@@ -173,7 +158,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
           <div className="space-y-2">
             <Label htmlFor="country">{t("País")}</Label>
             <Select
-              value={form.country ?? "BR"}
+              value={form.country ?? PAIS_DA_ORGANIZACAO_NOVA}
               onValueChange={(v) => {
                 // Escolher o país SUGERE o fuso dele (issue #2347, item 4): uma
                 // organização de Portugal que nunca trocou o fuso ficava com o

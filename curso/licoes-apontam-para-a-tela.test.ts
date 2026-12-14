@@ -41,7 +41,7 @@ const PISO = {
   passosComRota: 440,
   rotasUnicas: 125,
   rastersDeDestaque: 2888,
-  acoesAntes: 1979,
+  acoesAntes: 1978, // -3: saiu o passo "O atalho do topo" (o seletor de idioma não existe mais)
   rolagensComAncora: 8,
   alvosConferidos: 3668,
   alvosEmDivida: 398,

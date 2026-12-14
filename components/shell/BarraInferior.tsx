@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useHrefEs, usePathnameInterno } from "@/hooks/navigation/useHrefEs";
 
 import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
@@ -116,7 +116,8 @@ export function BarraInferior() {
   // só quando o dedo/ponteiro chega nelas.
   const intencao = usePrefetchPorIntencao();
   const t = useT();
-  const pathname = usePathname();
+  const pathname = usePathnameInterno();
+  const hrefDe = useHrefEs();
   const { user, activeOrg } = useAuth();
   const ancora = usePecaDoRodape(BARRA_INFERIOR);
 
@@ -178,7 +179,7 @@ export function BarraInferior() {
           return (
             <li key={aba.href} className="flex min-w-0 flex-1">
               <Link
-                href={aba.href}
+                href={hrefDe(aba.href)}
                 {...intencao(aba.href)}
                 aria-current={aqui ? "page" : undefined}
                 className={cn(

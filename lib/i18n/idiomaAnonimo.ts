@@ -1,6 +1,4 @@
-import { headers } from "next/headers";
-
-import { normalizarIdioma, parseAcceptLanguage, type Idioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface, type Idioma } from "@/lib/i18n/idiomas";
 
 /**
  * O idioma de quem ainda não tem sessão (ou cujo perfil não tem `locale`
@@ -8,19 +6,16 @@ import { normalizarIdioma, parseAcceptLanguage, type Idioma } from "@/lib/i18n/i
  * `app/app/layout.tsx`: sem `IdiomaProvider`, sem membership, sem
  * organização de quem consultar.
  *
- * Cadeia: preferência salva → `Accept-Language` do navegador → padrão
- * pt-BR. O header é só um SINAL de primeira visita, nunca sobrepõe uma
- * preferência já salva — inclusive um valor antigo desconhecido nela (esse
- * caso já degrada pro padrão dentro de `normalizarIdioma`, e é um problema
- * diferente do que este arquivo resolve: visitante que NUNCA teve conta).
+ * É SEMPRE espanhol (decisão do dono da HYPECORE: a interface é só em
+ * espanhol, sem seletor). Nem a preferência salva nem o `Accept-Language` do
+ * navegador decidem mais; a função segue assíncrona e com a mesma assinatura
+ * para as dezenas de páginas públicas que a chamam não mudarem.
  *
- * Server-only de propósito (`next/headers`): `lib/i18n/idiomas.ts` continua
- * puro porque componente cliente (`SeletorDeIdioma.tsx`) o importa.
+ * Server-only por herança (era `next/headers`): `lib/i18n/idiomas.ts` continua
+ * puro porque componente cliente o importa.
  */
 export async function idiomaDoVisitante(
   localeBruto: string | null | undefined,
 ): Promise<Idioma> {
-  if (localeBruto) return normalizarIdioma(localeBruto);
-  const hdrs = await headers();
-  return normalizarIdioma(parseAcceptLanguage(hdrs.get("accept-language")));
+  return idiomaDaInterface(localeBruto);
 }

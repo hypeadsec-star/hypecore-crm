@@ -41,6 +41,7 @@ import { TEXTOS_PAINEL_GOOGLE_ADS } from "./painel-google-ads";
 import { TEXTOS_ANUNCIOS_TIKTOK_LINKEDIN } from "./anuncios-tiktok-linkedin";
 import { TEXTOS_APARENCIA } from "./aparencia";
 import { TEXTOS_INICIO } from "./inicio";
+import { TEXTOS_INICIO_GADGETS } from "./inicio-gadgets";
 import { TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM } from "./prospeccao-arquivo-da-abordagem";
 import { TEXTOS_CONTRATACAO } from "./contratacao";
 import { TEXTOS_MCP_AGENTES } from "./mcp-agentes";
@@ -202,6 +203,7 @@ export const DICIONARIO: Traducoes = {
   ...TEXTOS_APARENCIA,
   ...TEXTOS_REVISAO_DE_TELAS,
   ...TEXTOS_INICIO,
+  ...TEXTOS_INICIO_GADGETS,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,
   "Grupo de anúncios": { es: "Grupo de anuncios" },
   "Palavra-chave": { es: "Palabra clave" },

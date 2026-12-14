@@ -28,10 +28,13 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
+import { type IdDeGadget, momentoDoDia } from "@/lib/inicio/gadgets";
 import type { PainelDoInicio } from "@/lib/inicio/painel";
 import { PERIODOS_DO_INICIO } from "@/lib/inicio/painel";
 import { NAV_DESTINATIONS } from "@/lib/navigation/registry";
 import { cn } from "@/lib/utils";
+
+import { GradeDeGadgets } from "./gadgets/GradeDeGadgets";
 
 export interface PortaDoMapa {
   href: string;
@@ -411,12 +414,21 @@ export function PainelDeInicio({
   mapa,
   nome,
   anuncios,
+  gadgets,
+  moeda,
+  podeConectar,
 }: {
   painel: PainelDoInicio | null;
   mapa: PortaDoMapa[];
   nome: string | null;
   /** `null` = o papel não vê Campanhas; não há cartão de custo. */
   anuncios: { metaConectada: boolean } | null;
+  /** Os gadgets que o papel desta pessoa pode ver (o piso de cada um é o da tela que ele resume). */
+  gadgets: IdDeGadget[];
+  /** Moeda da organização (ISO-4217), para o valor ganho do funil. */
+  moeda: string;
+  /** `admin`: quem pode abrir Configurações e conectar uma plataforma. */
+  podeConectar: boolean;
 }) {
   const t = useT();
   const tag = useTagDeIdioma();
@@ -437,7 +449,6 @@ export function PainelDeInicio({
     return acc;
   }, new Map());
 
-  const maiorEtapa = Math.max(1, ...(painel?.funil?.etapas.map((e) => e.quantidade) ?? [1]));
   const totalDeLeads = Math.max(1, painel?.totais.contatos ?? 1);
   const hojeLonga = new Date().toLocaleDateString(tag, {
     weekday: "long",
@@ -447,18 +458,21 @@ export function PainelDeInicio({
   });
   const hora = (iso: string) =>
     new Date(iso).toLocaleTimeString(tag, { hour: "2-digit", minute: "2-digit", timeZone: painel?.fuso });
+  const momento = momentoDoDia(new Date(), painel?.fuso ?? "UTC");
+  const saudacao =
+    momento === "manha" ? t("Bom dia") : momento === "tarde" ? t("Boa tarde") : t("Boa noite");
   const hoje = painel?.paraHoje;
   const nadaHoje = !!hoje && hoje.chatsEsperando + hoje.citasHoje + hoje.negociosParados === 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] md:gap-12 md:px-10 md:pt-12 md:pb-16">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] md:gap-12 md:px-10 md:pt-12 md:pb-16">
       <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-1">
           <span className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
             {hojeLonga}
           </span>
           <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-[34px]">
-            {nome ? `${t("Olá")}, ${nome}` : t("Início")}
+            {nome ? `${saudacao}, ${nome}` : t("Início")}
           </h1>
           <p className="text-[15px] text-muted-foreground">
             {t("Como vão seus anúncios, suas conversas e suas vendas.")}
@@ -479,57 +493,6 @@ export function PainelDeInicio({
 
       {painel ? (
         <>
-          {hoje && (
-            <Aparece ordem={0}>
-              <section aria-labelledby="para-hoje" className="flex flex-col gap-3">
-                <h2 id="para-hoje" className="text-lg font-semibold tracking-tight">
-                  {t("Para hoje")}
-                </h2>
-                {nadaHoje ? (
-                  <p className={cn(CARTAO, "flex items-center gap-3 p-4 text-[15px]")}>
-                    <Quadradinho icone={CheckCircle} fundo="#22c55e" cor="#ffffff" />
-                    {t("Ninguém esperando. Tudo em dia.")}
-                  </p>
-                ) : (
-                  <ul className={cn(CARTAO, "grid overflow-hidden md:grid-cols-3 md:[&>li>a>span:last-child]:border-b-0")}>
-                    <LinhaDeHoje
-                      href="/app/inbox"
-                      numero={hoje.chatsEsperando}
-                      titulo={t("Chats esperando resposta")}
-                      detalhe={
-                        hoje.esperaMaisAntiga
-                          ? `${t("O mais antigo espera")} ${haQuanto(hoje.esperaMaisAntiga, tag)}`
-                          : t("Ninguém esperando. Tudo em dia.")
-                      }
-                      fundo="rgb(34 197 94 / 0.16)"
-                      cor="#22c55e"
-                    />
-                    <LinhaDeHoje
-                      href="/app/agenda"
-                      numero={hoje.citasHoje}
-                      titulo={t("Citas de hoje")}
-                      detalhe={
-                        hoje.proximaCitaHoje
-                          ? `${t("Próxima às")} ${hora(hoje.proximaCitaHoje)}`
-                          : t("Nenhuma por vir hoje")
-                      }
-                      fundo="rgb(10 116 255 / 0.18)"
-                      cor="#4d9bff"
-                    />
-                    <LinhaDeHoje
-                      href={painel.funil ? `/app/pipelines/${painel.funil.id}` : "/app/kanban"}
-                      numero={hoje.negociosParados}
-                      titulo={t("Negócios sem movimento")}
-                      detalhe={t("Sem mudanças há 3 dias ou mais")}
-                      fundo="rgb(123 47 247 / 0.20)"
-                      cor="#b69bff"
-                    />
-                  </ul>
-                )}
-              </section>
-            </Aparece>
-          )}
-
           <section
             aria-label={t("Resumo do período")}
             className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 [&>*]:min-w-0"
@@ -588,8 +551,68 @@ export function PainelDeInicio({
             </Aparece>
           </section>
 
-          <Aparece ordem={5} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6 lg:col-span-2")}>
+          {hoje && (
+            <Aparece ordem={0}>
+              <section aria-labelledby="para-hoje" className="flex flex-col gap-3">
+                <h2 id="para-hoje" className="text-lg font-semibold tracking-tight">
+                  {t("Para hoje")}
+                </h2>
+                {nadaHoje ? (
+                  <p className={cn(CARTAO, "flex items-center gap-3 p-4 text-[15px]")}>
+                    <Quadradinho icone={CheckCircle} fundo="#22c55e" cor="#ffffff" />
+                    {t("Ninguém esperando. Tudo em dia.")}
+                  </p>
+                ) : (
+                  <ul className={cn(CARTAO, "grid overflow-hidden md:grid-cols-3 md:[&>li>a>span:last-child]:border-b-0")}>
+                    <LinhaDeHoje
+                      href="/app/inbox"
+                      numero={hoje.chatsEsperando}
+                      titulo={t("Chats esperando resposta")}
+                      detalhe={
+                        hoje.esperaMaisAntiga
+                          ? `${t("O mais antigo espera")} ${haQuanto(hoje.esperaMaisAntiga, tag)}`
+                          : t("Ninguém esperando. Tudo em dia.")
+                      }
+                      fundo="rgb(34 197 94 / 0.16)"
+                      cor="#22c55e"
+                    />
+                    <LinhaDeHoje
+                      href="/app/agenda"
+                      numero={hoje.citasHoje}
+                      titulo={t("Citas de hoje")}
+                      detalhe={
+                        hoje.proximaCitaHoje
+                          ? `${t("Próxima às")} ${hora(hoje.proximaCitaHoje)}`
+                          : t("Nenhuma por vir hoje")
+                      }
+                      fundo="rgb(10 116 255 / 0.18)"
+                      cor="#4d9bff"
+                    />
+                    <LinhaDeHoje
+                      href={painel.funil ? `/app/pipelines/${painel.funil.id}` : "/app/kanban"}
+                      numero={hoje.negociosParados}
+                      titulo={t("Negócios sem movimento")}
+                      detalhe={t("Sem mudanças há 3 dias ou mais")}
+                      fundo="rgb(123 47 247 / 0.20)"
+                      cor="#b69bff"
+                    />
+                  </ul>
+                )}
+              </section>
+            </Aparece>
+          )}
+
+          <Aparece ordem={5}>
+            <GradeDeGadgets
+              disponiveis={gadgets}
+              painel={painel}
+              moeda={moeda}
+              podeConectar={podeConectar}
+            />
+          </Aparece>
+
+          <Aparece ordem={6} className="grid grid-cols-1 gap-5">
+            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <TituloDeSecao titulo={t("Movimento por dia")} />
                 <div className="w-full sm:w-56">
@@ -602,7 +625,7 @@ export function PainelDeInicio({
                   />
                 </div>
               </div>
-              <div className="h-44 w-full md:h-56 lg:h-auto lg:min-h-56 lg:flex-1">
+              <div className="h-44 w-full md:h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={painel.serie} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
                     <CartesianGrid
@@ -653,101 +676,9 @@ export function PainelDeInicio({
                 </ResponsiveContainer>
               </div>
             </section>
-
-            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-4 p-5 md:p-6")}>
-              <TituloDeSecao
-                titulo={t("Próximas citas")}
-                acao={{ href: "/app/agenda", rotulo: t("Ver todas") }}
-              />
-              {painel.proximasCitas.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("Nenhuma cita marcada.")}</p>
-              ) : (
-                <ul className="-mx-2 flex flex-col">
-                  {painel.proximasCitas.slice(0, 3).map((c) => (
-                    <li key={c.id} className="border-b border-border/60 last:border-b-0">
-                      <Link
-                        href="/app/agenda"
-                        className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-elevated"
-                      >
-                        <span className="flex w-11 shrink-0 flex-col items-center overflow-hidden rounded-md bg-surface-elevated text-center">
-                          <span
-                            className="w-full py-0.5 text-[10px] font-semibold text-white uppercase"
-                            style={{ background: MARCA.roxo }}
-                          >
-                            {new Date(c.inicio).toLocaleDateString(tag, {
-                              month: "short",
-                              timeZone: painel.fuso,
-                            })}
-                          </span>
-                          <span className="py-1 text-lg leading-none font-semibold tabular-nums">
-                            {new Date(c.inicio).toLocaleDateString(tag, {
-                              day: "2-digit",
-                              timeZone: painel.fuso,
-                            })}
-                          </span>
-                        </span>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-[15px] font-medium">
-                            {c.contato ?? c.titulo}
-                          </span>
-                          <span className="truncate text-[13px] text-muted-foreground">
-                            {new Date(c.inicio).toLocaleTimeString(tag, {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                              timeZone: painel.fuso,
-                            })}
-                            {c.contato && c.titulo ? ` · ${c.titulo}` : ""}
-                          </span>
-                        </span>
-                        <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </Aparece>
 
-          <Aparece ordem={6} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
-              <TituloDeSecao
-                titulo={t("Seu funil hoje")}
-                subtitulo={painel.funil ? painel.funil.nome : t("Ainda não há funil.")}
-              />
-              {painel.funil && (
-                <ul className="-mx-2 flex flex-col">
-                  {painel.funil.etapas.map((e) => (
-                    <li key={e.id}>
-                      <Link
-                        href={`/app/pipelines/${painel.funil!.id}`}
-                        className="flex flex-col gap-1.5 rounded-lg px-2 py-2 transition-colors hover:bg-surface-elevated"
-                      >
-                        <span className="flex items-baseline justify-between gap-3">
-                          <span className="truncate text-[15px]">{e.nome}</span>
-                          <span className="text-[15px] font-semibold tabular-nums">
-                            {fmt(e.quantidade)}
-                          </span>
-                        </span>
-                        <span className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
-                          <span
-                            className="block h-full rounded-full transition-all duration-500"
-                            style={{
-                              width: `${Math.max(2, (e.quantidade / maiorEtapa) * 100)}%`,
-                              background: e.ganho
-                                ? MARCA.lima
-                                : e.perdido
-                                  ? MARCA.cinza
-                                  : MARCA.roxo,
-                            }}
-                          />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
+          <Aparece ordem={7} className="grid grid-cols-1 gap-5">
             <section className={cn(CARTAO, "flex min-w-0 flex-col gap-5 p-5 md:p-6")}>
               <TituloDeSecao
                 titulo={t("Anúncios que mais trazem leads")}
@@ -765,14 +696,18 @@ export function PainelDeInicio({
                         ? { texto: t("Orgânico"), fundo: "rgb(142 142 147 / 0.16)", cor: MARCA.cinza }
                         : o.plataforma.startsWith("google")
                           ? { texto: "GOOGLE", fundo: "rgb(34 211 238 / 0.14)", cor: MARCA.ciano }
-                          : { texto: "META", fundo: "rgb(123 47 247 / 0.18)", cor: "#b69bff" };
+                          : o.plataforma.startsWith("tiktok")
+                            ? { texto: "TIKTOK", fundo: "rgb(142 142 147 / 0.16)", cor: MARCA.cinza }
+                            : o.plataforma.startsWith("linkedin")
+                              ? { texto: "LINKEDIN", fundo: "rgb(10 116 255 / 0.16)", cor: "#4d9bff" }
+                              : { texto: "META", fundo: "rgb(123 47 247 / 0.18)", cor: "#b69bff" };
                     return (
                       <li
                         key={`${o.plataforma ?? "organico"}-${o.adId ?? o.anuncio ?? ""}`}
                         className="flex items-center gap-3 border-b border-border/60 px-2 py-2.5 last:border-b-0"
                       >
                         <span
-                          className="w-16 shrink-0 rounded-sm px-1.5 py-0.5 text-center text-[10px] font-bold tracking-wide uppercase"
+                          className="w-[4.5rem] shrink-0 rounded-sm px-1.5 py-0.5 text-center text-[10px] font-bold tracking-wide uppercase"
                           style={{ background: chip.fundo, color: chip.cor }}
                         >
                           {chip.texto}

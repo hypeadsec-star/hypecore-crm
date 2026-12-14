@@ -1,0 +1,87 @@
+"use client";
+
+/**
+ * Gadget "Agente de IA": o agente que atende (nome e estado), quantas conversas
+ * estão no automático agora e quantos avisos dele pedem gente. Os dados são os
+ * que o Inbox e a Central já medem; "passadas para humano" não tem contagem
+ * própria no produto, então o gadget mostra os avisos abertos — que é onde o
+ * agente pede ajuda — em vez de inventar um número.
+ */
+import { Robot } from "@phosphor-icons/react";
+
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
+import { cn } from "@/lib/utils";
+
+import { GadgetCard, GadgetCarregando, GadgetVazio, MiniNumero } from "./GadgetBase";
+import { useAgentesDeIA, useAvisosDoAgente, useContagensDoInbox } from "./useDadosDosGadgets";
+
+export function GadgetAgente() {
+  const t = useT();
+  const tag = useTagDeIdioma();
+  const agentes = useAgentesDeIA(true);
+  const contagens = useContagensDoInbox();
+  const avisos = useAvisosDoAgente(true);
+
+  const ativos = (agentes.data?.data ?? []).filter((a) => !a.archived_at);
+  // O que atende: o publicado e sem pausa primeiro; senão o primeiro que existir.
+  const agente = ativos.find((a) => a.published_version_id && !a.paused_at) ?? ativos[0] ?? null;
+  const estado = !agente
+    ? null
+    : agente.paused_at
+      ? "pausado"
+      : agente.published_version_id
+        ? "ativo"
+        : "rascunho";
+
+  return (
+    <GadgetCard
+      titulo={agente?.name ?? t("Agente de IA")}
+      icone={Robot}
+      subtitulo={agente ? t("Agente de IA") : undefined}
+      href="/app/ai"
+      rotuloDoLink={t("Abrir IA")}
+      acao={
+        estado ? (
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+              estado === "ativo" ? "bg-success-bg text-success-fg" : "bg-surface-elevated text-muted-foreground",
+            )}
+          >
+            {estado === "ativo" ? t("Ativo") : estado === "pausado" ? t("Pausado") : t("Rascunho")}
+          </span>
+        ) : undefined
+      }
+    >
+      {agentes.isLoading ? (
+        <GadgetCarregando linhas={2} />
+      ) : agentes.error ? (
+        <GadgetVazio texto={t("Não consegui ler o agente agora.")} href="/app/ai" rotulo={t("Abrir IA")} />
+      ) : !agente ? (
+        <GadgetVazio
+          texto={t("Ainda não há agente de IA. Crie um para atender e qualificar seus leads.")}
+          href="/app/ai/agents"
+          rotulo={t("Criar agente")}
+        />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <MiniNumero
+              valor={contagens.data?.data.automatico === undefined ? "—" : contagens.data.data.automatico.toLocaleString(tag)}
+              rotulo={t("Conversas no automático agora")}
+              destaque
+            />
+            <MiniNumero
+              valor={avisos.data ? avisos.data.data.open_count.toLocaleString(tag) : "—"}
+              rotulo={t("Avisos que pedem gente")}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t("Os avisos são onde o agente pede ajuda: abra a Central para resolvê-los.")}
+          </p>
+        </>
+      )}
+    </GadgetCard>
+  );
+}

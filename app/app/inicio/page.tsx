@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { somenteApiOficial } from "@/lib/channels/solo-oficial";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { gadgetsDoPapel } from "@/lib/inicio/gadgets";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { lerPainelDoInicio, periodoDoInicio } from "@/lib/inicio/painel";
 import { NAV_GROUPS } from "@/lib/navigation/catalogo";
@@ -90,6 +91,10 @@ export default async function InicioPage({
       mapa={mapa}
       nome={nome}
       anuncios={podeVerAnuncios ? { metaConectada } : null}
+      // O piso de cada gadget é o da tela que ele resume (`lib/inicio/gadgets.ts`).
+      gadgets={painel ? gadgetsDoPapel(activeOrg.role, plataforma) : []}
+      moeda={activeOrg.currency ?? "USD"}
+      podeConectar={plataforma || ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin}
     />
   );
 }

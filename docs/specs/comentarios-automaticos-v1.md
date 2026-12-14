@@ -37,9 +37,17 @@ Responder comentarios de publicaciones y anuncios, y abrir DM desde un comentari
 - Canales › Redes sociales › Comentarios: lista de reglas, crear/editar, probar con un texto.
 - Panel: comentarios recibidos, respondidos, pasados a DM, convertidos en negocio.
 
+## Dónde se construye
+Sobre Conexiones › Redes sociales, que ya conecta las cuentas por el proveedor
+intermedio Zernio (`lib/channels/zernio/*`, `lib/channels/social/*`). Hoy ese
+webhook solo procesa eventos de mensaje (`message.*`); los comentarios no se leen.
+La fase 1 agrega los eventos y las llamadas de comentarios de Zernio, si su API
+los ofrece. Ventaja: el proveedor ya tiene la app aprobada por Meta, así que no
+hace falta pasar nuestra propia revisión de app.
+
 ## Plataformas
-- Instagram y Facebook: fase 1, por la API de Meta (puerta directa).
-- TikTok: fase 2, solo si su API permite hoy responder comentarios y DM.
+- Instagram y Facebook: fase 1, vía Zernio (o la puerta directa de Meta si Zernio no cubre comentarios).
+- TikTok: fase 2, solo si Zernio o la API de TikTok permiten hoy responder comentarios y DM.
 
 ## Pendiente de investigación (Gemini, solo documentación pública)
 Ver `HYPECORE-OS` / brief "comentarios-meta-tiktok".

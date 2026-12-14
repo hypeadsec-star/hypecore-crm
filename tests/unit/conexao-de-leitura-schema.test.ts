@@ -32,9 +32,10 @@ describe("schema da conexão de leitura", () => {
     expect(schema.parse({ platform: "linkedin_ads", default_account_id: "  " }).default_account_id).toBeNull();
   });
 
-  it("Meta continua estrita: act_<id>", () => {
+  it("Meta aceita act_<id> e completa o prefixo de dígitos soltos", () => {
     expect(schema.parse({ platform: "meta_ads", default_account_id: "act_123" }).default_account_id).toBe("act_123");
-    expect(schema.safeParse({ platform: "meta_ads", default_account_id: "123" }).success).toBe(false);
+    expect(schema.parse({ platform: "meta_ads", default_account_id: "123" }).default_account_id).toBe("act_123");
+    expect(schema.safeParse({ platform: "meta_ads", default_account_id: "act_x" }).success).toBe(false);
   });
 
   it("TikTok: lista de ids só com dígitos, normalizada e sem repetição", () => {
@@ -65,7 +66,7 @@ describe("normalizadores de conta", () => {
     expect(normalizarContaDeLeitura("tiktok_ads", "1, 2")).toBe("1,2");
     expect(normalizarContaDeLeitura("linkedin_ads", "urn:li:sponsoredAccount:9")).toBe("9");
     expect(normalizarContaDeLeitura("meta_ads", "act_9")).toBe("act_9");
-    expect(normalizarContaDeLeitura("meta_ads", "9")).toBeNull();
+    expect(normalizarContaDeLeitura("meta_ads", "9")).toBe("act_9");
     expect(normalizarContaLinkedIn("abc")).toBeNull();
   });
 });

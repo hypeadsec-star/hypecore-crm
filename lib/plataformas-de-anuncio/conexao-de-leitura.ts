@@ -28,9 +28,14 @@ export const MAXIMO_DE_ANUNCIANTES_TIKTOK = 20;
 
 const SO_DIGITOS = /^\d{1,32}$/;
 
-/** `act_123` → `act_123`; qualquer outra coisa → `null`. (A Meta continua estrita.) */
+/**
+ * `act_123` → `act_123`; `123` → `act_123` (quem copia do Gerenciador de
+ * Anúncios cola só os dígitos); qualquer outra coisa → `null`.
+ */
 export function normalizarContaMeta(valor: string): string | null {
-  return /^act_\d+$/.test(valor.trim()) ? valor.trim() : null;
+  const v = valor.trim();
+  if (/^\d{1,32}$/.test(v)) return `act_${v}`;
+  return /^act_\d+$/.test(v) ? v : null;
 }
 
 /**

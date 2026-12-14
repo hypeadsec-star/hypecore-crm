@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
 
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { hrefEs } from "@/lib/navigation/slugs-es";
+
 /**
  * PREFETCH POR INTENÇÃO — para o menu, que antes prefetchava a árvore inteira.
  *
@@ -48,10 +51,13 @@ import { useCallback, useRef } from "react";
  */
 export function usePrefetchPorIntencao() {
   const router = useRouter();
+  const idioma = useIdioma();
   const jaPedidos = useRef(new Set<string>());
 
   return useCallback(
-    (href: string) => {
+    (hrefInterno: string) => {
+      // O Link renderiza o caminho público (es); o prefetch pede o mesmo.
+      const href = hrefEs(hrefInterno, idioma);
       const pedir = () => {
         if (jaPedidos.current.has(href)) return;
         jaPedidos.current.add(href);
@@ -59,6 +65,6 @@ export function usePrefetchPorIntencao() {
       };
       return { prefetch: false as const, onPointerEnter: pedir, onFocus: pedir };
     },
-    [router],
+    [router, idioma],
   );
 }

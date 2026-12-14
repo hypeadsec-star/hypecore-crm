@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useHrefEs, usePathnameInterno } from "@/hooks/navigation/useHrefEs";
 import { ArrowRight } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
@@ -37,7 +37,8 @@ interface AdminSidebarProps {
 export function AdminSidebar({ userEmail, variant = "desktop", modulosLigados = [] }: AdminSidebarProps) {
   const t = useT();
   const isMobile = variant === "mobile";
-  const pathname = usePathname();
+  const pathname = usePathnameInterno();
+  const hrefDe = useHrefEs();
   // Por PROP do servidor, e nunca `branding()`: aquela função lê fontes
   // diferentes nos dois lados da fronteira (`window.__PUBLIC_ENV__` no
   // navegador, `process.env` no servidor), e desde que o layout raiz passou a
@@ -73,7 +74,7 @@ export function AdminSidebar({ userEmail, variant = "desktop", modulosLigados = 
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={hrefDe(item.href)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",

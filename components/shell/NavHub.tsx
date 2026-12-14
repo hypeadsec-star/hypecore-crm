@@ -10,6 +10,7 @@ import { portasLegiveis } from "@/lib/extensions/portas-legiveis";
 import { localize, type ExtensionManifest } from "@/lib/extensions/manifest";
 import type { ExtensionGuideView } from "@/lib/extensions/view";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { hrefEs } from "@/lib/navigation/slugs-es";
 import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { hubSections, type NavGroupId } from "@/lib/navigation/registry";
 import { BookOpen, Lightbulb, ListChecks, Warning } from "@/lib/ui/icons";
@@ -110,7 +111,7 @@ export function NavHub({
             {items.map((item) => {
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} className="block">
+                <Link key={item.href} href={hrefEs(item.href, locale)} className="block">
                   <Card className="flex h-full gap-3 p-4 transition-colors hover:border-border-strong">
                     <Icon
                       size={20}
@@ -150,7 +151,7 @@ export function NavHub({
               </p>
             </div>
             <Link
-              href="/app/extensions"
+              href={hrefEs("/app/extensions", locale)}
               className="text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-hidden"
             >
               {traduzir("Gerenciar extensões", locale)}
@@ -188,7 +189,7 @@ export function NavHub({
                   return (
                     <Link
                       key={`${guide.installation_id}:${contribution.id}`}
-                      href={`/app/extensions/${encodeURIComponent(guide.installation_id)}?card=${encodeURIComponent(contribution.id)}`}
+                      href={hrefEs(`/app/extensions/${encodeURIComponent(guide.installation_id)}?card=${encodeURIComponent(contribution.id)}`, locale)}
                       data-testid={`extension-contribution-${guide.installation_id}-${contribution.id}`}
                       className="block rounded-lg focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-hidden"
                     >

@@ -7,6 +7,7 @@ import { modulosLigados } from "@/lib/instalacao/modulos";
 import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
+import { hrefEs } from "@/lib/navigation/slugs-es";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => tituloDaTela((t) => t("Configurações"));
@@ -46,7 +47,7 @@ export default async function SettingsHubPage() {
   return (
     <>
       {agencia && (
-        <Link className="mx-6 mt-6 block rounded-lg border p-6" href={porta.href}>
+        <Link className="mx-6 mt-6 block rounded-lg border p-6" href={hrefEs(porta.href, idioma)}>
           <h2 className="font-semibold">{traduzir(porta.label, idioma)}</h2>
           <p className="text-sm text-muted-foreground">{traduzir(porta.description, idioma)}</p>
         </Link>

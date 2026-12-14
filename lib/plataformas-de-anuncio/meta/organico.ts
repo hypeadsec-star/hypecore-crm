@@ -315,6 +315,40 @@ async function desempenhoDoInstagram(
   return { conta, seguidores: conta.seguidores, alcance, visualizacoes, interacoes, melhores };
 }
 
+/**
+ * Os campos dos posts, do mais completo ao mínimo. Visto numa Página própria
+ * (HYPECORE, 13/12/2026): com o token de usuário do sistema e
+ * `pages_read_engagement` concedido, a leitura dos posts seguia recusada por
+ * permissão. A suspeita é `comments.summary` — comentário é conteúdo de
+ * TERCEIRO e pode exigir `pages_read_user_content`, que o token de leitura não pede.
+ * Em vez de exigir mais uma permissão, a leitura degrada: tira os comentários,
+ * depois as reações, e só avisa se nem o post cru vier.
+ */
+const CAMPOS_DOS_POSTS = [
+  "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares",
+  "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),shares",
+  "id,message,created_time,permalink_url,full_picture,shares",
+] as const;
+
+async function lerPostsDoFacebook(
+  paginaId: string,
+  janela: JanelaDeLeitura,
+  token: string,
+): Promise<LeituraOrganica<z.infer<typeof PostsFbCrusSchema>>> {
+  let ultima: LeituraOrganica<z.infer<typeof PostsFbCrusSchema>> | null = null;
+  for (const fields of CAMPOS_DOS_POSTS) {
+    ultima = await lerDaGraph(
+      `${paginaId}/posts`,
+      { fields, since: String(janela.desde), until: String(janela.ate), limit: String(POSTS_LIDOS) },
+      token,
+      PostsFbCrusSchema,
+      "facebook_posts",
+    );
+    if (ultima.ok || ultima.aviso.tipo !== "permissao") return ultima;
+  }
+  return ultima!;
+}
+
 async function desempenhoDoFacebook(
   paginaId: string,
   seguidores: number | null,
@@ -326,19 +360,7 @@ async function desempenhoDoFacebook(
     metricaDaPagina(paginaId, "page_total_media_view_unique", janela, token, avisos),
     metricaDaPagina(paginaId, "page_media_view", janela, token, avisos),
     metricaDaPagina(paginaId, "page_post_engagements", janela, token, avisos),
-    lerDaGraph(
-      `${paginaId}/posts`,
-      {
-        fields:
-          "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares",
-        since: String(janela.desde),
-        until: String(janela.ate),
-        limit: String(POSTS_LIDOS),
-      },
-      token,
-      PostsFbCrusSchema,
-      "facebook_posts",
-    ),
+    lerPostsDoFacebook(paginaId, janela, token),
   ]);
 
   let melhores: PublicacaoOrganica[] = [];

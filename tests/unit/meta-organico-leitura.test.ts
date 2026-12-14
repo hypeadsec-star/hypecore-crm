@@ -145,6 +145,32 @@ describe("lerDesempenhoOrganico", () => {
     expect(chamadas.find((c) => /\/111\?/.test(c.url))?.auth).toBe("Bearer TOKEN-USUARIO");
   });
 
+  it("post recusado por permissão tenta de novo sem comentários e entrega as publicações", async () => {
+    const chamadas = roteador([
+      [/\/111\/insights/, () => resposta({ data: [] })],
+      [
+        /\/111\/posts.*comments/,
+        () => erroDaGraph(10, "(#10) This endpoint requires the 'pages_read_engagement' permission"),
+      ],
+      [
+        /\/111\/posts/,
+        () =>
+          resposta({
+            data: [{ id: "111_1", message: "Post da Página", created_time: "2026-12-10T10:00:00+0000" }],
+          }),
+      ],
+      [/\/999\//, () => resposta({ data: [] })],
+      [/\/111\?/, () => resposta(PAGINA)],
+    ]);
+    const r = await lerDesempenhoOrganico("TOKEN-USUARIO", "111", 28, agora);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.dados.facebook.melhores.map((m) => m.id)).toEqual(["111_1"]);
+      expect(r.dados.avisos.some((a) => a.onde === "facebook_posts")).toBe(false);
+    }
+    expect(chamadas.filter((c) => /\/111\/posts/.test(c.url)).length).toBe(2);
+  });
+
   it("90 dias pedem o Instagram em 3 blocos e avisam que o alcance soma blocos", async () => {
     const chamadas = roteador([
       [/\/999\/insights/, () => resposta({ data: [{ name: "reach", total_value: { value: 10 } }] })],

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { categoriaDePerdaNoIdioma } from "@/lib/i18n/vocabulario-semente";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +55,7 @@ const STATUS_OPTIONS: Array<{ value: NonNullable<LeadFilters["status"]>; label: 
 
 export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps) {
   const t = useT();
+  const idioma = useIdioma();
   const user = useUser();
   const { data: members } = useAssignableMembers(true);
   const { data: agents } = useAssignableAgents(true);
@@ -206,7 +209,9 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
   const categoriaLabel =
     filters.lostCategory === SEM_CATEGORIA
       ? t("Sem categoria")
-      : (filters.lostCategory ?? t("Todas"));
+      : filters.lostCategory
+        ? categoriaDePerdaNoIdioma(filters.lostCategory, idioma)
+        : t("Todas");
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2">
@@ -324,7 +329,7 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
                     key={categoria}
                     onClick={() => onChange({ ...filters, lostCategory: categoria })}
                   >
-                    {categoria === SEM_CATEGORIA ? t("Sem categoria") : categoria}
+                    {categoria === SEM_CATEGORIA ? t("Sem categoria") : categoriaDePerdaNoIdioma(categoria, idioma)}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>

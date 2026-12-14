@@ -15,6 +15,8 @@
 import type { JanelaDeMetricas } from "@/lib/metrics/periodo-do-desempenho";
 import { ErroDoPainel } from "./ErroDoPainel";
 import { useT } from "@/hooks/i18n/useT";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { categoriaDePerdaNoIdioma } from "@/lib/i18n/vocabulario-semente";
 import { rotuloDoMotivoDePerda } from "@/lib/schemas/leads";
 import { SEM_CATEGORIA, SEM_ETAPA, SEM_MOEDA, SEM_MOTIVO } from "@/lib/metrics/perdas";
 import { usePerdasMetrics } from "@/hooks/metrics/usePerdasMetrics";
@@ -81,6 +83,7 @@ function Bloco({
 
 export function PerdasPanel({ janela }: { janela: JanelaDeMetricas }) {
   const t = useT();
+  const idioma = useIdioma();
   const { data, isLoading, isError, isFetching, refetch } = usePerdasMetrics(janela);
   if (janela === undefined || isLoading) return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
   if (isError || !data)
@@ -107,7 +110,12 @@ export function PerdasPanel({ janela }: { janela: JanelaDeMetricas }) {
             return canonico === motivo ? motivo : t(canonico);
           }}
         />
-        <Bloco titulo="Por categoria" linhas={relatorio.porCategoria} coluna="Categoria" />
+        <Bloco
+          titulo="Por categoria"
+          linhas={relatorio.porCategoria}
+          coluna="Categoria"
+          rotulo={(categoria) => categoriaDePerdaNoIdioma(categoria, idioma)}
+        />
         <Bloco titulo="Por etapa de saída" linhas={relatorio.porEtapa} coluna="Etapa" />
 
         <div className="space-y-2 md:col-span-3">

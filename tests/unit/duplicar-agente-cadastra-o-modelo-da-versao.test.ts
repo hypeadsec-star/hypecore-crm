@@ -94,7 +94,7 @@ describe("duplicar agente — a GRAVAÇÃO usa o modelo da versão", () => {
     });
 
     expect(r.ok).toBe(true);
-    expect(inseridos.ai_agents?.[0]?.name).toBe("Vendas (cópia)");
+    expect(inseridos.ai_agents?.[0]?.name).toBe("Vendas (copia)");
     expect(inseridos.ai_agents?.[0]?.model).toBe("openai/gpt-5.1");
     expect(inseridos.ai_agent_versions?.[0]?.model).toBe("gpt-5.1");
   });

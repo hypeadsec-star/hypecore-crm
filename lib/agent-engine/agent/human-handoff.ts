@@ -24,6 +24,7 @@ import { guardServiceEffect } from "@/lib/atendimento/fronteira-server";
  * tenant/lead/conversation vêm da ROW do job (closure do run), NUNCA do payload (regra dura 1).
  * O contexto vai à passagem (é PARA o humano assumir) — mas NUNCA a log (PII fora de log, regra 8).
  */
+import { idiomaDoMotor } from '@/lib/agent-engine/agent/idioma-do-turno';
 import { z } from 'zod';
 import type pg from 'pg';
 
@@ -50,7 +51,7 @@ import {
 } from '@/lib/escalacao/passagem';
 import { traduzir } from '@/lib/i18n/dicionario';
 import { donoHumanoVetaIA, lerModoIaComDono } from '@/lib/ai/elegibilidade/ia-com-dono';
-import { normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
+import type { Idioma } from '@/lib/i18n/idiomas';
 import { sqlContatoInterno } from '@/lib/contacts/tags-internas';
 import { CONVERSATION_TERMINAL_STATUSES } from '@/lib/schemas';
 import { ehOptOutProvavel } from '@/lib/opt-out/deteccao';
@@ -87,6 +88,11 @@ const HUMAN_HANDOFF_PATTERNS: readonly RegExp[] = [
   /\bme\s+(?:passa|passe|transfere|transfira|encaminha|encaminhe|manda|mande)\s+(?:pra|para|pro)\s+(?:um[a]?\s+)?(?:atendente|humano|pessoa|gente|setor|comercial)\b/,
   /\batendimento\s+humano\b/,
   /\b(?:atendente|humano|pessoa)\s+de\s+verdade\b/,
+  // Español (HYPECORE atiende solo en español): las mismas cuatro formas.
+  /\b(?:hablar|conversar|comunicarme|comunicar)\s+con\s+(?:un[a]?\s+|alguien\s+)?(?:persona|humano|asesor[a]?|agente|operador[a]?|vendedor[a]?|representante|responsable|alguien)\b/,
+  /\b(?:pasame|pasenme|paseme|comunicame|comuniqueme|transfiereme|transfierame)\s+(?:con\s+)?(?:un[a]?\s+)?(?:persona|humano|asesor[a]?|agente|operador[a]?)\b/,
+  /\batencion\s+humana\b/,
+  /\b(?:persona|humano|asesor[a]?)\s+(?:real|de\s+verdad)\b/,
 ];
 
 /** True se a mensagem do lead é um pedido explícito de atendimento humano (determinístico). */
@@ -888,12 +894,12 @@ async function idiomaDaOrganizacao(db: pg.Pool, tenantId: string, log: Logger): 
       'select locale from organizations where id = $1',
       [tenantId],
     );
-    return normalizarIdioma(rows[0]?.locale ?? null);
+    return idiomaDoMotor(rows[0]?.locale ?? null);
   } catch (err) {
-    log.warn('idioma da organização não lido — aviso da Central em português', {
+    log.warn('idioma da organização não lido — aviso da Central no idioma da interface', {
       error: err instanceof Error ? err.message.slice(0, 120) : 'erro desconhecido',
     });
-    return 'pt-BR';
+    return idiomaDoMotor(null);
   }
 }
 

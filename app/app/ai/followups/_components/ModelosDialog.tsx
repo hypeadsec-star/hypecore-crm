@@ -130,7 +130,8 @@ export function ModelosDialog({ open, onOpenChange, nomesExistentes }: Props) {
 
         <ul className="flex flex-col gap-3">
           {MODELOS_DE_FOLLOWUP.map((modelo) => {
-            const jaInstalado = nomesExistentes.includes(modelo.nome);
+            const jaInstalado =
+              nomesExistentes.includes(modelo.nome) || nomesExistentes.includes(t(modelo.nome));
             const etapaEscolhida = etapaPorModelo[modelo.id];
             const faltaEtapa = modelo.pedeEtapa && !etapaEscolhida;
             const instalando = instalar.isPending && instalar.variables?.model_id === modelo.id;
@@ -145,7 +146,7 @@ export function ModelosDialog({ open, onOpenChange, nomesExistentes }: Props) {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="neutral">{t(modelo.jornada)}</Badge>
-                      <h3 className="font-medium">{modelo.nome}</h3>
+                      <h3 className="font-medium">{t(modelo.nome)}</h3>
                     </div>
                     <p className="mt-1 text-sm text-text-muted">{t(modelo.resumo)}</p>
                   </div>

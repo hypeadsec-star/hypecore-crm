@@ -1158,7 +1158,7 @@ describe("POST /api/v1/ai/followup-flows/:id/duplicate", () => {
     const body = (await res.json()) as { data: Row };
     expect(body.data.status).toBe("draft");
     expect(body.data.active_version_id).toBeNull();
-    expect(body.data.name).toBe("Carrinho (cópia)");
+    expect(body.data.name).toBe("Carrinho (copia)");
     expect(body.data.draft_graph).toEqual(VALID_GRAPH);
     expect(body.data.trigger_config).toEqual({
       kind: "silence",
@@ -1191,7 +1191,7 @@ describe("POST /api/v1/ai/followup-flows/:id/duplicate", () => {
 
   it("segunda cópia numera o nome — unique (organization_id, name)", async () => {
     const db = makeDb(
-      [origem(), origem({ id: P2, name: "Carrinho (cópia)", status: "draft", active_version_id: null })],
+      [origem(), origem({ id: P2, name: "Carrinho (copia)", status: "draft", active_version_id: null })],
       [],
     );
     session("manager", db);
@@ -1199,7 +1199,7 @@ describe("POST /api/v1/ai/followup-flows/:id/duplicate", () => {
     const res = await POST(req("POST"), ctx(P1));
     expect(res.status).toBe(201);
     const body = (await res.json()) as { data: Row };
-    expect(body.data.name).toBe("Carrinho (cópia 2)");
+    expect(body.data.name).toBe("Carrinho (copia 2)");
   });
 });
 

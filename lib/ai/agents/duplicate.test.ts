@@ -198,7 +198,7 @@ describe("duplicateAgentWithVersion", () => {
     const agente = inserts.find((i) => i.table === "ai_agents")!;
     expect(agente.row.published_version_id).toBeUndefined();
     expect(agente.row.is_default).toBe(false);
-    expect(agente.row.name).toBe("Suporte (cópia)");
+    expect(agente.row.name).toBe("Suporte (copia)");
   });
 
   it("prefere a draft mais recente à published", async () => {
@@ -324,7 +324,7 @@ describe("duplicar com a assinatura do ChatGPT na origem (#2458)", () => {
 
 /**
  * Duplicar o MESMO agente duas vezes (#3978). O nome da cópia era literalmente
- * `${name} (cópia)`: a segunda tentativa gravava o mesmo nome da primeira,
+ * `${name} (copia)`: a segunda tentativa gravava o mesmo nome da primeira,
  * batia em `ai_agents_name_unique` e a rota devolvia 500. Aqui o índice é
  * simulado (não há banco de pé no teste) — a segunda duplicação devolve
  * `agent_insert_failed` mesmo código 23505 do banco → 500 na rota.
@@ -338,7 +338,7 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
     return String(agente.row.name);
   }
 
-  it("(cópia), (cópia 2), (cópia 3) — e o nome do original nunca volta", async () => {
+  it("(copia), (copia 2), (copia 3) — e o nome do original nunca volta", async () => {
     const { db, inserts } = makeDb({
       agent: AGENTE_MCP,
       published: VERSAO_PUBLICADA,
@@ -355,33 +355,33 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
       nomes.push(nomeInserido(inserts));
     }
 
-    expect(nomes).toEqual(["Suporte (cópia)", "Suporte (cópia 2)", "Suporte (cópia 3)"]);
+    expect(nomes).toEqual(["Suporte (copia)", "Suporte (copia 2)", "Suporte (copia 3)"]);
     expect(nomes).not.toContain("Suporte");
   });
 
-  it("não pula número: (cópia) livre com (cópia 2) ocupada dá (cópia)", async () => {
+  it("não pula número: (copia) livre com (copia 2) ocupada dá (copia)", async () => {
     const { db, inserts } = makeDb({
       agent: AGENTE_MCP,
       published: VERSAO_PUBLICADA,
-      nomes: { [ORG]: ["Suporte", "Suporte (cópia 2)"] },
+      nomes: { [ORG]: ["Suporte", "Suporte (copia 2)"] },
     });
 
     const res = await duplicateAgentWithVersion(db, pedido);
     expect(res.ok).toBe(true);
-    expect(nomeInserido(inserts)).toBe("Suporte (cópia)");
+    expect(nomeInserido(inserts)).toBe("Suporte (copia)");
   });
 
-  it("nome que já é cópia continua a linhagem: (cópia) vira (cópia 2), não (cópia) (cópia)", async () => {
-    const copia = { ...AGENTE_MCP, name: "Suporte (cópia)" };
+  it("nome que já é cópia continua a linhagem: (copia) vira (copia 2), não (copia) (copia)", async () => {
+    const copia = { ...AGENTE_MCP, name: "Suporte (copia)" };
     const { db, inserts } = makeDb({
       agent: copia,
       published: VERSAO_PUBLICADA,
-      nomes: { [ORG]: ["Suporte", "Suporte (cópia)"] },
+      nomes: { [ORG]: ["Suporte", "Suporte (copia)"] },
     });
 
     const res = await duplicateAgentWithVersion(db, pedido);
     expect(res.ok).toBe(true);
-    expect(nomeInserido(inserts)).toBe("Suporte (cópia 2)");
+    expect(nomeInserido(inserts)).toBe("Suporte (copia 2)");
   });
 
   it("teto de 120 do schema: o sufixo come o fim do nome e o resultado continua válido", async () => {
@@ -396,7 +396,7 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
     expect(primeira.ok).toBe(true);
     const nome1 = nomeInserido(inserts);
     expect(nome1.length).toBe(120);
-    expect(nome1.endsWith(" (cópia)")).toBe(true);
+    expect(nome1.endsWith(" (copia)")).toBe(true);
     // A MESMA régua com que a tela cria um agente: `agentMcpCreateSchema.name`.
     expect(agentMcpCreateSchema.shape.name.safeParse(nome1).success).toBe(true);
 
@@ -404,7 +404,7 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
     expect(segunda.ok).toBe(true);
     const nome2 = nomeInserido(inserts);
     expect(nome2).not.toBe(nome1);
-    expect(nome2.endsWith(" (cópia 2)")).toBe(true);
+    expect(nome2.endsWith(" (copia 2)")).toBe(true);
     expect(nome2.length).toBeLessThanOrEqual(120);
     expect(agentMcpCreateSchema.shape.name.safeParse(nome2).success).toBe(true);
   });
@@ -425,7 +425,7 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
     expect(a.ok && b.ok, `${a.ok ? "" : a.message} ${b.ok ? "" : b.message}`).toBe(true);
     const gravados = inserts.filter((i) => i.table === "ai_agents").map((i) => String(i.row.name));
     // A colisão aconteceu (3 tentativas para 2 cópias) e foi resolvida.
-    expect(gravados).toEqual(["Suporte (cópia)", "Suporte (cópia)", "Suporte (cópia 2)"]);
+    expect(gravados).toEqual(["Suporte (copia)", "Suporte (copia)", "Suporte (copia 2)"]);
   });
 
   it("outra organização com o mesmo nome não ocupa o nome desta", async () => {
@@ -435,14 +435,14 @@ describe("duplicar o mesmo agente mais de uma vez (#3978)", () => {
       published: VERSAO_PUBLICADA,
       nomes: {
         // A outra organização já tem as três primeiras cópias; esta, nenhuma.
-        [OUTRA]: ["Suporte", "Suporte (cópia)", "Suporte (cópia 2)"],
+        [OUTRA]: ["Suporte", "Suporte (copia)", "Suporte (copia 2)"],
         [ORG]: ["Suporte"],
       },
     });
 
     const res = await duplicateAgentWithVersion(db, pedido);
     expect(res.ok).toBe(true);
-    // Se a lista de nomes vazasse entre organizações, sairia "(cópia 3)".
-    expect(nomeInserido(inserts)).toBe("Suporte (cópia)");
+    // Se a lista de nomes vazasse entre organizações, sairia "(copia 3)".
+    expect(nomeInserido(inserts)).toBe("Suporte (copia)");
   });
 });

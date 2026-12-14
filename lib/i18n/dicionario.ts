@@ -32,6 +32,7 @@
  * do que estava.
  */
 import { TEXTOS_CADENCIAS } from "./cadencias";
+import { TEXTOS_FOLLOWUP_MODELOS } from "./followup-modelos";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { entradaDoCatalogo } from "./catalogos";
 import type { Idioma } from "./idiomas";
@@ -113,6 +114,7 @@ export const DICIONARIO: Traducoes = {
   "A Meta não aceitou a conexão:": { es: "Meta no aceptó la conexión:" },
   ...TEXTOS_CONTRATACAO,
   ...TEXTOS_MCP_AGENTES,
+  ...TEXTOS_FOLLOWUP_MODELOS,
   ...TEXTOS_MCP_OAUTH,
   ...TEXTOS_TABELA_DE_VALORES,
   ...TEXTOS_DO_MOTOR_GRAVADO,

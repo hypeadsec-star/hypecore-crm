@@ -526,7 +526,7 @@ export async function duplicarAcao(
     .from("campaigns")
     .insert({
       organization_id: c.organization_id,
-      name: `${c.name} (cópia)`.slice(0, 160),
+      name: `${c.name} (copia)`.slice(0, 160),
       description: c.description,
       channel_session_id: c.channel_session_id,
       message_body: c.message_body,

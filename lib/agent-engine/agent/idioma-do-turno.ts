@@ -51,7 +51,7 @@
  *     volta muda de língua, as chaves não.
  */
 import { traduzir } from '@/lib/i18n/dicionario';
-import { normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
+import { IDIOMA_DA_INTERFACE, IDIOMA_PADRAO, normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
 
 export type { Idioma };
 
@@ -69,7 +69,12 @@ export const FRASES_PT_DO_ITEM_1: readonly string[] = [
 
 /** O idioma gravado na organização, degradando para o padrão do produto. */
 export function idiomaDoMotor(bruto: string | null | undefined): Idioma {
-  return normalizarIdioma(bruto);
+  // HYPECORE atiende solo en español (migration 9518 graba `es` en toda
+  // organización). Si la lectura falla o trae un valor desconocido, el motor
+  // cae al idioma de la interfaz, nunca al portugués del producto original:
+  // un aviso en portugués al cliente es peor que uno genérico en español.
+  const valido = normalizarIdioma(bruto);
+  return valido === IDIOMA_PADRAO && bruto !== IDIOMA_PADRAO ? IDIOMA_DA_INTERFACE : valido;
 }
 
 /**

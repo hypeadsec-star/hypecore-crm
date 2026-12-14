@@ -376,9 +376,9 @@ const CASOS: Caso[] = [
     papelDoToken: "admin",
     resource: "followup_flows",
     audita: "followup_flow.duplicated",
-    esperaNaResposta: ["Fluxo A (cópia)"],
+    esperaNaResposta: ["Fluxo A (copia)"],
     confere: (viva) => {
-      const copia = viva.followup_flow_pointers?.find((l) => l.name === "Fluxo A (cópia)");
+      const copia = viva.followup_flow_pointers?.find((l) => l.name === "Fluxo A (copia)");
       expect(copia?.organization_id).toBe(ORG_A);
     },
     statusDeB: 404,

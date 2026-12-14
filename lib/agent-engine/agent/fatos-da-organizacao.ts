@@ -68,7 +68,7 @@ export async function fatosDaOrganizacao(
       idioma_padrao: IDIOMA_PADRAO,
       error: (err instanceof Error ? err.message : String(err)).slice(0, 120),
     });
-    return { fuso: FUSO_PADRAO, idioma: IDIOMA_PADRAO };
+    return { fuso: FUSO_PADRAO, idioma: idiomaDoMotor(null) };
   }
 
   const tz = bruto?.timezone?.trim() ?? '';

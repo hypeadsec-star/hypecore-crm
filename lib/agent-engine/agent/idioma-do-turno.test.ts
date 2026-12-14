@@ -201,13 +201,13 @@ describe("o idioma chega ao turno sem consulta nova", () => {
     expect(consultas).toHaveLength(1);
   });
 
-  it("locale nulo, desconhecido ou leitura que falha degradam para pt-BR", async () => {
+  it("locale nulo, desconhecido ou leitura que falha degradam para es (HYPECORE, 0.4.3)", async () => {
     const nulo: Queryable = {
       query: (async () => ({ rows: [{ timezone: "America/Sao_Paulo", locale: null }], rowCount: 1 })) as unknown as Queryable["query"],
     };
     await expect(fatosDaOrganizacao(nulo, "org-1")).resolves.toEqual({
       fuso: "America/Sao_Paulo",
-      idioma: "pt-BR",
+      idioma: "es",
     });
 
     const estourado: Queryable = {
@@ -217,15 +217,15 @@ describe("o idioma chega ao turno sem consulta nova", () => {
     };
     await expect(fatosDaOrganizacao(estourado, "org-1")).resolves.toEqual({
       fuso: FUSO_PADRAO,
-      idioma: "pt-BR",
+      idioma: "es",
     });
   });
 
   it("normalizarIdioma fecha o campo da organização no padrão do produto", () => {
     expect(idiomaDoMotor("es")).toBe("es");
     expect(idiomaDoMotor("pt-BR")).toBe("pt-BR");
-    expect(idiomaDoMotor(null)).toBe("pt-BR");
-    expect(idiomaDoMotor("klingon")).toBe("pt-BR");
+    expect(idiomaDoMotor(null)).toBe("es");
+    expect(idiomaDoMotor("klingon")).toBe("es");
   });
 });
 

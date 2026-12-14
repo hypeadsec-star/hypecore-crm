@@ -68,6 +68,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { HOLIDAYS_BR_ISO } from "@/lib/lgpd/holidays-br";
+import { HOLIDAYS_EC_ISO } from "@/lib/lgpd/holidays-ec";
 import { HOLIDAYS_PT_ISO } from "@/lib/lgpd/holidays-pt";
 
 /** ISO-3166 alpha-2, em maiúsculas. `null`/vazio na coluna significa Brasil. */
@@ -329,6 +330,31 @@ export function isValidNif(raw: string): boolean {
   return digito === parseInt(s[8]!, 10);
 }
 
+/**
+ * La cédula de identidad ecuatoriana — módulo 10 del Registro Civil (algoritmo
+ * público, no es un checksum inventado; respeta la regla del #928).
+ *
+ * Diez dígitos: los dos primeros son la provincia (01–24; 30 = ecuatoriano
+ * registrado en el exterior), el tercero es < 6 en persona natural y el décimo
+ * es el dígito verificador. Coeficientes 2,1,2,1,2,1,2,1,2 sobre los nueve
+ * primeros; a todo producto ≥ 10 se le resta 9; el verificador es
+ * `(10 − suma mod 10) mod 10`.
+ */
+export function isValidCedulaEc(raw: string): boolean {
+  const s = raw.replace(/\D/g, "");
+  if (!/^\d{10}$/.test(s) || /^(\d)\1{9}$/.test(s)) return false;
+  const provincia = parseInt(s.slice(0, 2), 10);
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return false;
+  if (parseInt(s[2]!, 10) > 5) return false;
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    let p = parseInt(s[i]!, 10) * (i % 2 === 0 ? 2 : 1);
+    if (p >= 10) p -= 9;
+    suma += p;
+  }
+  return (10 - (suma % 10)) % 10 === parseInt(s[9]!, 10);
+}
+
 const DOCUMENTO_BR: DocumentoDoTitular = {
   rotulo: "CPF",
   exemplo: "000.000.000-00",
@@ -483,6 +509,81 @@ const PERFIL_PT: PerfilDoPais = {
   ],
 };
 
+const DOCUMENTO_EC: DocumentoDoTitular = {
+  rotulo: "Cédula de identidad",
+  exemplo: "171234567-8",
+  regra: "dígito verificador (módulo 10 del Registro Civil)",
+  mensagemInvalido: "Cédula de identidad inválida",
+  confereDigito: true,
+  apelidosDoCabecalho: ["cedula", "cedula_de_identidad", "ci"],
+  valida: isValidCedulaEc,
+  normaliza: (valor) => valor.replace(/\D/g, ""),
+};
+
+/**
+ * Ecuador — el país donde HYPECORE vende (decisión del dueño: solo Ecuador).
+ *
+ * ⚠️ La cita de la ley y el plazo NO pasaron por abogado. Los datos de la ley
+ * (LOPDP, R.O. Suplemento 459, 26-may-2021), la autoridad y el plazo de 15
+ * días vienen del dueño del producto; el artículo del derecho de acceso (art.
+ * 13) es el que el dueño debe CONFIRMAR con su asesor legal antes de afirmarlo
+ * a un titular. El plazo se cuenta en días hábiles con el calendario de
+ * `holidays-ec.ts` (el producto no distingue días corridos): si el asesor lo
+ * quiere en días corridos, el cambio es el calendario de este perfil y el
+ * `slaDays` de los pedidos, no un campo nuevo.
+ */
+const PERFIL_EC: PerfilDoPais = {
+  codigo: "EC",
+  nome: "Ecuador",
+  documento: DOCUMENTO_EC,
+  empresa: {
+    rotuloNomeLegal: "Razón social",
+    // RUC: Registro Único de Contribuyentes, 13 dígitos (cédula + 001 en persona
+    // natural). La columna sigue siendo `cnpj`; solo cambia lo que se lee.
+    rotuloNumero: "RUC",
+  },
+  telefoneExemplo: "+593991234567",
+  idioma: "es",
+  fusoDoSugerido: "America/Guayaquil",
+  lei: {
+    nome: "LOPDP",
+    numero:
+      "Ley Orgánica de Protección de Datos Personales, Registro Oficial Suplemento 459, 26-may-2021",
+    artigo: "art. 13",
+    revisada: true,
+    rotuloNoDocumento: "Derecho ejercido",
+  },
+  papel: {
+    controlador: "Responsable del tratamiento",
+    encarregado: "Delegado de protección de datos",
+  },
+  autoridadeDeSupervisao: {
+    nome: "Superintendencia de Protección de Datos Personales",
+    site: "https://www.spdp.gob.ec",
+  },
+  calendario: {
+    feriados: HOLIDAYS_EC_ISO,
+    rotulo: "feriados nacionales ecuatorianos",
+  },
+  padroesDePii: [
+    {
+      tipo: "telefoneEC",
+      marcador: "[TELEFONE]",
+      fonte: "\\+593[\\s.-]?\\d(?:[\\s.-]?\\d){8}",
+      naoCobre: "celular local con `0` inicial sin el prefijo `+593` (09XXXXXXXX): es indistinguible de otros números de 10 dígitos",
+    },
+    {
+      tipo: "cedulaEC",
+      marcador: "[CEDULA]",
+      // Provincia válida + tercer dígito 0–5: deja fuera el celular local
+      // `09 9XXXXXXX` (tercer dígito 9) y los números de pedido que no tienen
+      // esta forma. No conferimos el verificador aquí: es redacción, no validación.
+      fonte: "\\b(?:0[1-9]|1\\d|2[0-4]|30)[0-5]\\d{6}-?\\d\\b",
+      naoCobre: "RUC de 13 dígitos (la cédula en su inicio sí se redacta) y cédula con espacios internos",
+    },
+  ],
+};
+
 /**
  * O registro de países conhecidos.
  *
@@ -498,7 +599,21 @@ const PERFIL_PT: PerfilDoPais = {
 export const PERFIS_DO_PAIS: Record<CodigoDePais, PerfilDoPais> = {
   BR: PERFIL_BR,
   PT: PERFIL_PT,
+  EC: PERFIL_EC,
 };
+
+/**
+ * Los países que el selector de Configuraciones OFRECE — decisión del dueño de
+ * HYPECORE: se vende solo en Ecuador (Latinoamérica); Brasil y Portugal salen
+ * de las opciones. Los perfiles BR/PT siguen en `PERFIS_DO_PAIS` porque
+ * `perfilDoPais(null)` degrada a Brasil y hay datos y tests que dependen de
+ * ese registro; esconderlos aquí no rompe a nadie. Exportado mutable de
+ * propósito, igual que `PERFIS_DO_PAIS`: los tests registran un país sintético.
+ */
+export const PAISES_OFERECIDOS: CodigoDePais[] = ["EC"];
+
+/** El país con que nace una organización nueva. */
+export const PAIS_DA_ORGANIZACAO_NOVA: CodigoDePais = "EC";
 
 /** O perfil de um código; vazio ou desconhecido degrada para o Brasil. */
 export function perfilDoPais(codigo: CodigoDePais | null | undefined): PerfilDoPais {
@@ -510,7 +625,7 @@ export function perfilDoPais(codigo: CodigoDePais | null | undefined): PerfilDoP
 /** O que o seletor de Configurações › Empresa oferece. */
 export function paisesOferecidos(): PerfilDoPais[] {
   return Object.values(PERFIS_DO_PAIS)
-    .filter((p) => p.lei?.revisada === true)
+    .filter((p) => p.lei?.revisada === true && PAISES_OFERECIDOS.includes(p.codigo))
     .sort((a, b) => a.nome.localeCompare(b.nome));
 }
 

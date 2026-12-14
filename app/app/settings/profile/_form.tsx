@@ -15,10 +15,9 @@ import {
 } from "@/components/ui/select";
 import { updateProfile } from "@/app/actions/settings/updateProfile";
 import { useT } from "@/hooks/i18n/useT";
-import { IDIOMAS_VISIVEIS } from "@/lib/i18n/registro";
 import {
   profileSchema,
-  SEM_PREFERENCIA_DE_IDIOMA,
+  type SEM_PREFERENCIA_DE_IDIOMA,
   type Locale,
 } from "@/lib/schemas/settings";
 import { FUSOS_OFERECIDOS } from "@/lib/tempo/fusos";
@@ -43,7 +42,8 @@ export function ProfileForm({
 }: Props) {
   const t = useT();
   const [fullName, setFullName] = useState(initialFullName ?? "");
-  const [locale, setLocale] = useState<Locale | typeof SEM_PREFERENCIA_DE_IDIOMA>(initialLocale);
+  // Sem seletor: a preferência de idioma segue como veio (só espanhol).
+  const locale = initialLocale;
   const [timezone, setTimezone] = useState(initialTimezone);
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl ?? "");
   const [isPending, startTransition] = useTransition();
@@ -86,29 +86,8 @@ export function ProfileForm({
             maxLength={120}
           />
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="locale">{t("Idioma")}</Label>
-            <Select value={locale} onValueChange={(v) => setLocale(v as Locale)}>
-              <SelectTrigger id="locale">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={SEM_PREFERENCIA_DE_IDIOMA}>
-                  {t("Seguir o idioma da empresa")}
-                </SelectItem>
-                {/* A lista vem do registro, e só com o que o nível deixa
-                    aparecer. Oferecer um idioma que não muda a tela é prometer
-                    o que ela não cumpre — `en-US` saiu por isso, e um idioma
-                    em construção fica fora pela mesma razão. */}
-                {IDIOMAS_VISIVEIS.map(({ codigo, nomeNativo }) => (
-                  <SelectItem key={codigo} value={codigo}>
-                    {nomeNativo}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="grid grid-cols-1 gap-4">
+          {/* Sem seletor de idioma: a interface é só em espanhol (decisão do dono). */}
           <div className="space-y-2">
             <Label htmlFor="timezone">{t("Fuso horário")}</Label>
             <Select value={timezone} onValueChange={setTimezone}>

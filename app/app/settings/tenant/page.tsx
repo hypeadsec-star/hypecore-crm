@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { alineasDoArt15Visiveis, art15DoControlador } from "@/lib/legal/art15";
 import { moedaServidaOu } from "@/lib/money";
@@ -17,6 +17,7 @@ import { TenantForm } from "./_form";
 import { InterfaceDaEmpresaForm } from "./_interface";
 import { PerfisDoTextoRetidoForm } from "./_permissoes";
 import { perfisDoTextoRetido } from "@/lib/messaging/texto-retido";
+import { PAIS_DA_ORGANIZACAO_NOVA } from "@/lib/legal/perfil-do-pais";
 import { camposDoNegocioDosFunis } from "@/lib/leads/compras-do-contato";
 import { capacidadesLigadas } from "@/lib/organizacao/capacidades";
 
@@ -86,16 +87,14 @@ export default async function TenantSettingsPage() {
             display_name: row.display_name,
             legal_name: row.legal_name,
             cnpj: row.cnpj,
-            // `null` na coluna é Brasil (migration 0277): o seletor não tem
-            // opção vazia, então o país padrão aparece EXPLÍCITO. Salvar sem
-            // trocar nada grava `BR` onde estava `null` — mesmo país, mesma
-            // lei, mesmo calendário; o que muda é a linha deixar de depender
-            // do default implícito.
-            country: row.country ?? "BR",
+            // O seletor só oferece Ecuador (decisão do dono) e não tem opção
+            // vazia: `null` na coluna aparece como EC, e o formulário
+            // corrige BR/PT para EC ao abrir (ver `TenantForm`).
+            country: row.country ?? PAIS_DA_ORGANIZACAO_NOVA,
             timezone: row.timezone,
             // `en-US` saiu da lista (nunca teve tradução). Uma linha antiga
             // com ele cai no padrão em vez de quebrar a tela.
-            locale: normalizarIdioma(row.locale),
+            locale: idiomaDaInterface(row.locale),
             currency: moedaServidaOu(row.currency),
             media_retention_days: row.media_retention_days,
             media_retention_enforced: row.media_retention_enforced,

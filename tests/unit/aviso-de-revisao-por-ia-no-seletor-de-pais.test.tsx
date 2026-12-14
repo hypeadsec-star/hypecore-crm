@@ -13,6 +13,8 @@ import { TenantForm } from "@/app/app/settings/tenant/_form";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import type { TenantInput } from "@/lib/schemas/settings";
 
+import { oferecerPaisesNoTeste } from "./helpers/paises-oferecidos";
+
 vi.mock("@/app/actions/settings/updateTenant", () => ({
   updateTenant: vi.fn(async () => ({ ok: true })),
 }));
@@ -37,6 +39,10 @@ function tela(country: string | null, locale: "pt-BR" | "es" = "pt-BR") {
     </IdiomaProvider>,
   );
 }
+
+// Em produção só Ecuador é oferecido; o mecanismo do aviso (perfil com
+// `revisadaPorIa`) é provado com Portugal oferecido só durante o caso.
+oferecerPaisesNoTeste("BR", "PT");
 
 describe("aviso de revisão por IA no seletor de país", () => {
   it("Portugal escolhido: o aviso aparece, com IA, o efeito no NIF e o \"em regra\"", () => {

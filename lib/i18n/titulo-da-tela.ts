@@ -21,7 +21,7 @@ import type { Metadata } from "next";
 import { loadAuthUser } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaDoVisitante } from "@/lib/i18n/idiomaAnonimo";
-import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { IDIOMA_DA_INTERFACE, type Idioma } from "@/lib/i18n/idiomas";
 
 /** O idioma de quem abre a tela, para o que vive fora do corpo dela (título, descrição). */
 export async function idiomaDaAba(): Promise<Idioma> {
@@ -34,7 +34,7 @@ export async function idiomaDaAba(): Promise<Idioma> {
   try {
     return await idiomaDoVisitante(null);
   } catch {
-    return IDIOMA_PADRAO;
+    return IDIOMA_DA_INTERFACE;
   }
 }
 

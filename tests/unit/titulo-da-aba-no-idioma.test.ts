@@ -85,7 +85,8 @@ describe("título da aba no idioma", () => {
   it("leitura da sessão falhando não derruba o título", async () => {
     m.falha = true;
     const { tituloDaTela } = await import("@/lib/i18n/titulo-da-tela");
-    expect((await tituloDaTela((t) => t("Equipe"))).title).toBe("Equipe");
+    // A interface é só em espanhol: nem a sessão ilegível devolve português.
+    expect((await tituloDaTela((t) => t("Equipe"))).title).toBe("Equipo");
   });
 
   it("o layout raiz não afirma país na descrição e traduz o título padrão", () => {

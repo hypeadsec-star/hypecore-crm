@@ -131,8 +131,10 @@ describe("os elos que somem sem barulho", () => {
     expect(servidor, "a membership deixou de trazer o idioma da organização").toMatch(
       /organizations\((?=[^)]*\blocale\b)[^)]*\)/,
     );
-    expect(servidor, "o idioma da sessão parou de cair na organização").toMatch(
-      /locale \?\? \(await localeDaOrgAtiva\(memberships\)\)/,
+    // HYPECORE: a interface é só em espanhol. A cadeia pessoa → organização →
+    // padrão saiu e a sessão resolve pelo `idiomaDaInterface`, que devolve `es`.
+    expect(servidor, "o idioma da sessão deixou de passar por idiomaDaInterface").toMatch(
+      /const idioma = idiomaDaInterface\(\)/,
     );
     expect(readFileSync("lib/auth/types.ts", "utf8")).toMatch(/idioma: Idioma/);
     // E o provider de idioma é SEPARADO do de autenticação. A primeira versão
@@ -179,7 +181,8 @@ describe("os elos que somem sem barulho", () => {
       expect(fonte, `${arquivo} voltou a listar idioma à mão`).not.toMatch(
         /<SelectItem\s+value="(pt-BR|es|en-US|zh-CN)"/,
       );
-      expect(fonte, `${arquivo} deixou de ler a lista do registro`).toMatch(/IDIOMAS_VISIVEIS\.map/);
+      // HYPECORE: sem seletor de idioma — nem a lista do registro é lida.
+      expect(fonte, `${arquivo} voltou a oferecer idioma`).not.toMatch(/IDIOMAS_VISIVEIS/);
     }
   });
 

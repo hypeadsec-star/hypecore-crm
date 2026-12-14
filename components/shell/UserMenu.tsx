@@ -12,7 +12,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { SeletorDeIdioma } from "@/components/shell/SeletorDeIdioma";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,12 +33,11 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <SeletorDeIdioma />
       {/*
         ABAIXO DE 360px O TEMA SAI DO TOPO, E ISSO É O QUE LIBERTA A BUSCA.
 
-        Medido (issue #5096): em 320px os quatro controles da direita (sino,
-        idioma, tema, avatar) somam 200px e a coluna da busca fica com 0px — o
+        Medido (issue #5096): em 320px os controles da direita (sino,
+        tema, avatar; o seletor de idioma saiu: a interface é só em espanhol) somavam 200px e a coluna da busca fica com 0px — o
         botão Buscar passa por cima do seletor de organização. Tirar o tema
         (44px + 8px de vão) é o menor corte possível que não mexe no que a
         pessoa precisa para ser atendida: idioma fica (quem não lê a interface

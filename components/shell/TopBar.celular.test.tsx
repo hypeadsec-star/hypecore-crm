@@ -60,15 +60,6 @@ vi.mock("@/lib/theme", () => ({
 }));
 vi.mock("react-hotkeys-hook", () => ({ useHotkeys: vi.fn() }));
 vi.mock("@/components/shell/CommandPalette", () => ({ CommandPalette: () => null }));
-// O seletor de idioma é vizinho do tema no menu do usuário; o que este arquivo
-// mede é o ESPAÇO que ele ocupa, então ele entra como a marca de 44px que é.
-vi.mock("./SeletorDeIdioma", () => ({
-  SeletorDeIdioma: () => (
-    <button type="button" data-testid="seletor-de-idioma" className="h-11 w-11">
-      PT
-    </button>
-  ),
-}));
 vi.mock("./MobileSidebar", () => ({
   MobileSidebar: () => (
     <button type="button" data-testid="menu-lateral" className="h-11 w-11">

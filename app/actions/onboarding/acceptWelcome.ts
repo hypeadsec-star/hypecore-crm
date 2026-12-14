@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { welcomeSchema } from "@/lib/schemas/onboarding";
+import { FUSO_DA_HYPECORE } from "@/lib/tempo/fusos";
 import { requireOnboardingCtx, patchOnboardingState, OnboardingError } from "./_shared";
 
 export type AcceptWelcomeResult =
@@ -47,7 +48,7 @@ export async function acceptWelcome(formData: FormData): Promise<AcceptWelcomeRe
   const raw = {
     display_name: String(formData.get("display_name") ?? "").trim(),
     o_que_faz: String(formData.get("o_que_faz") ?? "").trim() || undefined,
-    timezone: String(formData.get("timezone") ?? "America/Sao_Paulo"),
+    timezone: String(formData.get("timezone") ?? FUSO_DA_HYPECORE),
     accepted_terms_at: new Date().toISOString(),
   };
 

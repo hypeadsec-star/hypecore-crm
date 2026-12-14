@@ -138,6 +138,23 @@ export function mensagemDaRecusaDeLeitura(erro: unknown): string {
   return "A leitura não terminou. Tente sincronizar novamente nas configurações.";
 }
 
+/**
+ * O nome e a cor do evento que ENTRAM no lote — só com o opt-in da conexão.
+ *
+ * `title` sai aparado e limitado a 200 caracteres: é texto livre de terceiro
+ * (o convite pode vir de outra pessoa) e vai a uma coluna lida por tela.
+ * Sem opt-in: `title: null`, exatamente o comportamento desde a migration 0225.
+ */
+export function camposDeNomeECor(
+  evento: Pick<EventoDoGoogle, "summary" | "colorId">,
+  compartilhar: boolean,
+): { title: string | null; color_id: string | null } {
+  if (!compartilhar) return { title: null, color_id: null };
+  const nome = evento.summary?.trim().slice(0, 200) || null;
+  const cor = evento.colorId?.trim().slice(0, 8) || null;
+  return { title: nome, color_id: cor };
+}
+
 /** Ids por consulta de vínculo: mantém a URL do `.in` bem abaixo de 8 KB. */
 const IDS_POR_CONSULTA = 50;
 
@@ -223,6 +240,18 @@ export async function syncCalendar(
         }
       }
     }
+    // O OPT-IN DE QUEM CONECTOU (migration 9517). Sem ele o nome e a cor do
+    // evento nem saem desta função: a agenda é pessoal e a tela é multi-tenant
+    // (ver a 0225 e `app/app/agenda/page.tsx`). O banco confere de novo em
+    // `fn_google_calendar`/`item`, então esta leitura é o primeiro portão, não o único.
+    const { data: opcaoDaConexao, error: erroDaOpcao } = await db
+      .from("calendar_connections")
+      .select("share_event_titles")
+      .eq("organization_id", org)
+      .eq("id", c.connection_id)
+      .maybeSingle();
+    if (erroDaOpcao) throw erroDaOpcao;
+    const compartilharNomes = opcaoDaConexao?.share_event_titles === true;
     const items: Record<string, unknown>[] = [];
     const pruneIds = new Set<string>();
     const windowStart = Date.parse(c.sync_cursor.window_start);
@@ -283,7 +312,7 @@ export async function syncCalendar(
       }
       items.push({
         ...read.evento,
-        title: null,
+        ...camposDeNomeECor(event, compartilharNomes),
         transparency: read.evento.ocupa ? "opaque" : "transparent",
         recurring_event_id: event.recurringEventId,
         original_start_time: event.originalStartTime,

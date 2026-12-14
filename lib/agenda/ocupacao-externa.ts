@@ -78,6 +78,15 @@ export interface BlocoExternoDaTela {
   iniciaEm: string;
   /** ISO — fim da fatia visível (nunca depois de `ate`). */
   terminaEm: string;
+  /**
+   * O NOME do evento — só quando a DONA da conexão optou por mostrá-lo
+   * (`calendar_connections.share_event_titles`). Sem opt-in, é sempre `null`,
+   * e quem desenha usa o rótulo "Ocupado". O corte é do BANCO
+   * (`fn_agenda_ocupacao_google_rotulada_do_dono`): esta camada não decide.
+   */
+  nome: string | null;
+  /** `colorId` do Google — mesma regra do `nome`: só chega com opt-in. */
+  corDoGoogle: string | null;
 }
 
 export interface RecorteDaAgenda {
@@ -103,12 +112,13 @@ export interface LeituraDaOcupacaoExterna {
 }
 
 /**
- * A linha como `fn_agenda_ocupacao_google_do_dono` a entrega — as cinco
- * colunas que a função declara, e só elas.
+ * A linha como `fn_agenda_ocupacao_google_rotulada_do_dono` a entrega — as cinco
+ * colunas de ocupação de `fn_agenda_ocupacao_google_do_dono` (0260) mais `title` e
+ * `color_id`, que a função só preenche para conexão que OPTOU por mostrá-los
+ * (migration 9517); para as demais vêm nulos.
  *
- * ⚠️ Não há `id` aqui, e não é esquecimento: a função devolve OCUPAÇÃO
- * (início, fim, transparência, situação), nunca identificação do compromisso —
- * nem `id`, nem título. O identificador que a tela usa é derivado (ver abaixo).
+ * ⚠️ Não há `id` aqui, e não é esquecimento: a função devolve OCUPAÇÃO, nunca
+ * identificação do compromisso. O identificador que a tela usa é derivado (ver abaixo).
  */
 interface LinhaDaOcupacaoDoGoogle {
   starts_at: string;
@@ -116,6 +126,9 @@ interface LinhaDaOcupacaoDoGoogle {
   transparency?: string | null;
   status?: string | null;
   connection_status?: string | null;
+  /** Nome e cor: a função os devolve nulos para conexão que não optou. */
+  title?: string | null;
+  color_id?: string | null;
 }
 
 const instante = (iso: string): number => new Date(iso).getTime();
@@ -152,7 +165,7 @@ export async function lerOcupacaoExterna(
   // descobria no erro (issue #525).
   const leituras = await Promise.all(
     donos.map(async (dono) => {
-      const { data, error } = await supabase.rpc("fn_agenda_ocupacao_google_do_dono", {
+      const { data, error } = await supabase.rpc("fn_agenda_ocupacao_google_rotulada_do_dono", {
         p_org: recorte.organizationId,
         p_owner: dono,
         p_de: recorte.de,
@@ -196,6 +209,8 @@ export async function lerOcupacaoExterna(
           // PostgREST. Quem lê a lista de fora não tem como saber qual é qual.
           iniciaEm: fatiaDe(linha.starts_at, recorte),
           terminaEm: fatiaAte(linha.ends_at, recorte),
+          nome: linha.title?.trim() || null,
+          corDoGoogle: linha.color_id?.trim() || null,
         })),
     );
 

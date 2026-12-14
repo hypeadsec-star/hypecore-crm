@@ -101,6 +101,25 @@ import type { Database } from "@/lib/database.types";
  * Se um dia a decisão mudar, o caminho é POR ORGANIZAÇÃO e com aviso de quem vê
  * — nunca por default. Quem for fazer isso troca este teste junto, de propósito:
  * é o passo que obriga a decisão a ser tomada por gente.
+ *
+ * ─── A DECISÃO MUDOU, E O PASSO FOI ESTE (migration 9517) ─────────────────────
+ *
+ * Pablo (agência) precisa LER o nome das atividades na Agenda ("Publicación
+ * AECCPRE – carrusel", "Reunión Wayu"): só "Ocupado" não serve a quem organiza
+ * o trabalho por esses nomes. A decisão de privacidade NÃO foi desfeita: virou
+ * OPT-IN de QUEM CONECTOU, por conexão, desligado por padrão
+ * (`calendar_connections.share_event_titles`, default false). Este gate agora
+ * prende o que ainda precisa ser verdade:
+ *
+ *   1. a tela lê o nome SÓ pela função `fn_agenda_ocupacao_google_rotulada_do_dono`,
+ *      que devolve `title`/`color_id` nulos para conexão sem opt-in (o corte é do
+ *      BANCO — caso "a função do banco só devolve o nome com o opt-in");
+ *   2. nenhuma consulta DIRETA à tabela ou à view pede `title` (o `SELECT` da
+ *      coluna segue revogado de `authenticated`, migration 0261);
+ *   3. o módulo não nomeia `summary`/`description`/`location` — o que a pessoa
+ *      escreveu no corpo do convite nunca atravessa;
+ *   4. o bloco da tela só ganhou `nome` e `corDoGoogle`, e o rótulo de quem não
+ *      optou continua sendo "Ocupado".
  */
 const RAIZ = process.cwd();
 
@@ -167,7 +186,7 @@ const RELACOES_DO_ESPELHO = /\.from\("calendar_(?:selected_)?external_events"\)(
  * re-inlinear uma leitura nas telas, o caso "nenhuma delas pede `title`" a
  * enxerga de novo em vez de medir o vazio.
  */
-const CHAMADA_DA_FUNCAO_DO_DONO = /\.rpc\(\s*"fn_agenda_ocupacao_google_do_dono"/;
+const CHAMADA_DA_FUNCAO_DO_DONO = /\.rpc\(\s*"fn_agenda_ocupacao_google_rotulada_do_dono"/;
 
 /**
  * ⚠️ O QUE PRENDE A PRIVACIDADE NO CAMINHO DA RPC — e por que faltava.
@@ -213,7 +232,7 @@ const CAMPOS_DE_CONTEUDO_DO_EVENTO = /\b(?:title|summary|description|location)\b
  * onde alguém teria de escrever, de propósito, que a tela passou a carregar
  * mais do que a fatia de tempo.
  */
-const CAMPOS_DO_BLOCO_DA_TELA = ["id", "donoId", "iniciaEm", "terminaEm"];
+const CAMPOS_DO_BLOCO_DA_TELA = ["id", "donoId", "iniciaEm", "terminaEm", "nome", "corDoGoogle"];
 
 /** A interface que o módulo entrega a quem desenha, sem os comentários. */
 const DECLARACAO_DO_BLOCO = /export interface BlocoExternoDaTela \{([\s\S]*?)\n\}/;
@@ -268,12 +287,12 @@ describe("a ocupação do Google não leva o nome do evento para a tela", () => 
 
     expect(
       CHAMADA_DA_FUNCAO_DO_DONO.test(fonte),
-      `nenhuma chamada a \`fn_agenda_ocupacao_google_do_dono\` em ${dono} — ou a ocupação ` +
+      `nenhuma chamada a \`fn_agenda_ocupacao_google_rotulada_do_dono\` em ${dono} — ou a ocupação ` +
         `deixou de ser buscada, ou ela mudou de endereço de novo e este gate ficou cego.`,
     ).toBe(true);
   });
 
-  it("o dono da leitura não NOMEIA campo de conteúdo do evento (não pedir)", () => {
+  it("o dono da leitura só nomeia `title`/`color_id` como o que a função do banco já cortou", () => {
     // A metade "não pedir" da decisão, medida no código que roda — não no tipo.
     // Uma coluna não se lê sem nomeá-la: `linha.title`, `p_campos: "title"`,
     // `select("title")`, tudo passa por escrever a palavra. O módulo trata só
@@ -282,19 +301,25 @@ describe("a ocupação do Google não leva o nome do evento para a tela", () => 
     const fonte = semComentarios(fs.readFileSync(DONO_DA_LEITURA, "utf8"));
     const dono = path.relative(RAIZ, DONO_DA_LEITURA);
 
-    const achados = [...fonte.matchAll(CAMPOS_DE_CONTEUDO_DO_EVENTO)].map(
-      (m) => `${dono}:${fonte.slice(0, m.index ?? 0).split("\n").length} → ${m[0]}`,
-    );
+    // O que mudou com o opt-in (migration 9517): `title` aparece, e só em duas
+    // linhas — a declaração da linha da função (`title?:`) e a leitura dela
+    // (`linha.title`). `summary`/`description`/`location` seguem proibidos: são o
+    // corpo do convite, e nenhuma opção de nome os libera.
+    const permitidas = [/^\s*title\?:/, /nome: linha\.title\b/];
+    const achados = [...fonte.matchAll(CAMPOS_DE_CONTEUDO_DO_EVENTO)]
+      .filter((m) => {
+        const linha = fonte.split("\n")[fonte.slice(0, m.index ?? 0).split("\n").length - 1] ?? "";
+        return !(m[0] === "title" && permitidas.some((re) => re.test(linha)));
+      })
+      .map((m) => `${dono}:${fonte.slice(0, m.index ?? 0).split("\n").length} → ${m[0]}`);
 
     expect(
       achados,
       `${dono} passou a nomear um campo de CONTEÚDO do evento externo. A agenda conectada é ` +
         "PESSOAL de quem atende e a tela da Agenda é multi-tenant, vista por gestor: 'consulta " +
         "médica', 'terapia', 'entrevista' apareceriam para o chefe. A função " +
-        "`fn_agenda_ocupacao_google_do_dono` devolve ocupação (início, fim, transparência, " +
-        "situação) de propósito — nem `id`, nem título. Se a decisão mudou, ela é POR " +
-        "ORGANIZAÇÃO e com aviso de quem vê, e este teste muda junto, para a decisão ser " +
-        "tomada por gente.",
+        "`fn_agenda_ocupacao_google_rotulada_do_dono` só devolve o título de conexão que " +
+        "OPTOU (share_event_titles). Descrição, local e resumo do convite nunca atravessam.",
     ).toEqual([]);
   });
 
@@ -332,7 +357,29 @@ describe("a ocupação do Google não leva o nome do evento para a tela", () => 
     ).toEqual([]);
   });
 
-  it("o retorno da função não oferece `title` — o contrato do banco preso no tipo", () => {
+  it("a função do banco só devolve o nome e a cor com o opt-in (o corte é do banco)", () => {
+    // A metade que antes era "o tipo não tem `title`": agora o tipo tem — e o que
+    // garante a privacidade é o CASE dentro da função. Lido do SQL da migration
+    // e do apêndice do baseline: o corte tem de estar nos dois, e na forma exata.
+    const migration = fs
+      .readdirSync(path.join(RAIZ, "supabase", "migrations"))
+      .find((f) => /_9517_agenda_nome_e_cor_dos_eventos_do_google\.sql$/.test(f));
+    expect(migration, "a migration 9517 sumiu").toBeTypeOf("string");
+    const fontes = [
+      fs.readFileSync(path.join(RAIZ, "supabase", "migrations", migration ?? ""), "utf8"),
+      fs.readFileSync(path.join(RAIZ, "supabase", "baseline.sql"), "utf8"),
+    ];
+    for (const fonte of fontes) {
+      expect(fonte).toMatch(/case when c\.share_event_titles then raw\.title end/);
+      expect(fonte).toMatch(/case when c\.share_event_titles then raw\.color_id end/);
+      // O escritor também confere: sem opt-in grava nulo, mesmo que o TypeScript erre.
+      expect(fonte).toMatch(/v_title:=case when v_share then/);
+    }
+    // E o default da opção é DESLIGADO.
+    expect(fontes[0]).toMatch(/share_event_titles boolean not null default false/);
+  });
+
+  it("o retorno da função ANTIGA não oferece `title` — o contrato do banco preso no tipo", () => {
     // A asserção de privacidade que sobrevive à mudança de endereço: a função
     // devolve cinco colunas — início, fim, transparência, status e o status da
     // conexão — e nenhuma delas é o nome do compromisso. Roda no
@@ -342,6 +389,10 @@ describe("a ocupação do Google não leva o nome do evento para a tela", () => 
       Database["public"]["Functions"]["fn_agenda_ocupacao_google_do_dono"]["Returns"][number];
 
     expectTypeOf<RetornoDaFuncao>().not.toHaveProperty("title");
+    // A função NOVA oferece, mas anulável: nulo é o que sai sem opt-in.
+    type RetornoDaRotulada =
+      Database["public"]["Functions"]["fn_agenda_ocupacao_google_rotulada_do_dono"]["Returns"][number];
+    expectTypeOf<RetornoDaRotulada["title"]>().toEqualTypeOf<string | null>();
     // Controle: o tipo não virou vazio — a linha acima passaria por acidente.
     expectTypeOf<RetornoDaFuncao>().toHaveProperty("starts_at").toEqualTypeOf<string>();
     expectTypeOf<RetornoDaFuncao>().toHaveProperty("transparency").toEqualTypeOf<string>();

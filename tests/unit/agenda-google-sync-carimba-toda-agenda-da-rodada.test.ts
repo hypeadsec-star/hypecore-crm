@@ -201,6 +201,8 @@ it("só atualiza a última sincronização depois de gravar a página do comprom
   const vinculados = {
     select: () => vinculados,
     eq: () => vinculados,
+    // A opção de mostrar o nome dos eventos (migration 9517): desligada aqui.
+    maybeSingle: async () => ({ data: { share_event_titles: false }, error: null }),
     in: async () => ({ data: [{ id: "compromisso", google_event_id: "evento" }], error: null }),
   };
   const bancoDaPagina = {

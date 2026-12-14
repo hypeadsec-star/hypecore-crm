@@ -37,6 +37,7 @@ import { entradaDoCatalogo } from "./catalogos";
 import type { Idioma } from "./idiomas";
 import { TEXTOS_AGENDA_CONFIGURACAO } from "./agenda-configuracao";
 import { TEXTOS_AGENDA_SERVICOS } from "./agenda-servicos";
+import { TEXTOS_AGENDA_CATEGORIAS } from "./agenda-categorias";
 import { TEXTOS_PAINEL_GOOGLE_ADS } from "./painel-google-ads";
 import { TEXTOS_ANUNCIOS_TIKTOK_LINKEDIN } from "./anuncios-tiktok-linkedin";
 import { TEXTOS_APARENCIA } from "./aparencia";
@@ -578,6 +579,7 @@ export const DICIONARIO: Traducoes = {
   "Esta mídia não pode ser encaminhada.": { es: "Este contenido multimedia no se puede reenviar." },
   "Só é possível encaminhar mensagens de texto ou mídia.": { es: "Solo se pueden reenviar mensajes de texto o multimedia." },
   ...TEXTOS_AGENDA_SERVICOS,
+  ...TEXTOS_AGENDA_CATEGORIAS,
   ...TEXTOS_AGENDA_CONFIGURACAO,
   "Etiquetas de contato interno": { es: "Etiquetas de contacto interno" },
   "Etiquetas de contato da equipe": { es: "Etiquetas de contacto del equipo" },

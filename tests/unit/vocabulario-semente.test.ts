@@ -72,12 +72,15 @@ describe("vocabulário semeado no idioma da organização", () => {
     expect(pares).toEqual(esperado);
   });
 
-  it("o baseline espelha o corpo da migration 9516 no fim do arquivo", () => {
+  it("o baseline espelha o corpo da migration 9516", () => {
     const sql = migration9516();
+    // sonda-do-baseline: primeira-de-proposito — o alvo é o corpo da MIGRATION (`sql`), e o cabeçalho dela começa na primeira marca.
     const corpo = sql.slice(sql.indexOf("-- HYPECORE:"));
     const baseline = readFileSync(join(raiz, "supabase", "baseline.sql"), "utf8");
     expect(baseline).toContain("(migration 9516)");
-    expect(baseline.endsWith(corpo)).toBe(true);
+    // `toContain` e não `endsWith`: o apêndice da 9516 deixou de ser o último quando
+    // a 9517 entrou (migration posterior vai depois, como manda a doutrina).
+    expect(baseline).toContain(corpo);
   });
 
   it("a migration só toca locale es e não usa transação", () => {

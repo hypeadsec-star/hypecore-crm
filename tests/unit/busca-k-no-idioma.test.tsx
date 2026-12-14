@@ -85,8 +85,9 @@ describe("⌘K no idioma da tela", () => {
   });
 
   it.each([
+    // Em es a paleta empurra o endereço em espanhol (lib/navigation/slugs-es.ts); o proxy o reescreve para /app/ajuda.
     ["agent", "/app/ai/agents"],
-    ["ayuda", "/app/ajuda"],
+    ["ayuda", "/app/ayuda"],
   ])("em es, %s + Enter abre a porta pelo nome, não a que só casa pela descrição traduzida", async (termo, href) => {
     const user = userEvent.setup();
     abrir("es");

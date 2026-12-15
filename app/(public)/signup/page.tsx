@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EntrarComGoogle } from "@/components/auth/EntrarComGoogle";
+import { estadoDoProvedorGoogle } from "@/lib/auth/provedor-google";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { Button } from "@/components/ui/button";
 import { marcaDaSaida } from "@/lib/branding/saida";
@@ -44,6 +45,7 @@ export default async function SignupPage({
 }: {
   searchParams: Promise<{ invite?: string; plano?: string | string[]; moeda?: string | string[] }>;
 }) {
+  const googleLigado = (await estadoDoProvedorGoogle()) !== "desligado";
   const { invite, plano, moeda } = await searchParams;
   const payload = invite ? verifyInviteToken(invite) : null;
   const convite = invite && payload ? { token: invite, email: payload.email } : undefined;
@@ -143,7 +145,7 @@ export default async function SignupPage({
       <SignupForm convite={convite} planos={planos} planoInicial={selecao.planoInicial} />
       {/* O convite atravessa o Google na URL de retorno: sem ele, quem foi
           convidado e cria a conta com Google ganharia uma empresa própria. */}
-      {googleSemPlano ? (
+      {!googleLigado ? null : googleSemPlano ? (
         <p className="text-center text-xs text-muted-foreground">{t("Para garantir que o plano selecionado seja contratado, conclua o cadastro com e-mail e senha.")}</p>
       ) : (
         <>

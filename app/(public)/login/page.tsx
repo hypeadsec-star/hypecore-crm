@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EntrarComGoogle } from "@/components/auth/EntrarComGoogle";
+import { estadoDoProvedorGoogle } from "@/lib/auth/provedor-google";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { verifyInviteToken } from "@/lib/auth/invite-token";
 import { marcaDaSaida } from "@/lib/branding/saida";
@@ -17,6 +18,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ next?: string; reset?: string; error?: string }>;
 }) {
+  const googleLigado = (await estadoDoProvedorGoogle()) !== "desligado";
   const { next, reset, error } = await searchParams;
   const invite = typeof next === "string" ? next.match(/^\/team\/accept-invite\/([^/?#]+)$/)?.[1] : undefined;
   const convite = invite ? verifyInviteToken(invite) : null;
@@ -149,7 +151,11 @@ export default async function LoginPage({
         </div>
       )}
       <LoginForm next={next} email={convite?.email} />
-      <EntrarComGoogle next={next} />
+      {/* 0.4.4 — el botón solo aparece si Google está habilitado en esta
+          instalación. Antes salía siempre y, al pulsarlo, respondía "Google no
+          está habilitado". "desconhecido" (no se pudo leer) lo deja visible: el
+          clic sigue avisando con claridad, y un corte de red no lo esconde. */}
+      {googleLigado && <EntrarComGoogle next={next} />}
       <div className="space-y-2 text-center text-sm">
         <p>
           <Link

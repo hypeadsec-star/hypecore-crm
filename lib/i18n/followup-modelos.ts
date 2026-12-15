@@ -11,6 +11,9 @@
  * especialidad, procedimiento ni la clínica.
  */
 export const TEXTOS_FOLLOWUP_MODELOS = {
+  // Fachada de entrada (0.4.3)
+  "Entrar no CRM": { es: "Entrar al CRM" },
+
   // Nombres de los modelos
   "Consulta · retomar quem sumiu na marcação": { es: "Consulta · retomar a quien dejó la cita a medias" },
   "Exame · marcar o exame que foi pedido": { es: "Examen · agendar el examen que le pidieron" },

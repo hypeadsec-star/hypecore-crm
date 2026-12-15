@@ -1587,3 +1587,71 @@
 @media (prefers-reduced-motion: reduce) {
   .cc-ondas-ativa .cc-onda { animation: none; }
 }
+
+
+/* ── HYPECORE 0.4.3 · movimiento de la fachada y de los gadgets ────────────────
+   El logo de la pantalla de entrada aparece con un enfoque suave y después
+   "respira" con un halo del color de acento. Los gadgets del Inicio entran uno
+   tras otro (60 ms entre cada uno, por --hc-orden) y se elevan al pasar el
+   cursor. Solo se anima el logo oficial que ya está en la página: nada se
+   dibuja. Con "reducir movimiento" activado en el sistema, todo queda quieto. */
+@keyframes hc-logo-entra {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+@keyframes hc-logo-respira {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 45%, transparent));
+  }
+}
+.hc-logo-animado {
+  animation:
+    hc-logo-entra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    hc-logo-respira 4s ease-in-out 1s infinite;
+}
+@keyframes hc-gadget-entra {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.hc-gadget {
+  animation: hc-gadget-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--hc-orden, 0) * 60ms);
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.hc-gadget:hover {
+  translate: 0 -2px;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--color-accent) 18%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-logo-animado,
+  .hc-gadget {
+    animation: none;
+  }
+  .hc-gadget:hover {
+    translate: none;
+  }
+}

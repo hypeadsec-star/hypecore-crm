@@ -102,19 +102,35 @@ async function lerDaGraph<S extends z.ZodType>(
 
   if (!resposta.ok) {
     let codigo: number | null = null;
+    let subcodigo: number | undefined;
+    let traza: string | undefined;
     let mensagem = texto.slice(0, 400);
     try {
-      const json = JSON.parse(texto) as { error?: { code?: unknown; message?: unknown } };
+      const json = JSON.parse(texto) as {
+        error?: { code?: unknown; message?: unknown; error_subcode?: unknown; fbtrace_id?: unknown };
+      };
       if (typeof json.error?.code === "number") codigo = json.error.code;
+      if (typeof json.error?.error_subcode === "number") subcodigo = json.error.error_subcode;
+      if (typeof json.error?.fbtrace_id === "string") traza = json.error.fbtrace_id.slice(0, 40);
       if (typeof json.error?.message === "string") mensagem = json.error.message;
     } catch {
       // Corpo que não é JSON num erro é gateway/WAF no meio: fica o texto cru.
     }
     const aviso = avisoDeFalhaDaGraph({ status: resposta.status, codigo, mensagem, onde });
+    if (codigo !== null) {
+      aviso.meta = {
+        codigo,
+        ...(subcodigo !== undefined ? { subcodigo } : {}),
+        ...(traza ? { traza } : {}),
+      };
+    }
     logger.warn("[ads.meta.organico] leitura recusada", {
       onde,
+      metrica: parametros.metric,
       status: resposta.status,
       codigo,
+      subcodigo,
+      traza,
       tipo: aviso.tipo,
     });
     return { ok: false, aviso };
@@ -251,7 +267,19 @@ async function insightsDeUmaMidia(
     InsightsCrusSchema,
     "instagram_posts",
   );
-  return r.ok ? insightsDaMidia(r.dados) : null;
+  if (r.ok) return insightsDaMidia(r.dados);
+  // Um nome que o tipo da mídia não aceita (ex.: `shares` em certos formatos)
+  // derruba o pedido inteiro com erro 100. Só quando o erro NÃO é de token, cota
+  // ou permissão, tenta o alcance sozinho antes de desistir da mídia.
+  if (r.aviso.tipo !== "indisponivel") return null;
+  const so = await lerDaGraph(
+    `${midiaId}/insights`,
+    { metric: "reach" },
+    token,
+    InsightsCrusSchema,
+    "instagram_posts",
+  );
+  return so.ok ? insightsDaMidia(so.dados) : null;
 }
 
 async function desempenhoDoInstagram(

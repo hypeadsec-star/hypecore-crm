@@ -62,7 +62,7 @@ export async function GET(req: Request): Promise<Response> {
 
   const lido = await lerDesempenhoOrganico(credencial.credencial.accessToken, paginaId, dias);
   if (!lido.ok) {
-    const { tipo, permissao, onde } = lido.aviso;
+    const { tipo, permissao, onde, meta } = lido.aviso;
     if (tipo === "token") return respostaDeFalha("token_invalido", "token recusado", { requestId });
     if (tipo === "limite") return respostaDeFalha("limite_de_chamadas", "cota", { requestId });
     if (tipo === "permissao") {
@@ -70,7 +70,7 @@ export async function GET(req: Request): Promise<Response> {
         "organico_permissao_insuficiente",
         "O token não tem a permissão necessária para ler esta Página.",
         422,
-        { requestId, details: { permissao, onde } },
+        { requestId, details: { permissao, onde, meta } },
       );
     }
     return respostaDeFalha("transitorio", "indisponível", { requestId });

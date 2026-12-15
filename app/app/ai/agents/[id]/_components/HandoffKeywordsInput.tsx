@@ -4,8 +4,9 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
+import { PALABRAS_DE_TRASPASO_PADRAO } from "@/lib/ai/agents/palabras-de-traspaso";
 
-const DEFAULTS = ["falar com humano", "atendente", "pessoa real"];
+const DEFAULTS = PALABRAS_DE_TRASPASO_PADRAO;
 
 interface Props {
   value: string[];

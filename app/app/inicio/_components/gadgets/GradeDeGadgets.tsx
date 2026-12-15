@@ -14,7 +14,7 @@
  * entra depois do mount, para não haver divergência de hidratação.
  */
 import { ArrowLeft, ArrowRight, Eye, EyeSlash, SlidersHorizontal } from "@phosphor-icons/react";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
 import {
@@ -171,7 +171,12 @@ export function GradeDeGadgets({
                   </span>
                 </div>
               )}
-              <div className="min-h-0 flex-1">{conteudo}</div>
+              <div
+                className="hc-gadget min-h-0 flex-1 rounded-xl"
+                style={{ "--hc-orden": i } as CSSProperties}
+              >
+                {conteudo}
+              </div>
             </div>
           );
         })}

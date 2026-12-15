@@ -12,6 +12,7 @@
  *   - "Rascunho vN+1" (sem published)
  *   - "Publicado vN + Rascunho vM" (formulário mostra a draft)
  */
+import { PALABRAS_DE_TRASPASO_PADRAO } from "@/lib/ai/agents/palabras-de-traspaso";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -356,11 +357,7 @@ export function buildState(args: {
     cost_budget_cents: version?.cost_budget_cents ?? 50,
     history_message_window: version?.history_message_window ?? 20,
     history_token_window: version?.history_token_window ?? 8_000,
-    handoff_keywords: version?.handoff_keywords ?? [
-      "falar com humano",
-      "atendente",
-      "pessoa real",
-    ],
+    handoff_keywords: version?.handoff_keywords ?? [...PALABRAS_DE_TRASPASO_PADRAO],
     handoff_tool_enabled: version?.handoff_tool_enabled ?? true,
     handoff_legal_enabled: version?.handoff_legal_enabled ?? true,
     // `?? true`: a versão de antes da 9108 via as fotos, e continua vendo.

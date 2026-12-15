@@ -145,7 +145,7 @@ test.describe("followup flows — lista + criação (Task 6.1)", () => {
     const original = page.locator("li", { hasText: flowName });
     await original.getByTestId("duplicate-followup-flow").click();
 
-    const copia = page.locator("li", { hasText: `${flowName} (cópia)` });
+    const copia = page.locator("li", { hasText: `${flowName} (copia)` });
     await expect(copia).toBeVisible();
     await expect(copia.getByText("Rascunho", { exact: true })).toBeVisible();
 

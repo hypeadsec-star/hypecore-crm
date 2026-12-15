@@ -34,6 +34,7 @@ import { setExecutionAgentOperation } from '@/lib/atendimento/fronteira-server';
  * turno pode ter deixado promessa sem dono. Os dois estados que o passo 2 tomou o
  * cuidado de não colapsar decidem, aqui, se uma chamada de modelo acontece.
  */
+import { idiomaDoMotor } from '@/lib/agent-engine/agent/idioma-do-turno';
 import { z } from 'zod';
 import type pg from 'pg';
 
@@ -684,7 +685,7 @@ async function idiomaDaOrganizacao(pool: pg.Pool, tenantId: string): Promise<Idi
   try {
     return (await fatosDaOrganizacao(pool, tenantId)).idioma;
   } catch {
-    return 'pt-BR';
+    return idiomaDoMotor(null);
   }
 }
 

@@ -93373,3 +93373,20 @@ comment on column public.organizations.country is
   'El país DE LA ORGANIZACIÓN (ISO-3166 alpha-2, mayúsculas). Desde la 9518 el producto se vende solo en Ecuador: la columna nace en EC y la pantalla solo ofrece EC; null (filas antiguas) se lee como Brasil en lib/legal/perfil-do-pais.ts. De él salen el rótulo y la validación del documento del contacto, la ley citada en el PDF de acceso del titular, el calendario de días hábiles del plazo y los patrones de dato personal que el anonimizador redacta.';
 
 notify pgrst, 'reload schema';
+
+-- ===== 9519 palabras de traspaso en español (HYPECORE 0.4.3) =====
+-- Por qué: un cliente que escribe "quiero hablar con una persona" nunca disparaba
+-- "falar com humano", y la pantalla sugería esas palabras en portugués. La regla
+-- fija de detección (lib/agent-engine/agent/human-handoff.ts) también reconoce
+-- el español desde la 0.4.3; esta migration alinea el valor guardado.
+
+alter table public.ai_agent_versions
+  alter column handoff_keywords
+  set default array['hablar con una persona', 'hablar con un humano', 'persona real', 'asesor']::text[];
+
+update public.ai_agent_versions
+   set handoff_keywords = array['hablar con una persona', 'hablar con un humano', 'persona real', 'asesor']::text[]
+ where status = 'draft'
+   and handoff_keywords = array['falar com humano', 'atendente', 'pessoa real']::text[];
+
+notify pgrst, 'reload schema';

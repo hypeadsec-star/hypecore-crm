@@ -51,7 +51,7 @@
  *     volta muda de língua, as chaves não.
  */
 import { traduzir } from '@/lib/i18n/dicionario';
-import { normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
+import { IDIOMA_DA_INTERFACE, IDIOMA_PADRAO, normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
 
 export type { Idioma };
 
@@ -69,7 +69,12 @@ export const FRASES_PT_DO_ITEM_1: readonly string[] = [
 
 /** O idioma gravado na organização, degradando para o padrão do produto. */
 export function idiomaDoMotor(bruto: string | null | undefined): Idioma {
-  return normalizarIdioma(bruto);
+  // HYPECORE atiende solo en español (migration 9518 graba `es` en toda
+  // organización). Si la lectura falla o trae un valor desconocido, el motor
+  // cae al idioma de la interfaz, nunca al portugués del producto original:
+  // un aviso en portugués al cliente es peor que uno genérico en español.
+  const valido = normalizarIdioma(bruto);
+  return valido === IDIOMA_PADRAO && bruto !== IDIOMA_PADRAO ? IDIOMA_DA_INTERFACE : valido;
 }
 
 /**
@@ -145,4 +150,35 @@ export const DIRETIVA_DE_IDIOMA_PT =
  */
 export function diretivaDeIdioma(idioma: Idioma): string {
   return falaDoMotor(DIRETIVA_DE_IDIOMA_PT, idioma);
+}
+
+/**
+ * Lo que se añade a toda corrección que `send_message` devuelve al modelo
+ * (veto de la cadena, error de enseñanza) — HYPECORE 0.4.3.
+ *
+ * Esos textos de corrección siguen escritos en portugués (ver las excepciones
+ * del cabecero), y el modelo los lee justo antes de REESCRIBIR el mensaje al
+ * cliente: es el momento en que más fácil deriva al portugués. Esta línea, en
+ * el idioma de la organización, lo ancla de nuevo. En `pt-BR` no añade nada.
+ */
+export const LEMBRETE_DE_IDIOMA_NO_ENSINO_PT =
+  'Ao reescrever, a mensagem ao lead sai no idioma da conversa — o mesmo em que ele escreve —, ' +
+  'mesmo que esta correção esteja em português.';
+
+export function lembreteDeIdiomaNoEnsino(idioma: Idioma): string {
+  return idioma === 'pt-BR' ? '' : falaDoMotor(LEMBRETE_DE_IDIOMA_NO_ENSINO_PT, idioma);
+}
+
+/** Añade el recordatorio de idioma al `message` de un resultado `{ ok: false }`. */
+export function comLembreteDeIdioma<T>(resultado: T, idioma: Idioma): T {
+  const lembrete = lembreteDeIdiomaNoEnsino(idioma);
+  if (lembrete === '' || resultado === null || typeof resultado !== 'object') return resultado;
+  const r = resultado as { ok?: unknown; error?: unknown };
+  if (r.ok !== false) return resultado;
+  if (typeof r.error === 'string') return { ...r, error: `${r.error}\n\n${lembrete}` } as T;
+  if (r.error && typeof r.error === 'object' && typeof (r.error as { message?: unknown }).message === 'string') {
+    const e = r.error as { message: string };
+    return { ...r, error: { ...e, message: `${e.message}\n\n${lembrete}` } } as T;
+  }
+  return resultado;
 }

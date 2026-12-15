@@ -17,7 +17,9 @@
 export const MAX_FOLLOWUP_FLOW_NAME = 80;
 
 /** O sufixo que ESTA função gera. Nome que termina nele está no meio da linhagem. */
-const SUFIXO_DE_COPIA = / \(cópia(?: \d+)?\)$/;
+// Reconoce el sufijo viejo en portugués ("cópia") y el nuevo en español ("copia"):
+// una copia hecha antes de la 0.4.3 sigue la misma linaje.
+const SUFIXO_DE_COPIA = / \(c[oó]pia(?: \d+)?\)$/;
 
 export type OpcoesDeNomeDaCopia = {
   /** Teto da coluna `name`. 80 no fluxo de follow-up; 120 no agente. */
@@ -42,9 +44,9 @@ export function nomeDaCopia(
 ): string {
   const teto = opcoes.teto ?? MAX_FOLLOWUP_FLOW_NAME;
   const taken = new Set(ocupados);
-  const raiz = original.trim().replace(SUFIXO_DE_COPIA, "").trim() || opcoes.raizVazia || "Fluxo";
+  const raiz = original.trim().replace(SUFIXO_DE_COPIA, "").trim() || opcoes.raizVazia || "Flujo";
   for (let n = 1; n < 1000; n++) {
-    const sufixo = n === 1 ? " (cópia)" : ` (cópia ${n})`;
+    const sufixo = n === 1 ? " (copia)" : ` (copia ${n})`;
     const nome =
       raiz.length + sufixo.length <= teto
         ? raiz + sufixo

@@ -101,6 +101,12 @@ function MensagemDoAviso({ aviso }: { aviso: AvisoOrganico }) {
   return (
     <li>
       {frase} <span className="text-muted-foreground">({t(ONDE_FALHOU[aviso.onde])})</span>
+      {aviso.meta ? (
+        <span className="ml-1 font-mono text-xs text-muted-foreground">
+          [Meta {aviso.meta.codigo}
+          {aviso.meta.subcodigo !== undefined ? `/${aviso.meta.subcodigo}` : ""}]
+        </span>
+      ) : null}
     </li>
   );
 }

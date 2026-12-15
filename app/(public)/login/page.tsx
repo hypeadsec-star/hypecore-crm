@@ -10,7 +10,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { tituloDaTelaPublica } from "@/lib/i18n/titulo-da-tela-publica";
 
 // A aba no idioma do visitante, como o corpo (`lib/i18n/titulo-da-tela-publica.ts`).
-export const generateMetadata = () => tituloDaTelaPublica((t) => t("Entrar"));
+export const generateMetadata = () => tituloDaTelaPublica((t) => t("Entrar no CRM"));
 
 export default async function LoginPage({
   searchParams,
@@ -37,8 +37,12 @@ export default async function LoginPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Entrar")}</h1>
-        <p className="text-sm text-muted-foreground">{marca.nome}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Entrar no CRM")}</h1>
+        {/* El nombre ya lo muestra el logo de arriba: repetirlo debajo de "Entrar"
+            se leía "HYPECORE / Entrar / HYPECORE". Solo aparece sin logo propio. */}
+        {!(marca.logoUrl || marca.logoDarkUrl) && (
+          <p className="text-sm text-muted-foreground">{marca.nome}</p>
+        )}
       </div>
       {reset === "success" && (
         <div

@@ -7,6 +7,7 @@
  * in `validateVersionReferences` and run BEFORE save AND inside the publish
  * Postgres function (defense in depth).
  */
+import { PALABRAS_DE_TRASPASO_PADRAO } from "@/lib/ai/agents/palabras-de-traspaso";
 import { z } from "zod";
 import { normalizarTags, TAMANHO_MAXIMO_DA_TAG } from "@/lib/contacts/tag-normalizada";
 import { ehToolIdRemoto } from "@/lib/mcp/servidor-externo/ids";
@@ -230,7 +231,7 @@ const versionShapeSchema = z
     handoff_keywords: z
       .array(z.string().trim().min(1).max(60))
       .max(20)
-      .default(["falar com humano", "atendente", "pessoa real"]),
+      .default(() => [...PALABRAS_DE_TRASPASO_PADRAO]),
     handoff_tool_enabled: z.boolean().default(true),
     // Passar para uma pessoa por ASSUNTO JURÍDICO — irmão da linha acima, com
     // o MESMO molde: booleano com default LIGADO (#2097, #2156). O default é

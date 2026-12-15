@@ -145,13 +145,16 @@ export async function instalarFluxoDoModelo(
     };
   }
 
-  const nome = entrada.name ?? modelo.nome;
+  // El grafo del catálogo está escrito en portugués (es la clave del
+  // diccionario). Sin esto, el paciente recibía los mensajes en portugués.
+  const grafoNoIdioma = traduzirGrafoDoModelo(grafo.data, t);
+  const nome = entrada.name ?? t(modelo.nome);
   const { data: criado, error: insErr } = await db
     .from("followup_flow_pointers")
     .insert({
       organization_id: organizationId,
       name: nome,
-      draft_graph: grafo.data,
+      draft_graph: grafoNoIdioma,
       trigger_config: gatilho.data,
       handoff_policy: modelo.handoffPolicy,
     })
@@ -191,4 +194,52 @@ export async function instalarFluxoDoModelo(
   });
 
   return { ok: true, data: criado as FollowupFlowPointerRow };
+}
+
+
+/**
+ * Pasa por `t()` todo texto del grafo de un modelo: etiquetas, el mensaje que
+ * lee el paciente, la nota de cierre y las ramas de respuesta.
+ */
+export function traduzirGrafoDoModelo<G extends { nodes: Array<Record<string, unknown>> }>(
+  grafo: G,
+  t: (texto: string) => string,
+): G {
+  const nodes = grafo.nodes.map((no) => {
+    const config = (no.config ?? {}) as Record<string, unknown>;
+    const novoConfig: Record<string, unknown> = { ...config };
+    if (typeof config.body === "string") novoConfig.body = t(config.body);
+    if (typeof config.note === "string") novoConfig.note = t(config.note);
+    if (Array.isArray(config.branches)) {
+      novoConfig.branches = config.branches.map((ramo: Record<string, unknown>) => {
+        return {
+          ...ramo,
+          ...(typeof ramo.label === "string" ? { label: t(ramo.label) } : {}),
+          ...(typeof ramo.pattern === "string" ? { pattern: padraoNoIdioma(ramo.pattern, t) } : {}),
+        };
+      });
+    }
+    return {
+      ...no,
+      ...(typeof no.label === "string" ? { label: t(no.label) } : {}),
+      config: novoConfig,
+    };
+  });
+  return { ...grafo, nodes };
+}
+
+/**
+ * Lo que se busca en la respuesta del paciente. Clave con prefijo para no chocar
+ * con una etiqueta suelta del diccionario, escrita como literal en cada rama
+ * (la cerca de i18n no acepta clave armada en tiempo de ejecución). Patrón sin
+ * traducción conocida queda como está.
+ */
+function padraoNoIdioma(padrao: string, t: (texto: string) => string): string {
+  const traduzido =
+    padrao === "quero"
+      ? t("padrão de resposta: quero")
+      : padrao === "remarcar"
+        ? t("padrão de resposta: remarcar")
+        : padrao;
+  return traduzido.startsWith("padrão de resposta: ") ? padrao : traduzido;
 }

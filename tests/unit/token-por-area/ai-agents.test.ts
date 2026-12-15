@@ -351,11 +351,11 @@ const CASOS: Caso[] = [
     papelDoToken: "admin",
     resource: "ai_agents",
     audita: "ai_agent.duplicated",
-    esperaNaResposta: ["Agente A (cópia)"],
+    esperaNaResposta: ["Agente A (copia)"],
     confere: (viva) => {
       // A cópia nasce na organização do token, e a autoria é null: id de token
       // nunca vai para `created_by`.
-      const novo = viva.ai_agents?.find((l) => l.name === "Agente A (cópia)");
+      const novo = viva.ai_agents?.find((l) => l.name === "Agente A (copia)");
       expect(novo?.organization_id).toBe(ORG_A);
       expect(novo?.created_by).toBeNull();
       const versaoNova = viva.ai_agent_versions?.find((l) => l.agent_id === novo?.id);

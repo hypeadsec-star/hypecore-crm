@@ -65,6 +65,13 @@ export interface AvisoOrganico {
   onde: OndeFalhou;
   /** Só em `permissao`: qual permissão falta. */
   permissao?: PermissaoOrganica;
+  /**
+   * O que a plataforma disse, quando recusou com corpo de erro: o código, o
+   * subcódigo e o rastro (`fbtrace_id`). Não leva a mensagem (pode citar ids) nem
+   * o token. Existe para o operador distinguir "permissão" de "métrica aposentada"
+   * de "limite" sem abrir o log do servidor — a classe do aviso sozinha esconde isso.
+   */
+  meta?: { codigo: number; subcodigo?: number; traza?: string };
 }
 
 /**

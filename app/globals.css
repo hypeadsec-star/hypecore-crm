@@ -1598,32 +1598,38 @@
 @keyframes hc-logo-entra {
   from {
     opacity: 0;
-    scale: 0.92;
-    filter: blur(6px);
+    translate: 0 18px;
+    scale: 0.82;
+    filter: blur(10px);
   }
-  60% {
+  55% {
     opacity: 1;
     filter: blur(0);
   }
   to {
     opacity: 1;
+    translate: 0 0;
     scale: 1;
     filter: blur(0);
   }
 }
-@keyframes hc-logo-respira {
+/* Flota despacio y el halo del color de acento crece y se apaga: se nota en el
+   celular sin distraer (0.4.4: la versión de 0.4.3 era tan sutil que no se veía). */
+@keyframes hc-logo-flota {
   0%,
   100% {
-    filter: drop-shadow(0 0 0 transparent);
+    translate: 0 0;
+    filter: drop-shadow(0 0 2px color-mix(in oklab, var(--color-accent) 25%, transparent));
   }
   50% {
-    filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 45%, transparent));
+    translate: 0 -6px;
+    filter: drop-shadow(0 0 22px color-mix(in oklab, var(--color-accent) 75%, transparent));
   }
 }
 .hc-logo-animado {
   animation:
-    hc-logo-entra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    hc-logo-respira 4s ease-in-out 1s infinite;
+    hc-logo-entra 1.2s cubic-bezier(0.16, 1, 0.3, 1) both,
+    hc-logo-flota 3.6s ease-in-out 1.2s infinite;
 }
 @keyframes hc-gadget-entra {
   from {

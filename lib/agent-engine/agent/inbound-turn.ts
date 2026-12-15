@@ -370,7 +370,7 @@ import { fatosDaOrganizacao } from './fatos-da-organizacao';
 import { traduzir } from '@/lib/i18n/dicionario';
 import { fusoDaOrganizacao } from './fuso-da-org';
 import { blocoDoFeriado, ehFeriadoNacionalNoFuso, lerFeriadoDoTurno } from './feriado-nacional';
-import { blocosNoIdioma, diretivaDeIdioma, ferramentasNoIdioma } from './idioma-do-turno';
+import { blocosNoIdioma, comLembreteDeIdioma, diretivaDeIdioma, ferramentasNoIdioma } from './idioma-do-turno';
 import type { Idioma } from './idioma-do-turno';
 import { renderAgora } from '@/lib/tempo/agora';
 import { decidirElegibilidadeDaConversa } from '@/lib/ai/elegibilidade/consulta-pg';
@@ -6703,6 +6703,17 @@ async function executarTurnoDoAgente(
     rawTools.send_message = {
       ...rawTools.send_message,
       inputSchema: AGENT_TOOL_DEFS.send_message.inputSchema.extend(CAMPO_ENCERRA_TURNO),
+    };
+  }
+  // HYPECORE 0.4.3 — toda corrección que vuelve del envío trae, al final, el
+  // recordatorio de idioma en el idioma de la organización (ver
+  // `comLembreteDeIdioma`): el texto de la corrección sigue en portugués.
+  if (rawTools.send_message?.execute && idiomaDaOrg !== 'pt-BR') {
+    const executarEnvio = rawTools.send_message.execute;
+    rawTools.send_message = {
+      ...rawTools.send_message,
+      execute: async (...args: Parameters<typeof executarEnvio>) =>
+        comLembreteDeIdioma(await executarEnvio(...args), idiomaDaOrg),
     };
   }
   // As nativas que saem do Conversador quando o Operador as assumiu (A CURA, mais

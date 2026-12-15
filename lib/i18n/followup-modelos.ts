@@ -11,6 +11,10 @@
  * especialidad, procedimiento ni la clínica.
  */
 export const TEXTOS_FOLLOWUP_MODELOS = {
+  // Motor de IA: recordatorio que acompaña cada corrección del envío (0.4.3)
+  "Ao reescrever, a mensagem ao lead sai no idioma da conversa — o mesmo em que ele escreve —, mesmo que esta correção esteja em português.": {
+    es: "Al reescribir, el mensaje al cliente va en el idioma de la conversación (el mismo en que te escribe, normalmente español), aunque esta corrección esté en portugués.",
+  },
   // Fachada de entrada (0.4.3)
   "Entrar no CRM": { es: "Entrar al CRM" },
 

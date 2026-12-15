@@ -35,3 +35,23 @@ describe("pedido de persona en español", () => {
     expect(detectHumanHandoffRequest("quero falar com um atendente")).toBe(true);
   });
 });
+
+import { comLembreteDeIdioma, diretivaDeIdioma, DIRETIVA_DE_IDIOMA_PT } from "@/lib/agent-engine/agent/idioma-do-turno";
+
+describe("recordatorio de idioma en las correcciones del envío (0.4.3)", () => {
+  it("en español añade el recordatorio traducido al mensaje de error", () => {
+    const r = comLembreteDeIdioma({ ok: false, error: { code: "x", message: "Reescreva." } }, "es");
+    expect(r.error.message).toContain("Reescreva.");
+    expect(r.error.message).toContain("Al reescribir, el mensaje al cliente va en el idioma de la conversación");
+  });
+  it("no toca un envío aceptado ni el portugués", () => {
+    const ok = { ok: true, id: 1 };
+    expect(comLembreteDeIdioma(ok, "es")).toBe(ok);
+    const erro = { ok: false, error: { code: "x", message: "Reescreva." } };
+    expect(comLembreteDeIdioma(erro, "pt-BR")).toBe(erro);
+  });
+  it("la directiva de idioma del sistema sale en español", () => {
+    expect(diretivaDeIdioma("es")).not.toBe(DIRETIVA_DE_IDIOMA_PT);
+    expect(diretivaDeIdioma("es").toLowerCase()).toContain("español");
+  });
+});

@@ -1,6 +1,13 @@
 # Comentarios automáticos (estilo ManyChat) — plan v1
 
-Estado: propuesta, sin código. Destino: **núcleo** (la operación de redes sociales
+Estado: **fase 1 construida en la 0.4.6** sobre la API de automatizaciones de comentarios de Zernio
+(`/v1/comment-automations`): `lib/channels/social/comentarios.ts`, ruta
+`app/api/v1/channels/social/comentarios`, pantalla `components/connections/ComentariosAutomaticos.tsx`
+(Conexiones › Redes sociales). El motor que escucha y responde es del proveedor; el CRM guarda
+las reglas allá y el DM entra al Inbox por el webhook de mensajes que ya existía. Pendiente:
+etiqueta `origen: comentario` y negocio en el embudo al disparar (fase 2).
+
+Estado anterior: propuesta, sin código. Destino: **núcleo** (la operación de redes sociales
 queda incompleta sin comentarios; sin activarlo, nada cambia para quien no lo use).
 
 ## Qué ya existe (no se rehace)

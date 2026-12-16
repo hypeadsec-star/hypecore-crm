@@ -23,6 +23,7 @@ import { apiClient } from "@/lib/api/client";
 import { canalDesativado } from "@/lib/channels/desativado";
 import { useT } from "@/hooks/i18n/useT";
 import { ChannelAiAccess } from "./ChannelAiAccess";
+import { ComentariosAutomaticos } from "./ComentariosAutomaticos";
 import { FunilDeEntradaDoNumero } from "./FunilDeEntradaDoNumero";
 import { RenomearConexao } from "./RenomearConexao";
 
@@ -443,6 +444,7 @@ export function RedesSociaisClient() {
           {state.accounts.length === 0 && (
             <p>{t("Nenhuma conta conectada neste perfil. Autorize uma rede para começar.")}</p>
           )}
+          <ComentariosAutomaticos />
           {(state.orphaned_channels ?? []).length > 0 && (
             <Card className="space-y-3 border-destructive p-4">
               <h3 className="font-semibold">{t("Canais sem conta no perfil")}</h3>

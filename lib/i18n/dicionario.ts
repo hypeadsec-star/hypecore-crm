@@ -33,6 +33,7 @@
  */
 import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_FOLLOWUP_MODELOS } from "./followup-modelos";
+import { TEXTOS_COMENTARIOS_AUTOMATICOS } from "./comentarios-automaticos";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { entradaDoCatalogo } from "./catalogos";
 import type { Idioma } from "./idiomas";
@@ -205,6 +206,7 @@ export const DICIONARIO: Traducoes = {
   "Este relatório foi salvo num formato que esta versão não sabe desenhar.": { es: "Este informe se guardó en un formato que esta versión no sabe mostrar." },
   ...TEXTOS_APARENCIA,
   ...TEXTOS_REVISAO_DE_TELAS,
+  ...TEXTOS_COMENTARIOS_AUTOMATICOS,
   ...TEXTOS_INICIO,
   ...TEXTOS_INICIO_GADGETS,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,

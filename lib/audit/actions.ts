@@ -391,6 +391,10 @@ export const AUDIT_ACTIONS = [
   // Reescreve a URL da assinatura de webhook do canal social pela origem atual
   // (#2863): não arquiva a linha nem cria canal — só reconcilia o endereço.
   "channel.social_webhook_ressincronizado",
+  // HYPECORE 0.4.6: regras de comentário automático (palavra-chave → DM e resposta
+  // pública) criadas, alteradas, ligadas/desligadas ou apagadas no provedor social.
+  "channel.social_comment_automation_saved",
+  "channel.social_comment_automation_deleted",
   "channel.ai_access_updated",
   "channel.acervo_updated",
   // #4670: o interruptor "conversas novas criam negócio" do cartão da conexão.

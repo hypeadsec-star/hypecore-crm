@@ -183,7 +183,8 @@ function montar() {
 
 beforeEach(() => {
   chamadas.length = 0;
-  window.history.replaceState(null, "", "/app/inbox");
+  // HYPECORE 0.4.6: o Inbox abre em "Todas"; este teste é sobre a Fila, então a pede.
+  window.history.replaceState(null, "", "/app/inbox?filter=unassigned");
 });
 afterEach(() => cleanup());
 

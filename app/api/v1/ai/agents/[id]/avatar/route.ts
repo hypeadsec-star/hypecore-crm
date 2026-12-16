@@ -6,17 +6,18 @@
  * (migration 9521) é a segunda barreira. Não é versionado: a foto não muda como
  * o agente responde, então não passa por rascunho nem publicação.
  *
- * Sessão OU token de integração, como os irmãos `pause` e `publish`: a
- * organização sai de `authz.organizationId`, nunca do corpo, e o UPDATE filtra
- * `organization_id` porque o cliente é a service role.
+ * Só sessão do navegador (`requireRole("admin")`), como a rota de comentários
+ * automáticos: a troca de foto é coisa da tela, e abrir bearer exigiria porta no
+ * proxy (`lib/auth/public-paths.ts`). A organização sai da sessão, nunca do
+ * corpo, e o UPDATE filtra `organization_id` porque o cliente é a service role.
  */
 import { randomUUID } from "node:crypto";
-import { type NextRequest } from "next/server";
 import { z } from "zod";
 
-import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
+import { requireRole } from "@/lib/auth/require-role";
+import { mfaEmDivida } from "@/lib/auth/server";
 import { ehAvatarValido } from "@/lib/ai/agents/avatares";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -30,7 +31,7 @@ const corpoSchema = z
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
+export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
 
@@ -38,16 +39,11 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
   const { id } = await ctx.params;
   if (!UUID_RX.test(id)) return fail("invalid_request", "id inválido.", 400, { requestId });
 
-  const authz = await resolveAuthDual(req, {
-    requestId,
-    resource: "ai_agents",
-    role: "admin",
-    scope: "config:write",
-    tokenRole: "admin",
-  });
-  if (!authz.ok) return authz.response;
-  const teto = await tetoDeEscritaDoToken(authz, "ai_agents", requestId);
-  if (teto) return teto;
+  const auth = await requireRole("admin", { requestId, resource: "ai_agents" });
+  if (!auth.ok) return auth.response;
+  if (await mfaEmDivida())
+    return fail("mfa_required", "Confirme a verificação em duas etapas.", 403, { requestId });
+  const organizationId = auth.org.orgId;
 
   const parsed = corpoSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("validation_error", "Foto fora da galeria.", 400, { requestId });
@@ -57,7 +53,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     .from("ai_agents")
     .update({ avatar: parsed.data.avatar })
     .eq("id", id)
-    .eq("organization_id", authz.organizationId)
+    .eq("organization_id", organizationId)
     .select("id, avatar")
     .maybeSingle();
   if (error) return fail("internal_error", "Não consegui trocar a foto agora.", 500, { requestId });
@@ -65,8 +61,8 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
 
   void audit({
     action: "ai_agent.avatar_changed",
-    organizationId: authz.organizationId,
-    actorUserId: authz.actor.type === "user" ? authz.actor.id : null,
+    organizationId,
+    actorUserId: auth.user.id,
     resourceType: "ai_agents",
     resourceId: id,
     requestId,

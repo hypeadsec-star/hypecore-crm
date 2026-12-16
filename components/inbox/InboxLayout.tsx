@@ -253,10 +253,15 @@ const FILTER_TABS: InboxTab[] = [
 
 /**
  * Lê ?filter= (G4-02, deep-link). ?filter=all é HONRADO mesmo para agent — a
- * lista volta RLS-scoped (a tab só some cosmeticamente); default: fila.
+ * lista volta RLS-scoped (a tab só some cosmeticamente).
+ *
+ * HYPECORE 0.4.6: o padrão é "Todas", não "Fila". Numa operação em que o agente
+ * de IA atende quase tudo, a Fila (sem dono humano) fica vazia e o Inbox abria
+ * dizendo "Sem conversas por aqui" com 15 conversas abertas — medido na instalação
+ * da HYPECORE. "Todas" é seguro pelo mesmo motivo do ?filter=all acima: a RLS recorta.
  */
 function parseFilterParam(v: string | null): InboxTab {
-  return v && FILTER_TABS.includes(v as InboxTab) ? (v as InboxTab) : "unassigned";
+  return v && FILTER_TABS.includes(v as InboxTab) ? (v as InboxTab) : "all";
 }
 
 /**

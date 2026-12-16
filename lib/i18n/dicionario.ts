@@ -1551,7 +1551,7 @@ export const DICIONARIO: Traducoes = {
   "Público ou segmento": { es: "Público o segmento" },
   "Ex.: clínicas de estética": { es: "Ej.: clínicas de estética" },
   "Cidade ou região": { es: "Ciudad o región" },
-  "Ex.: São Paulo, SP": { es: "Ej.: São Paulo, SP" },
+  "Ex.: São Paulo, SP": { es: "Ej.: Quito, Pichincha" },
   "Até quantas empresas": { es: "Máximo de empresas" },
   "Teto da busca (US$)": { es: "Límite de la búsqueda (US$)" },
   "Enriquecer com e-mails comerciais e redes encontradas no site": { es: "Enriquecer con correos comerciales y redes sociales encontrados en el sitio" },

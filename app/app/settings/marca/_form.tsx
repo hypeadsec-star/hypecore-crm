@@ -617,7 +617,7 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, contaResend, instalaca
             id="org_email_reply_to"
             value={responderPara}
             onChange={(e) => setResponderPara(e.target.value)}
-            placeholder="contato@suaempresa.com"
+            placeholder={t("contato@suaempresa.com")}
             spellCheck={false}
             autoComplete="off"
             aria-invalid={!responderParaValido}
@@ -697,7 +697,7 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, contaResend, instalaca
               id="org_resend_from_email"
               value={emailRemetenteResend}
               onChange={(e) => setEmailRemetenteResend(e.target.value)}
-              placeholder="contato@suaempresa.com"
+              placeholder={t("contato@suaempresa.com")}
               spellCheck={false}
               autoComplete="off"
             />

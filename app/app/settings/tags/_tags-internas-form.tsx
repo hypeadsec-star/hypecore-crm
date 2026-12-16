@@ -124,7 +124,7 @@ export function TagsInternasForm({
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             rows={4}
-            placeholder={textos.exemplo}
+            placeholder={t(textos.exemplo)}
             aria-label={t(textos.titulo)}
           />
           <p className="text-xs text-muted-foreground">{t(textos.vazio)}</p>

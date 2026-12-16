@@ -93655,3 +93655,15 @@ $$;
 
 comment on column public.ai_agents.avatar is
   'Id da foto do agente na galeria do produto (lib/ai/agents/avatares.ts). null = sem foto. HYPECORE 9521.';
+
+-- ---- menú personal de la barra lateral (migration 9522, HYPECORE) ----
+--
+-- Por vínculo (persona × empresa), en la misma fila donde ya vive `interface_settings`.
+-- jsonb sin CHECK de forma: quien escribe valida con Zod (`lib/navigation/menu-pessoal.ts`)
+-- y quien lee tolera basura (`lerMenuPessoal` devuelve el menú de siempre). null = sin
+-- preferencia. La escritura es de la propia persona sobre su propia fila
+-- (`app/actions/shell/salvarMenuPessoal.ts`, filtro por user_id + organization_id).
+alter table public.user_organizations add column if not exists menu_pessoal jsonb;
+
+comment on column public.user_organizations.menu_pessoal is
+  'Menu pessoal da barra lateral (atalhos, ocultos, ordem) desta pessoa nesta empresa. Só apresentação. HYPECORE 9522.';

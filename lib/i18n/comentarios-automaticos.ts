@@ -63,4 +63,15 @@ export const TEXTOS_COMENTARIOS_AUTOMATICOS = {
   "Sem rastreio de abertura": { es: "Sin rastreo de apertura" },
   "Cliques": { es: "Clics" },
   "Último envio": { es: "Último envío" },
+  // Menú personal de la barra lateral (0.4.7)
+  "Meus atalhos": { es: "Mis accesos" },
+  "Desafixar": { es: "Quitar de accesos" },
+  "+ Adicionar atalho…": { es: "+ Agregar acceso…" },
+  "Fixar nos atalhos": { es: "Fijar en mis accesos" },
+  "Voltar ao menu padrão": { es: "Volver al menú estándar" },
+  "Não consegui salvar o seu menu agora.": { es: "No pude guardar tu menú ahora." },
+  "Menu salvo.": { es: "Menú guardado." },
+  "Fixe atalhos, mude a ordem e oculte o que você não usa. Só muda o seu menu.": { es: "Fija accesos, cambia el orden y oculta lo que no usas. Solo cambia tu menú." },
+  "Toque no alfinete de um item para fixá-lo aqui.": { es: "Toca el alfiler de un ítem para fijarlo aquí." },
+  "Personalizar menu": { es: "Personalizar menú" },
 } as const;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { useHrefEs, usePathnameInterno } from "@/hooks/navigation/useHrefEs";
 import { useEffect, useState, useTransition } from "react";
-import { ArrowRight, BookOpen, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear } from "@/lib/ui/icons";
+import { ArrowRight, BookOpen, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear, SlidersHorizontal } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { toggleSidebar } from "@/app/actions/shell/toggleSidebar";
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -24,6 +24,9 @@ import {
 import { usePrefetchPorIntencao } from "@/hooks/navigation/prefetchPorIntencao";
 import { destinosDaInterface } from "@/lib/navigation/interface";
 import { lugarEstaAtivo, menuDeAgencia } from "@/lib/navigation/menu-de-agencia";
+import { NAV_DESTINATIONS } from "@/lib/navigation/registry";
+import { aplicarMenuPessoal, MENU_PESSOAL_VAZIO, type MenuPessoal } from "@/lib/navigation/menu-pessoal";
+import { AtalhosDoMenu, EditorDoMenu } from "@/components/shell/MenuPessoal";
 
 const CHAVE_GRUPOS_FECHADOS = "sidebar-grupos-fechados";
 
@@ -110,6 +113,28 @@ export function SidebarContent({
   const hubsDoMais = agencia
     ? grupos.flatMap((g) => (g.group.hub && g.group.id !== "ia" ? [g.group.hub] : []))
     : [];
+
+  /**
+   * HYPECORE 0.4.7 — o MENU PESSOAL (atalhos, ocultos, ordem), por pessoa e por
+   * empresa. A fonte dos atalhos são as telas que a pessoa JÁ alcança
+   * (`destinosDaInterface`), e `aplicarMenuPessoal` só remove e reordena: o menu
+   * pessoal nunca abre porta. Fica fora do menu de agência, que é fixo de propósito.
+   */
+  const alcancaveis = (() => {
+    const hrefs = new Set(
+      destinosDaInterface(
+        activeOrg?.interface_settings,
+        user.is_platform_admin && !user.support,
+        activeOrg?.role ?? null,
+        activeOrg?.modulos_ligados ?? [],
+        activeOrg?.capacidades_ligadas ?? [],
+      ).map((d) => d.href),
+    );
+    return NAV_DESTINATIONS.filter((d) => hrefs.has(d.href) && d.href !== "/app/ajuda" && d.href !== "/app/settings");
+  })();
+  const [menuPessoal, setMenuPessoal] = useState<MenuPessoal>(activeOrg?.menu_pessoal ?? MENU_PESSOAL_VAZIO);
+  const [editandoMenu, setEditandoMenu] = useState(false);
+  const pessoal = aplicarMenuPessoal(grupos, alcancaveis, menuPessoal);
 
   /**
    * Grupo fechado é preferência POR NAVEGADOR, não por conta: começa vazio (tudo
@@ -467,12 +492,29 @@ export function SidebarContent({
             </details>
           )}
         </nav>
+      ) : editandoMenu && !collapsed ? (
+        <EditorDoMenu
+          grupos={grupos}
+          alcancaveis={alcancaveis}
+          inicial={menuPessoal}
+          aoTerminar={(salvo) => {
+            if (salvo) setMenuPessoal(salvo);
+            setEditandoMenu(false);
+          }}
+        />
       ) : (
       <nav
         className="flex-1 space-y-2 overflow-y-auto px-2 py-1"
         aria-label={t("Navegação principal")}
       >
-        {grupos.map(({ group, items }) => {
+        <AtalhosDoMenu
+          atalhos={pessoal.atalhos}
+          pathname={pathname}
+          collapsed={collapsed}
+          hrefDe={hrefDe}
+          {...(onNavigate ? { onNavigate } : {})}
+        />
+        {pessoal.grupos.map(({ group, items }) => {
           const tituloId = `nav-grupo-${group.id}`;
           // Recolhido o sidebar inteiro (rail de 64px), o grupo sempre mostra
           // seus itens — não há onde desenhar cabeçalho nem seta para fechá-lo.
@@ -640,6 +682,17 @@ export function SidebarContent({
             <BookOpen size={18} aria-hidden />
             {!collapsed && <span className="truncate">{t(ajuda.label)}</span>}
           </Link>
+        )}
+        {!agencia && !collapsed && !editandoMenu && (
+          <button
+            type="button"
+            onClick={() => setEditandoMenu(true)}
+            data-testid="personalizar-menu"
+            className="mb-0.5 flex w-full items-center gap-3 rounded-md px-3 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+          >
+            <SlidersHorizontal size={18} aria-hidden />
+            <span className="truncate">{t("Personalizar menu")}</span>
+          </button>
         )}
         <VersionFooter collapsed={collapsed} onNavigate={onNavigate} />
       </div>

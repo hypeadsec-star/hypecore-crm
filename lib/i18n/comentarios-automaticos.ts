@@ -54,4 +54,13 @@ export const TEXTOS_COMENTARIOS_AUTOMATICOS = {
   "Trocar a foto do agente": { es: "Cambiar la foto del agente" },
   "Escolha a cara do agente": { es: "Elige la cara del agente" },
   "Sem foto": { es: "Sin foto" },
+  // Correos en la ficha del negocio (0.4.6)
+  "E-mails": { es: "Correos" },
+  "Cadência": { es: "Secuencia" },
+  "Enviados": { es: "Enviados" },
+  "Abriu": { es: "Abrió" },
+  "Ainda não abriu": { es: "Todavía no abre" },
+  "Sem rastreio de abertura": { es: "Sin rastreo de apertura" },
+  "Cliques": { es: "Clics" },
+  "Último envio": { es: "Último envío" },
 } as const;

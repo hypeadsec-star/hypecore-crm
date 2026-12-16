@@ -8,6 +8,7 @@ import { useT } from "@/hooks/i18n/useT";
 import type { AgentRow } from "@/hooks/ai/useAgent";
 import { AgentStatusBadge, deriveAgentStatus } from "./AgentStatusBadge";
 import { AgentRowMenu } from "./AgentRowMenu";
+import { FotoDoAgente } from "@/components/ai/AvatarDoAgente";
 
 interface Props {
   agent: AgentRow;
@@ -59,6 +60,7 @@ export function AgentCard({ agent, canWrite }: Props) {
   return (
     <Card className="flex h-full flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
+        <FotoDoAgente nome={agent.name} avatar={agent.avatar} tamanho={40} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-medium" title={agent.name}>
             {agent.name}

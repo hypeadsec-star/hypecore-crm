@@ -318,6 +318,8 @@ export const AUDIT_ACTIONS = [
   "ai_agent.archived",
   "ai_agent.duplicated",
   "ai_agent.paused",
+  // HYPECORE 0.4.6: foto do agente trocada (ai_agents.avatar, migration 9521).
+  "ai_agent.avatar_changed",
   "ai_agent.published",
   // A chave por ASSUNTO JURÍDICO por agente mudou de valor numa publicação
   // (#2156). À parte de `ai_agent.published`: este só emite quando o VALOR

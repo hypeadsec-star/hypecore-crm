@@ -1,5 +1,5 @@
 /**
- * HYPECORE 0.4.6 — Comentarios automáticos (Conexiones › Redes sociales) en español.
+ * HYPECORE 0.4.6 — Comentarios automáticos (Conexiones › Redes sociales) y foto del agente, en español.
  */
 export const TEXTOS_COMENTARIOS_AUTOMATICOS = {
   "Apagar": { es: "Eliminar" },
@@ -48,4 +48,10 @@ export const TEXTOS_COMENTARIOS_AUTOMATICOS = {
   "falharam": { es: "fallaron" },
   "todas as publicações": { es: "todas las publicaciones" },
   "uma publicação": { es: "una publicación" },
+  // Foto del agente (0.4.6)
+  "Foto do agente atualizada.": { es: "Foto del agente actualizada." },
+  "Não consegui trocar a foto agora.": { es: "No pude cambiar la foto ahora." },
+  "Trocar a foto do agente": { es: "Cambiar la foto del agente" },
+  "Escolha a cara do agente": { es: "Elige la cara del agente" },
+  "Sem foto": { es: "Sin foto" },
 } as const;

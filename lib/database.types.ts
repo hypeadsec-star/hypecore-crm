@@ -1288,6 +1288,7 @@ export type Database = {
         Row: {
           active_kb_version_id: string | null;
           archived_at: string | null;
+          avatar: string | null;
           channel: string;
           config: NonNullable<Json>;
           created_at: string;
@@ -1313,6 +1314,7 @@ export type Database = {
         Insert: {
           active_kb_version_id?: string | null;
           archived_at?: string | null;
+          avatar?: string | null;
           channel?: string;
           config?: NonNullable<Json>;
           created_at?: string;
@@ -1337,6 +1339,7 @@ export type Database = {
         Update: {
           active_kb_version_id?: string | null;
           archived_at?: string | null;
+          avatar?: string | null;
           channel?: string;
           config?: NonNullable<Json>;
           created_at?: string;

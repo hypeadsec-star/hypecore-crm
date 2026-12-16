@@ -10,6 +10,14 @@
  */
 export const TEXTOS_REVISAO_DE_TELAS = {
   "de quem instalou o sistema": { es: "de quien instaló el sistema" },
+  // Radar (0.4.6): "Assumir" deixava a dúvida "já me atribuíram?". O botão diz o que faz.
+  "Atender eu": { es: "Atender yo" },
+  "Meta, Google, TikTok e LinkedIn Ads: quanto custou cada resultado das campanhas que trazem gente para cá.": {
+    es: "Meta, Google, TikTok y LinkedIn Ads: cuánto costó cada resultado de las campañas que te traen gente.",
+  },
+  "Tira a conversa do assistente e passa para você responder.": {
+    es: "Saca la conversación del asistente y te la pasa para que respondas tú.",
+  },
   "curtidas e comentários de cada publicação do Facebook.": {
     es: "me gusta y comentarios de cada publicación de Facebook.",
   },

@@ -19,6 +19,7 @@ import { existeConexaoDeLeitura } from "@/lib/plataformas-de-anuncio/credenciais
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { OrganicoClient } from "./_components/OrganicoClient";
+import { AbasDeAnuncios } from "@/app/app/ads/_components/AbasDeAnuncios";
 
 export const generateMetadata = () => tituloDaTela((t) => t("Redes (orgânico)"));
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export default async function OrganicoPage() {
       data-superficie="clara"
       className="-m-4 flex min-h-[calc(100%+2rem)] flex-col gap-6 bg-bg p-4 text-text sm:-m-6 sm:min-h-[calc(100%+3rem)] sm:p-6"
     >
+      <AbasDeAnuncios />
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("Redes (orgânico)")}</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">

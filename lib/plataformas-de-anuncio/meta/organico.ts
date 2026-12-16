@@ -355,6 +355,8 @@ async function desempenhoDoInstagram(
 const CAMPOS_DOS_POSTS = [
   "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares",
   "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),shares",
+  // 0.4.6: sem reações diretas, as reações saem da estatística do post (read_insights).
+  "id,message,created_time,permalink_url,full_picture,shares,insights.metric(post_reactions_by_type_total)",
   "id,message,created_time,permalink_url,full_picture,shares",
 ] as const;
 
@@ -362,9 +364,10 @@ async function lerPostsDoFacebook(
   paginaId: string,
   janela: JanelaDeLeitura,
   token: string,
+  avisos: AvisoOrganico[],
 ): Promise<LeituraOrganica<z.infer<typeof PostsFbCrusSchema>>> {
   let ultima: LeituraOrganica<z.infer<typeof PostsFbCrusSchema>> | null = null;
-  for (const fields of CAMPOS_DOS_POSTS) {
+  for (const [nivel, fields] of CAMPOS_DOS_POSTS.entries()) {
     ultima = await lerDaGraph(
       `${paginaId}/posts`,
       { fields, since: String(janela.desde), until: String(janela.ate), limit: String(POSTS_LIDOS) },
@@ -372,6 +375,11 @@ async function lerPostsDoFacebook(
       PostsFbCrusSchema,
       "facebook_posts",
     );
+    // Degradou: a lista vem, mas a tela precisa dizer QUAL permissão devolve os
+    // comentários (e as reações) — antes a degradação era muda e só aparecia "—".
+    if (ultima.ok && nivel > 0) {
+      avisos.push({ tipo: "permissao", onde: "facebook_posts", permissao: "pages_read_user_content" });
+    }
     if (ultima.ok || ultima.aviso.tipo !== "permissao") return ultima;
   }
   return ultima!;
@@ -388,7 +396,7 @@ async function desempenhoDoFacebook(
     metricaDaPagina(paginaId, "page_total_media_view_unique", janela, token, avisos),
     metricaDaPagina(paginaId, "page_media_view", janela, token, avisos),
     metricaDaPagina(paginaId, "page_post_engagements", janela, token, avisos),
-    lerPostsDoFacebook(paginaId, janela, token),
+    lerPostsDoFacebook(paginaId, janela, token, avisos),
   ]);
 
   let melhores: PublicacaoOrganica[] = [];

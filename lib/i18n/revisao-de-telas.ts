@@ -10,6 +10,9 @@
  */
 export const TEXTOS_REVISAO_DE_TELAS = {
   "de quem instalou o sistema": { es: "de quien instaló el sistema" },
+  "curtidas e comentários de cada publicação do Facebook.": {
+    es: "me gusta y comentarios de cada publicación de Facebook.",
+  },
 
   // Tela de atualização: como o banco terminou (lib/system/update-run.ts).
   "O banco atualizou de uma vez, na primeira passada, sem disputa com o sistema no ar.": {
@@ -196,6 +199,10 @@ export const TEXTOS_REVISAO_DE_TELAS = {
   "Falta a permissão instagram_basic no token: sem ela não dá para ler a conta de Instagram e as publicações dela.":
     {
       es: "Falta el permiso instagram_basic en el token: sin él no se pueden leer la cuenta de Instagram ni sus publicaciones.",
+    },
+  "Falta a permissão pages_read_user_content no token: sem ela não dá para contar as curtidas e os comentários das publicações do Facebook.":
+    {
+      es: "Falta el permiso pages_read_user_content en el token: sin él no se pueden contar los me gusta ni los comentarios de las publicaciones de Facebook.",
     },
   "Falta a permissão instagram_manage_insights no token: sem ela não dá para ler alcance, visualizações e interações do Instagram.":
     {

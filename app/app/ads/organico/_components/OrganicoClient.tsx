@@ -63,6 +63,8 @@ const FRASE_DA_PERMISSAO: Record<PermissaoOrganica, string> = {
     "Falta a permissão instagram_basic no token: sem ela não dá para ler a conta de Instagram e as publicações dela.",
   instagram_manage_insights:
     "Falta a permissão instagram_manage_insights no token: sem ela não dá para ler alcance, visualizações e interações do Instagram.",
+  pages_read_user_content:
+    "Falta a permissão pages_read_user_content no token: sem ela não dá para contar as curtidas e os comentários das publicações do Facebook.",
 };
 
 const ONDE_FALHOU: Record<OndeFalhou, string> = {

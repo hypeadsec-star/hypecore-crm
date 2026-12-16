@@ -100,7 +100,7 @@ function BotaoMini({
       title={rotulo}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-accent/50 hover:text-foreground disabled:opacity-30"
+      className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 hover:text-foreground disabled:opacity-30"
     >
       {children}
     </button>

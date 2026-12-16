@@ -1,6 +1,6 @@
 ---
 impacto: nada_mudou
-secao: melhorado
+secao: alterado
 titulo: Los gadgets del Inicio entran en 3D, tienen un borde de luz con el color de tu marca y sus números cuentan desde cero
 ---
 Cada tarjeta del Inicio llega en 3D, una tras otra, con un brillo que la cruza.

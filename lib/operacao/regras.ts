@@ -93,13 +93,16 @@ export function horaCurtaNoFuso(instante: Date | string, fuso: string): string {
 
 // ─── A CONFIGURAÇÃO (organizations.settings.operacao_do_dia) ────────────────
 
+// HYPECORE (0.4.6): a instalação é só em espanhol (migration 9518) e a semente de
+// etiquetas de conversa em espanhol é `reclamo` (`ETIQUETAS_DE_CONVERSA_ES`). Com
+// "reclamação" de padrão, o relatório da Operação procurava uma etiqueta que
+// nenhuma organização em espanhol tem, e a seção de reclamos saía sempre vazia.
+// A comparação é a do produto (`conversationTagSchema`: trim + minúscula, sem
+// tirar acento). Quem já gravou outra etiqueta em Configuração segue com a sua.
 export const TAGS_PADRAO = {
-  produto: "produto",
-  projeto: "projeto",
-  // Com acento: é a etiqueta canônica que as organizações já usam
-  // (`settings.canonical_conversation_tags`), e a comparação é a do produto —
-  // `conversationTagSchema`: trim + minúscula, sem tirar acento.
-  reclamacao: "reclamação",
+  produto: "producto",
+  projeto: "proyecto",
+  reclamacao: "reclamo",
   urgente: "urgente",
 } as const;
 

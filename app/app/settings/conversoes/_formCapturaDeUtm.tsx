@@ -37,7 +37,8 @@ const ERRO_EM_PORTUGUES: Record<string, string> = {
   erro_ao_gravar: "Não consegui gravar agora. Tente de novo em instantes.",
 };
 
-const TEXTO_PADRAO = "Olá! Vim pelo site. [ref:{token}]";
+// HYPECORE: a instalação é só em espanhol (migration 9518), e quem escreve é o cliente final.
+const TEXTO_PADRAO = "¡Hola! Vengo de la web. [ref:{token}]";
 
 /**
  * As macros de URL da plataforma, no exemplo que a tela manda copiar.

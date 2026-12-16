@@ -88,6 +88,9 @@ export default async function MetaAdsSettingsPage() {
             {t("Páginas do Facebook: seguidores, alcance e publicações.")}
           </li>
           <li>
+            <code>pages_read_user_content</code> — {t("curtidas e comentários de cada publicação do Facebook.")}
+          </li>
+          <li>
             <code>instagram_basic</code>, <code>instagram_manage_insights</code> —{" "}
             {t("Instagram Business: seguidores, alcance e publicações.")}
           </li>

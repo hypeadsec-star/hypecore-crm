@@ -391,7 +391,8 @@ describe("renderVetoDeVazamento — o veto ensina a SAÍDA, não só o problema"
   it("manda REESCREVER — um veto que só nega faz o modelo tentar de novo igual", () => {
     const texto = renderVetoDeVazamento(["webhook"]);
     expect(texto).toMatch(/REESCREVA/);
-    expect(texto).toMatch(/em português de gente/);
+    // HYPECORE 0.4.3: o veto pede a reescrita no idioma da conversa, não "em português".
+    expect(texto).toMatch(/no MESMO idioma da conversa/);
   });
 
   it("NÃO empurra para 'a equipe verifica' — isso cairia no casePromiseGate", () => {

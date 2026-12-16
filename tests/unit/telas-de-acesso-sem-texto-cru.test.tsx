@@ -127,7 +127,7 @@ describe("o rótulo do e-mail da recuperação por código passa por t()", () =>
 
 describe("o título da aba das telas de acesso segue o idioma do corpo", () => {
   const PAGINAS: Array<[string, string]> = [
-    ["app/(public)/login/page.tsx", "Entrar"],
+    ["app/(public)/login/page.tsx", "Entrar no CRM"],
     ["app/(public)/login/continuar/page.tsx", "Confirmar acesso"],
     ["app/(public)/login/forgot/page.tsx", "Recuperar senha"],
     ["app/(public)/login/mfa/page.tsx", "Verificação em duas etapas"],
@@ -147,8 +147,10 @@ describe("o título da aba das telas de acesso segue o idioma do corpo", () => {
   it.each([
     ["navegador em espanhol, sem sessão", "es-ES,es;q=0.9", null, "Crear cuenta"],
     ["navegador em português, perfil em espanhol", "pt-BR,pt;q=0.9", "es", "Crear cuenta"],
-    ["navegador em português, sem sessão", "pt-BR,pt;q=0.9", null, "Criar conta"],
-    ["nada", null, null, "Criar conta"],
+    // HYPECORE (migration 9518, IDIOMA_DA_INTERFACE = "es"): sin sesión, la
+    // fachada sale en español aunque el navegador pida portugués.
+    ["navegador em português, sem sessão", "pt-BR,pt;q=0.9", null, "Crear cuenta"],
+    ["nada", null, null, "Crear cuenta"],
   ])("%s: « %s »", async (_rotulo, aceita, locale, esperado) => {
     m.aceita = aceita;
     m.locale = locale;

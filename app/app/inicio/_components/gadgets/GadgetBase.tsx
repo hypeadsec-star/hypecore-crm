@@ -8,7 +8,7 @@
  */
 import { ArrowRight, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/hooks/i18n/useT";
@@ -125,12 +125,70 @@ export function BarraHorizontal({
     <span className={cn("block overflow-hidden rounded-full bg-surface-elevated", alturaClasse)} aria-hidden>
       {largura !== null && (
         <span
-          className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+          className="hc-barra block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
           style={{ width: `${Math.min(100, Math.max(0, largura))}%`, background: cor }}
         />
       )}
     </span>
   );
+}
+
+/**
+ * Recoloca os dígitos de `atual` no molde de `modelo`, da direita para a
+ * esquerda, preservando os separadores do idioma ("1.234", "12,5"). Separador
+ * que sobraria à esquerda do número cai fora — "0.012" nunca aparece.
+ */
+export function noMolde(modelo: string, atual: number): string {
+  const digitos = String(Math.max(0, Math.trunc(atual)));
+  let i = digitos.length - 1;
+  let saida = "";
+  for (let k = modelo.length - 1; k >= 0 && i >= 0; k--) {
+    const c = modelo[k]!;
+    saida = (/\d/.test(c) ? digitos[i--] : c) + saida;
+  }
+  // Mais dígitos que o molde (não acontece subindo até o alvo): o que sobrou vai na frente.
+  return (i >= 0 ? digitos.slice(0, i + 1) : "") + saida;
+}
+
+/**
+ * O número sobe de zero até o valor quando o gadget aparece (0,9 s, desacelerando).
+ * Só a primeira sequência de dígitos anima — prefixo e sufixo ("$", " mil", "%")
+ * ficam como estão. Com "reduzir movimento" ligado, ou sem número, mostra direto.
+ */
+export function NumeroQueCuenta({ valor }: { valor: string }) {
+  const [texto, setTexto] = useState(valor);
+  useEffect(() => {
+    const achado = /\d[\d.,\u00a0\u202f ]*\d|\d/.exec(valor);
+    const quieto =
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!achado || quieto) {
+      setTexto(valor);
+      return;
+    }
+    const token = achado[0];
+    const alvo = Number(token.replace(/\D/g, ""));
+    if (!Number.isFinite(alvo) || alvo === 0) {
+      setTexto(valor);
+      return;
+    }
+    const antes = valor.slice(0, achado.index);
+    const depois = valor.slice(achado.index + token.length);
+    const inicio = performance.now();
+    const duracao = 900;
+    let quadro = 0;
+    const passo = (agora: number) => {
+      const p = Math.min(1, (agora - inicio) / duracao);
+      const suave = 1 - Math.pow(1 - p, 3);
+      const atual = p >= 1 ? alvo : Math.round(alvo * suave);
+      setTexto(p >= 1 ? valor : antes + noMolde(token, atual) + depois);
+      if (p < 1) quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [valor]);
+  return <>{texto}</>;
 }
 
 /** Um número grande com o rótulo embaixo — o "mini KPI" de dentro do gadget. */
@@ -143,7 +201,7 @@ export function MiniNumero({ valor, rotulo, destaque }: { valor: string; rotulo:
           destaque ? "text-accent" : "text-text",
         )}
       >
-        {valor}
+        <NumeroQueCuenta valor={valor} />
       </span>
       <span className="text-[11px] leading-snug text-muted-foreground">{rotulo}</span>
     </div>

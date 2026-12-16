@@ -1020,8 +1020,10 @@ export const NAV_CATALOG = [
     // está o que aconteceu depois que a pessoa chegou; aqui, quanto custou
     // trazê-la. Ler as duas juntas é o que fecha a conta do custo por cliente.
     href: "/app/ads/meta",
-    label: "Meta Ads",
-    description: "Quanto custou cada resultado das campanhas que trazem gente para cá.",
+    // 0.4.6: no menu lateral é "Anúncios" — a tela abre em Meta Ads e as abas
+    // levam a Google, TikTok, LinkedIn e Redes (orgânico).
+    label: "Anúncios",
+    description: "Meta, Google, TikTok e LinkedIn Ads: quanto custou cada resultado das campanhas que trazem gente para cá.",
     icon: "Megaphone",
     group: "analise",
     section: "Os números do período",

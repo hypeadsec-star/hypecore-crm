@@ -19,7 +19,7 @@ import {
   somarCampanhas,
 } from "@/lib/inicio/gadgets";
 
-import { BarraHorizontal, GadgetCard, GadgetCarregando, GadgetVazio, ehSemConexao } from "./GadgetBase";
+import { BarraHorizontal, GadgetCard, GadgetCarregando, GadgetVazio, NumeroQueCuenta, ehSemConexao } from "./GadgetBase";
 import { SemConexaoGoogle, useLeituraGoogle, useLeituraRest, type LeituraDePlataforma } from "./useDadosDosGadgets";
 
 const TELA: Record<PlataformaDoGadget, string> = {
@@ -97,7 +97,7 @@ export function GadgetPublicidade({ podeConectar }: { podeConectar: boolean }) {
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs text-muted-foreground">{t("Gasto total")}</span>
               <span className="text-2xl font-bold tracking-tight tabular-nums">
-                {dinheiroCompacto(total, moedaDoTotal, tag)}
+                <NumeroQueCuenta valor={dinheiroCompacto(total, moedaDoTotal, tag)} />
               </span>
             </div>
           )}

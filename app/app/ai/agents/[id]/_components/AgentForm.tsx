@@ -96,6 +96,7 @@ import {
   lerEscolhaNoEnvio,
 } from "@/components/agenda/EscolhaQuandoHaCompromisso";
 import type { EscolhaNoEnvio } from "@/lib/agenda/escolha-no-envio";
+import { SeletorDeFoto } from "@/components/ai/AvatarDoAgente";
 
 /**
  * O canal oferecido no seletor é exatamente o que `listSelectableChannels`
@@ -922,16 +923,26 @@ export function AgentForm(props: Props) {
     <div className="flex flex-col gap-4">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {isEdit ? props.agent.name : t("Novo agente")}
-            </h2>
-            {statusBadge}
-          </div>
-          {isEdit && props.agent.description ? (
-            <p className="text-xs text-muted-foreground">{props.agent.description}</p>
+        <div className="flex items-start gap-3">
+          {isEdit ? (
+            <SeletorDeFoto
+              agentId={props.agent.id}
+              nome={props.agent.name}
+              avatar={props.agent.avatar}
+              podeEditar={!readOnly}
+            />
           ) : null}
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-semibold tracking-tight">
+                {isEdit ? props.agent.name : t("Novo agente")}
+              </h2>
+              {statusBadge}
+            </div>
+            {isEdit && props.agent.description ? (
+              <p className="text-xs text-muted-foreground">{props.agent.description}</p>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

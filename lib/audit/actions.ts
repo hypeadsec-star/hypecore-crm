@@ -318,6 +318,8 @@ export const AUDIT_ACTIONS = [
   "ai_agent.archived",
   "ai_agent.duplicated",
   "ai_agent.paused",
+  // HYPECORE 0.4.6: foto do agente trocada (ai_agents.avatar, migration 9521).
+  "ai_agent.avatar_changed",
   "ai_agent.published",
   // A chave por ASSUNTO JURÍDICO por agente mudou de valor numa publicação
   // (#2156). À parte de `ai_agent.published`: este só emite quando o VALOR
@@ -391,6 +393,10 @@ export const AUDIT_ACTIONS = [
   // Reescreve a URL da assinatura de webhook do canal social pela origem atual
   // (#2863): não arquiva a linha nem cria canal — só reconcilia o endereço.
   "channel.social_webhook_ressincronizado",
+  // HYPECORE 0.4.6: regras de comentário automático (palavra-chave → DM e resposta
+  // pública) criadas, alteradas, ligadas/desligadas ou apagadas no provedor social.
+  "channel.social_comment_automation_saved",
+  "channel.social_comment_automation_deleted",
   "channel.ai_access_updated",
   "channel.acervo_updated",
   // #4670: o interruptor "conversas novas criam negócio" do cartão da conexão.

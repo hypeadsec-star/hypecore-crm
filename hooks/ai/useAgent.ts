@@ -23,6 +23,8 @@ export interface AgentRow {
   priority?: number | null;
   published_version_id?: string | null;
   paused_at?: string | null;
+  /** HYPECORE 0.4.6: id da foto na galeria (`lib/ai/agents/avatares.ts`). */
+  avatar?: string | null;
   operation_mode?: "automatic" | "assisted";
   operation_revision?: number;
   /**

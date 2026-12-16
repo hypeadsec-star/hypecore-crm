@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useT } from "@/hooks/i18n/useT";
+import { AbasDeAnuncios } from "@/app/app/ads/_components/AbasDeAnuncios";
 
 type Visao = "crm" | "midia";
 export function VisoesGoogleAds({ crm, midia, inicial = "crm" }: { crm: ReactNode; midia: ReactNode; inicial?: Visao }) {
@@ -14,6 +15,7 @@ export function VisoesGoogleAds({ crm, midia, inicial = "crm" }: { crm: ReactNod
       data-superficie="clara"
       aria-labelledby="titulo-google-ads"
     >
+      <AbasDeAnuncios />
       <header className="mx-auto max-w-[1220px] [&_h1]:mt-2 [&_h1]:mb-4 [&_h1]:text-[clamp(30px,3vw,42px)] [&_h1]:leading-tight [&_h1]:font-semibold [&_h1]:tracking-tight">
         <p className="flex items-center gap-2.5 text-[13px] text-muted-foreground [&_span]:text-text-subtle">
           {t("Análise")} <span aria-hidden="true">/</span> {t("Mídia paga")}

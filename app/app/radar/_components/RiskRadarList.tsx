@@ -315,8 +315,9 @@ function RadarRow({ lead }: { lead: AtRiskLead }) {
             disabled={claim.isPending}
             onClick={handleClaim}
             data-testid="radar-claim"
+            title={t("Tira a conversa do assistente e passa para você responder.")}
           >
-            {t("Assumir")}
+            {t("Atender eu")}
           </Button>
         ) : null}
         <ArrowRight size={16} className="text-muted-foreground max-md:hidden" aria-hidden />

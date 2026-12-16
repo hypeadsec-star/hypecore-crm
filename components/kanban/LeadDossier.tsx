@@ -24,6 +24,7 @@ import { ScoreSlot } from "./ScoreSlot";
 import { ClassificacaoComercial } from "./ClassificacaoComercial";
 import { LeadTimeline } from "./LeadTimeline";
 import { PropostasDoNegocio } from "./PropostasDoNegocio";
+import { EmailsDoNegocio } from "./EmailsDoNegocio";
 import { TarefasDoNegocio } from "./TarefasDoNegocio";
 import { OwnerBadge } from "./OwnerBadge";
 import { EtapaNoDossie } from "./EtapaNoDossie";
@@ -519,11 +520,15 @@ export function LeadDossier({
   /* N1 — seção "Propostas", depois da linha do tempo. Some sozinha
      (null) quando a capacidade está desligada — ver PropostasDoNegocio. */
   const propostas = (
-    <PropostasDoNegocio
-      leadId={lead.id}
-      pipelineId={pipelineId}
-      podeCriar={podeCriarProposta}
-    />
+    <>
+      <PropostasDoNegocio
+        leadId={lead.id}
+        pipelineId={pipelineId}
+        podeCriar={podeCriarProposta}
+      />
+      {/* HYPECORE 0.4.6: aberturas e cliques dos e-mails de cadência. */}
+      <EmailsDoNegocio leadId={lead.id} />
+    </>
   );
 
   /**

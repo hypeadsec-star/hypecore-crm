@@ -31,6 +31,7 @@ export const PERMISSOES_ORGANICAS = [
   "read_insights",
   "instagram_basic",
   "instagram_manage_insights",
+  "pages_read_user_content",
 ] as const;
 export type PermissaoOrganica = (typeof PERMISSOES_ORGANICAS)[number];
 
@@ -189,6 +190,20 @@ export const PostsFbCrusSchema = z.object({
         reactions: ContagemSchema.optional(),
         comments: ContagemSchema.optional(),
         shares: z.object({ count: numeroOpcional }).optional(),
+        // Plano B das reações (0.4.6): a estatística do próprio post, que só pede
+        // `read_insights`. Vem como mapa por tipo ({ like: 3, love: 1 }).
+        insights: z
+          .object({
+            data: z
+              .array(
+                z.object({
+                  name: z.string(),
+                  values: z.array(z.object({ value: z.unknown() })).default([]),
+                }),
+              )
+              .default([]),
+          })
+          .optional(),
       }),
     )
     .default([]),
@@ -361,10 +376,28 @@ export function melhoresDoInstagram(
 }
 
 /** As melhores publicações da Página do Facebook, por reações + comentários + compartilhamentos. */
+/**
+ * Soma as reações do post pela estatística `post_reactions_by_type_total`
+ * ({ like: 3, love: 1 } → 4). `null` quando a estatística não veio — a tela
+ * mostra "—", nunca um zero inventado.
+ */
+export function reacoesDasEstatisticas(p: PostFbCru): number | null {
+  const metrica = p.insights?.data.find((m) => m.name === "post_reactions_by_type_total");
+  const valor = metrica?.values[0]?.value;
+  if (valor === undefined || valor === null) return null;
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : null;
+  if (typeof valor !== "object") return null;
+  let total = 0;
+  for (const n of Object.values(valor as Record<string, unknown>)) {
+    if (typeof n === "number" && Number.isFinite(n)) total += n;
+  }
+  return total;
+}
+
 export function melhoresDoFacebook(posts: PostFbCru[], limite: number): PublicacaoOrganica[] {
   return posts
     .map((p): PublicacaoOrganica => {
-      const curtidas = p.reactions?.summary?.total_count ?? null;
+      const curtidas = p.reactions?.summary?.total_count ?? reacoesDasEstatisticas(p);
       const comentarios = p.comments?.summary?.total_count ?? null;
       const compartilhamentos = p.shares?.count ?? 0;
       return {

@@ -14,7 +14,15 @@
  * entra depois do mount, para não haver divergência de hidratação.
  */
 import { ArrowLeft, ArrowRight, Eye, EyeSlash, SlidersHorizontal } from "@phosphor-icons/react";
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { useT } from "@/hooks/i18n/useT";
 import {
@@ -36,6 +44,13 @@ import { GadgetPublicidade } from "./GadgetPublicidade";
 import { GadgetRedes } from "./GadgetRedes";
 
 const CHAVE = "hypecore:inicio:gadgets:v1";
+
+/** O foco de luz do cartão segue o cursor: só duas variáveis CSS, sem re-render. */
+function seguirCursor(e: MouseEvent<HTMLDivElement>) {
+  const caixa = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--hc-x", `${e.clientX - caixa.left}px`);
+  e.currentTarget.style.setProperty("--hc-y", `${e.clientY - caixa.top}px`);
+}
 
 function lerDoNavegador(validos: readonly IdDeGadget[]): PreferenciaDeGadgets {
   try {
@@ -174,7 +189,9 @@ export function GradeDeGadgets({
               <div
                 className="hc-gadget min-h-0 flex-1 rounded-xl"
                 style={{ "--hc-orden": i } as CSSProperties}
+                onMouseMove={seguirCursor}
               >
+                <span className="hc-gadget-brillo" aria-hidden />
                 {conteudo}
               </div>
             </div>

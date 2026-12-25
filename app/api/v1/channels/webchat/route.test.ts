@@ -202,7 +202,7 @@ describe("POST cria a conexão", () => {
     expect(linha).toMatchObject({
       id: corpo.data.id,
       provider: "webchat",
-      display_name: "Chat no site",
+      display_name: "Chat de la web",
       status: "WORKING",
       webchat_public_key: corpo.data.public_key,
     });
@@ -407,7 +407,7 @@ describe("GET", () => {
     const corpo = (await corpoDe(await ler())).data;
     expect(corpo).toMatchObject({
       connected: true,
-      display_name: "Chat no site",
+      display_name: "Chat de la web",
       status: "WORKING",
       allowed_origins: ["https://loja.exemplo.com.br"],
       config: {},

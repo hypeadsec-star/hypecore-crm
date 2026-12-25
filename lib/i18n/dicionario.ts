@@ -34,6 +34,7 @@
 import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_FOLLOWUP_MODELOS } from "./followup-modelos";
 import { TEXTOS_COMENTARIOS_AUTOMATICOS } from "./comentarios-automaticos";
+import { FRASES_GRAVADAS, TEXTOS_DEPURACION } from "./depuracion";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { entradaDoCatalogo } from "./catalogos";
 import type { Idioma } from "./idiomas";
@@ -207,6 +208,7 @@ export const DICIONARIO: Traducoes = {
   ...TEXTOS_APARENCIA,
   ...TEXTOS_REVISAO_DE_TELAS,
   ...TEXTOS_COMENTARIOS_AUTOMATICOS,
+  ...TEXTOS_DEPURACION,
   ...TEXTOS_INICIO,
   ...TEXTOS_INICIO_GADGETS,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,
@@ -24154,6 +24156,10 @@ export function traduzir(texto: string, idioma: Idioma): string {
   if (idioma === "es") {
     for (const { pt, es } of PREFIXOS_DE_REVISAO_DE_TELAS) {
       if (texto.startsWith(pt)) return es + texto.slice(pt.length);
+    }
+    for (const frase of FRASES_GRAVADAS) {
+      const m = texto.match(frase.padrao);
+      if (m) return frase.es(m);
     }
   }
   return texto;

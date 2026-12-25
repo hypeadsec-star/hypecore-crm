@@ -446,7 +446,7 @@ describe("montagem no DOM", () => {
     fireEvent.click(bolha);
     expect(iframe.style.display).toBe("block");
     expect(bolha.getAttribute("aria-expanded")).toBe("true");
-    expect(bolha.getAttribute("aria-label")).toBe("Fechar chat");
+    expect(bolha.getAttribute("aria-label")).toBe("Cerrar chat");
 
     fireEvent.click(bolha);
     expect(iframe.style.display).toBe("none");

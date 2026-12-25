@@ -3,7 +3,7 @@
 /**
  * HYPECORE — as leituras dos gadgets do Início, todas pelos ENDPOINTS QUE JÁ
  * EXISTEM (nenhuma rota nova): `/api/v1/ads/*`, `/api/v1/organico/meta/*`,
- * `/api/v1/conversations/counts`, `/api/v1/metrics/channels`, `/api/v1/tasks`,
+ * `/api/v1/conversations/counts`, `/api/v1/tasks`,
  * `/api/v1/ai/agents`, e as server actions de leitura do Google Ads.
  *
  * Mesma política das telas irmãs: `retry: false` (uma falha de token não se
@@ -24,9 +24,8 @@ import { apiClient } from "@/lib/api/client";
 import {
   type LinhaBrutaDeAnuncio,
   type PlataformaDoGadget,
-  type CanalBruto,
   type TarefaDoGadget,
-  ultimosSeteDias,
+  ultimosDias,
 } from "@/lib/inicio/gadgets";
 import type { DesempenhoOrganico } from "@/lib/plataformas-de-anuncio/meta/organico";
 import type { PaginaOrganica } from "@/lib/plataformas-de-anuncio/meta/organico-normalizacao";
@@ -57,12 +56,12 @@ function escolherConta(contas: ContaDeAnuncio[], padrao: string | null): ContaDe
   );
 }
 
-function periodoDoGadget() {
-  return ultimosSeteDias();
+function periodoDoGadget(dias = 7) {
+  return ultimosDias(dias);
 }
 
 /** Meta, TikTok e LinkedIn: mesma forma (contas → campanhas), formatos de linha diferentes. */
-export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habilitada: boolean): LeituraDePlataforma {
+export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habilitada: boolean, dias = 7): LeituraDePlataforma {
   const contas = useQuery({
     queryKey: ["inicio", "ads", plataforma, "contas"],
     queryFn: async () =>
@@ -73,7 +72,7 @@ export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habil
     ...SEM_REPETIR,
   });
   const conta = escolherConta(contas.data?.data.contas ?? [], contas.data?.data.conta_padrao ?? null);
-  const { de, ate } = periodoDoGadget();
+  const { de, ate } = periodoDoGadget(dias);
 
   const campanhas = useQuery({
     queryKey: ["inicio", "ads", plataforma, "campanhas", conta?.id ?? null, de, ate],
@@ -203,21 +202,6 @@ export function useContagensDoInbox(naoLidas = false) {
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,
-  });
-}
-
-export function useConversasPorCanal() {
-  return useQuery({
-    queryKey: ["inicio", "conversas", "canais", 7],
-    queryFn: async () => {
-      const ate = new Date();
-      const de = new Date(ate.getTime() - 7 * 86_400_000);
-      const qs = new URLSearchParams({ from: de.toISOString(), to: ate.toISOString() });
-      return apiClient.get<{ data: { channels: CanalBruto[] } }>(`/api/v1/metrics/channels?${qs}`);
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: CINCO_MINUTOS,
   });
 }
 

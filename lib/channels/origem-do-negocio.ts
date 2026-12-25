@@ -77,7 +77,7 @@ export function origemDoNegocioPeloCanal(canal: string | null | undefined): Orig
   // negócio que ele abre nasceria como WhatsApp.
   if (canal === "webchat") {
     return {
-      rotulo: "Chat no site",
+      rotulo: "Chat de la web",
       source: "webchat",
       motivo: "primeira mensagem recebida no chat do site",
     };

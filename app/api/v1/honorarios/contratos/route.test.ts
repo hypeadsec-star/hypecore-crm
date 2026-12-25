@@ -91,9 +91,9 @@ describe("GET /api/v1/honorarios/contratos", () => {
     expect(res.status).toBe(403);
   });
 
-  it("módulo não instalado (42P01) → 409 com mensagem clara, não 500", async () => {
+  it.each(["42P01", "PGRST205"])("módulo não instalado (%s) → 409 com mensagem clara, não 500", async (code) => {
     autorizadoComo("viewer");
-    const { client } = fakeSupabase({ data: null, error: { code: "42P01" } });
+    const { client } = fakeSupabase({ data: null, error: { code } });
     vi.mocked(createClient).mockResolvedValue(client as never);
 
     const { GET } = await import("./route");

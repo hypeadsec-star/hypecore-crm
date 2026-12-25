@@ -87,6 +87,7 @@ import { valorComRotulo } from "@/lib/automation/campos-do-render";
 import { COLUNAS_DE_CPF_DO_CONTATO, resolveField } from "@/lib/automation/conditions";
 import { opcoesDoRender } from "@/lib/automation/opcoes-do-render";
 import { horaNoFuso } from "@/lib/campanhas/relogio";
+import { nombreDePila } from "@/lib/contacts/nombre-de-pila";
 import { nomeDoContato, type ContatoNomeavel } from "@/lib/contacts/rotulo-do-contato";
 import { formatarValorComModificadorDeData } from "@/lib/i18n/data-na-mensagem";
 import { MODIFICADOR_DA_VARIAVEL } from "@/lib/texto/modificador-da-variavel";
@@ -452,7 +453,10 @@ function ler(bruto: string, contexto: ContextoDeVariaveis, opcoes: OpcoesDaResol
     case "nome":
       return { valor: nomeCompleto(contexto), conhecida };
     case "primeiro_nome": {
-      const primeiro = primeiroNome(nomeCompleto(contexto));
+      const completo = nomeCompleto(contexto);
+      // Nome de EMPRESA ou usuário de rede não é primeiro nome: "Hola, Pizzería"
+      // denuncia o robô. O duvidoso passa — apagar um nome raro seria pior.
+      const primeiro = nombreDePila(completo).certeza === "no" ? null : primeiroNome(completo);
       return { valor: primeiro, conhecida };
     }
     case "saudacao": {

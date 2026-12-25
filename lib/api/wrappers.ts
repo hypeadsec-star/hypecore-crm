@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 
 import { requestIdJaLogado } from "@/lib/log/request-id-logado";
+import { traduzir } from "@/lib/i18n/dicionario";
 import { logger } from "@/lib/logger";
 import type { ApiErrorCode } from "@/lib/api/errors";
 
@@ -66,6 +67,18 @@ type FailOptions = {
   headers?: HeadersInit;
 };
 
+/**
+ * A mensagem de erro sai em ESPANHOL, o único idioma da interface (0.4.8): as
+ * telas a mostram como veio, e cada rota a escreve em português. Traduzir aqui
+ * é um lugar só para ~3.500 chamadas. Quem decide por máquina usa `code`.
+ *
+ * Nos testes o texto sai como foi escrito: eles conferem QUAL recusa a rota deu,
+ * e a tradução tem teste próprio (`tests/unit/errores-de-la-api.test.ts`).
+ */
+export function mensagemParaQuemLe(message: string): string {
+  return traduzir(message, "es");
+}
+
 export function fail(
   code: ApiErrorCode | (string & {}),
   message: string,
@@ -75,7 +88,7 @@ export function fail(
   const body: ApiError = {
     error: {
       code,
-      message,
+      message: process.env.NODE_ENV === "test" ? message : mensagemParaQuemLe(message),
       ...(opts.details !== undefined ? { details: opts.details } : {}),
     },
   };

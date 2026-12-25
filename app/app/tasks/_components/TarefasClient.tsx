@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUser } from "@/hooks/auth/AuthProvider";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { ArrowsClockwise, CalendarBlank, Kanban, ListChecks, Plus } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
@@ -20,10 +21,12 @@ import { useTasks } from "@/hooks/tasks/useTasks";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useSectors, type Sector } from "@/hooks/team/useSectors";
 import type { EscopoDaTelaDeTarefas } from "@/lib/tarefas/escopo-do-atendente";
+import { cabeNoFoco, contarPorFoco, focoInicial, porImportancia, type FocoDasTarefas } from "@/lib/tarefas/foco";
 import { responsavelDoFiltro, type FiltroDeResponsavel } from "@/lib/tarefas/filtro-de-responsavel";
 import type { NovaTarefa, SituacaoDaTarefa, Tarefa } from "@/lib/tarefas/tipos";
 
 import { CalendarioDeTarefas } from "./CalendarioDeTarefas";
+import { FocoDeTarefas } from "./FocoDeTarefas";
 import { FormularioDeTarefa } from "./FormularioDeTarefa";
 import { ListaDeTarefas } from "./ListaDeTarefas";
 import { QuadroDeTarefas } from "./QuadroDeTarefas";
@@ -67,7 +70,10 @@ export function TarefasClient({
   setoresLigados?: boolean;
 }) {
   const t = useT();
+  const tag = useTagDeIdioma();
   const usuario = useUser();
+  // `null` = a pessoa ainda não escolheu: abre no dia de hoje, se houver algo hoje.
+  const [focoEscolhido, setFoco] = useState<FocoDasTarefas | null>(null);
   const [modo, setModo] = useState<"lista" | "calendario" | "quadro">("lista");
   const [situacao, setSituacao] = useState<FiltroDeSituacao>("aberto");
   const [responsavel, setResponsavel] = useState<FiltroDeResponsavel>(filtroInicial);
@@ -145,6 +151,23 @@ export function TarefasClient({
     { enabled: modo !== "quadro" },
   );
 
+  const conta = useMemo(() => contarPorFoco(tarefas), [tarefas]);
+  const foco = focoEscolhido ?? focoInicial(conta);
+  const noFoco = useMemo(() => {
+    const recorte = tarefas.filter((tarefa) => cabeNoFoco(tarefa, foco));
+    return foco === "todas" ? recorte : recorte.sort(porImportancia);
+  }, [tarefas, foco]);
+  // Depois da primeira carga o cartão fica onde está: concluir a última tarefa
+  // de hoje não pode trocar a lista inteira debaixo do cursor.
+  function manterFoco() {
+    setFoco((atual) => atual ?? foco);
+  }
+  const hojePorExtenso = new Intl.DateTimeFormat(tag, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+
   function abrirNova(dia?: string) {
     setEmEdicao(null);
     setPrazoSugerido(dia);
@@ -188,9 +211,16 @@ export function TarefasClient({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
+          <p
+            className="text-xs font-semibold text-accent first-letter:uppercase"
+            data-testid="tarefas-dia-de-hoje"
+            suppressHydrationWarning
+          >
+            {hojePorExtenso}
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
@@ -380,6 +410,11 @@ export function TarefasClient({
         </div>
       ) : (
         <>
+          {/* No calendário e no quadro o dia e a situação já são a organização da
+              tela; o foco vale na lista. */}
+          {modo === "lista" && situacao !== "done" && situacao !== "cancelled" && (
+            <FocoDeTarefas foco={foco} conta={conta} aoMudar={setFoco} />
+          )}
           {/* A MESMA régua `md` que esconde o seletor esconde o calendário:
               escolhido no tablet deitado e girado para o celular, ele não pode
               ficar preso na tela sem o botão de voltar para a lista. */}
@@ -413,9 +448,15 @@ export function TarefasClient({
           )}
           <div data-testid="tarefas-lista" className={cn(modo !== "lista" && "md:hidden")}>
             <ListaDeTarefas
-              tarefas={tarefas}
+              tarefas={
+                modo === "lista" && situacao !== "done" && situacao !== "cancelled" ? noFoco : tarefas
+              }
               podeEditar={podeEditar}
-              aoAlternarConcluida={alternarConcluida}
+              vazio={tarefas.length > 0 ? t("Nada neste filtro. Escolha outro cartão acima.") : undefined}
+              aoAlternarConcluida={(tarefa) => {
+                manterFoco();
+                return alternarConcluida(tarefa);
+              }}
               aoEditar={abrirEdicao}
               aoApagar={(tarefa) => apagarTarefa(tarefa.id)}
               setores={setoresPorId}

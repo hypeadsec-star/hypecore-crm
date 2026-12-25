@@ -35,6 +35,7 @@ import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_FOLLOWUP_MODELOS } from "./followup-modelos";
 import { TEXTOS_COMENTARIOS_AUTOMATICOS } from "./comentarios-automaticos";
 import { FRASES_GRAVADAS, TEXTOS_DEPURACION } from "./depuracion";
+import { ERRORES_DE_LA_API, FRASES_DE_LA_API } from "./errores-de-la-api";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { entradaDoCatalogo } from "./catalogos";
 import type { Idioma } from "./idiomas";
@@ -209,6 +210,7 @@ export const DICIONARIO: Traducoes = {
   ...TEXTOS_REVISAO_DE_TELAS,
   ...TEXTOS_COMENTARIOS_AUTOMATICOS,
   ...TEXTOS_DEPURACION,
+  ...ERRORES_DE_LA_API,
   ...TEXTOS_INICIO,
   ...TEXTOS_INICIO_GADGETS,
   ...TEXTOS_PROSPECCAO_ARQUIVO_DA_ABORDAGEM,
@@ -546,8 +548,8 @@ export const DICIONARIO: Traducoes = {
   "Uma versão anterior desta sugestão foi barrada: {causa}. Confira antes de enviar.": { es: "Una versión anterior de esta sugerencia fue bloqueada: {causa}. Revísala antes de enviar." },
   "o contato pediu para não receber mensagens (opt-out)": { es: "el contacto pidió no recibir mensajes (opt-out)" },
   "a conversa estava com a equipe, com o atendimento automático pausado": { es: "la conversación estaba con el equipo, con la atención automática en pausa" },
-  "o contato foi anonimizado (LGPD)": { es: "el contacto fue anonimizado (LGPD)" },
-  "não havia base legal (LGPD) registrada para o primeiro contato com este lead": { es: "no había base legal (LGPD) registrada para el primer contacto con este lead" },
+  "o contato foi anonimizado (LGPD)": { es: "el contacto fue anonimizado (protección de datos)" },
+  "não havia base legal (LGPD) registrada para o primeiro contato com este lead": { es: "no había base legal (protección de datos) registrada para el primer contacto con este lead" },
   "prometia um preço ou condição fora da tabela aprovada": { es: "prometía un precio o condición fuera de la tabla aprobada" },
   "continha uma promessa que o sistema não registrou": { es: "contenía una promesa que el sistema no registró" },
   "prometia voltar a falar com o cliente sem deixar o retorno marcado no CRM": { es: "prometía volver a hablar con el cliente sin dejar el seguimiento agendado en el CRM" },
@@ -1612,7 +1614,7 @@ export const DICIONARIO: Traducoes = {
   "Sem telefone.": { es: "Sin teléfono." },
   "Telefone repetido na planilha.": { es: "Teléfono repetido en la planilla." },
   "Já é contato do CRM.": { es: "Ya es un contacto del CRM." },
-  "Excluído a pedido do titular (LGPD).": { es: "Excluido a pedido del titular (LGPD)." },
+  "Excluído a pedido do titular (LGPD).": { es: "Excluido a pedido del titular (protección de datos)." },
   "Conferir a lista antes de importar": { es: "Revisar la lista antes de importar" },
   "entram": { es: "entran" },
   "Linhas que ficam de fora": { es: "Líneas que quedan fuera" },
@@ -3048,7 +3050,7 @@ export const DICIONARIO: Traducoes = {
     es: "Quién recibe cada cliente nuevo y qué ve cada asesor.",
   },
   "Dados da empresa, retenção de dados e encarregado de LGPD.": {
-    es: "Datos de la empresa, retención de datos y encargado de LGPD.",
+    es: "Datos de la empresa, retención de datos y encargado de protección de datos.",
   },
   "O nome e a cor que sua empresa mostra dentro do sistema.": {
     es: "El nombre y el color que tu empresa muestra dentro del sistema.",
@@ -3385,14 +3387,14 @@ export const DICIONARIO: Traducoes = {
     es: "Dejar que el agente llame a una persona cuando note que no le corresponde atender el caso",
   },
   "Passar para uma pessoa quando o cliente falar de assunto jurídico (Procon, advogado, processo)": {
-    es: "Pasar a una persona cuando el cliente hable de asunto jurídico (Procon, abogado, proceso)",
+    es: "Pasar a una persona cuando el cliente hable de asunto jurídico (reclamo legal, abogado, proceso)",
   },
   "Desligue se assunto jurídico é o trabalho normal deste agente. Quem pede para falar com uma pessoa continua sendo passado.": {
     es: "Apágalo si el asunto jurídico es el trabajo normal de este agente. Quien pide hablar con una persona sigue siendo derivado.",
   },
   "Passagem por assunto jurídico": { es: "Derivación a una persona por asunto jurídico" },
   "Por agente e decidido pelo admin: passar a conversa para uma pessoa quando o cliente falar de assunto jurídico (Procon, advogado, processo). Desligada, assunto jurídico passa a ser o trabalho normal deste agente e não é, sozinho, motivo de passagem — quem pede para falar com uma pessoa continua sendo passado. É OUTRA chave: a \"chamar uma pessoa\" de \"Ajustes de cada agente\" liga e desliga a ferramenta inteira; esta só tira a passagem por assunto jurídico.": {
-    es: "Por agente y decidido por el admin: pasar la conversación a una persona cuando el cliente hable de asunto jurídico (Procon, abogado, proceso). Apagado, el asunto jurídico pasa a ser el trabajo normal de este agente y no es, por sí solo, motivo de paso — quien pide hablar con una persona sigue siendo derivado. Es OTRA llave: la \"llamar a una persona\" de \"Ajustes de cada agente\" enciende y apaga la herramienta entera; esta solo quita el paso por asunto jurídico.",
+    es: "Por agente y decidido por el admin: pasar la conversación a una persona cuando el cliente hable de asunto jurídico (reclamo legal, abogado, proceso). Apagado, el asunto jurídico pasa a ser el trabajo normal de este agente y no es, por sí solo, motivo de paso — quien pide hablar con una persona sigue siendo derivado. Es OTRA llave: la \"llamar a una persona\" de \"Ajustes de cada agente\" enciende y apaga la herramienta entera; esta solo quita el paso por asunto jurídico.",
   },
   "Pedir ajuda sem sair da conversa": { es: "Pedir ayuda sin salir de la conversación" },
   "Deixar o agente pedir uma tarefa a alguém e seguir conversando": {
@@ -6485,7 +6487,7 @@ export const DICIONARIO: Traducoes = {
     es: "Al activarlo, cada mensaje que envía el cliente va a {fornecedor} (modelo {modelo}), a través de OpenRouter, en Estados Unidos, uno por vez y sin el resto de la conversación, para que el modelo elegido lo evalúe; si ese modelo falla, el mensaje va a Jev, de TypeSafe AI, a través de OpenRouter. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
   },
   "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confira com quem cuida da LGPD da empresa se os termos de {fornecedor}, que recebe as mensagens pela OpenRouter, cobrem esse tipo de dado.": {
-    es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la LGPD trata como sensibles. Antes de activarlo, consulta con quien se ocupa de la LGPD de la empresa si los términos de {fornecedor}, que recibe los mensajes a través de OpenRouter, cubren ese tipo de dato.",
+    es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la ley de protección de datos trata como sensibles. Antes de activarlo, consulta con quien se ocupa de la protección de datos de la empresa si los términos de {fornecedor}, que recibe los mensajes a través de OpenRouter, cubren ese tipo de dato.",
   },
   "Não precisa de uma segunda conta: o Jev via OpenRouter usa a credencial OpenRouter desta empresa, e quem cobra o uso é a própria OpenRouter. A chave começa com": {
     es: "No hace falta una segunda cuenta: Jev por OpenRouter usa la credencial de OpenRouter de esta empresa, y quien cobra el uso es la propia OpenRouter. La clave empieza con",
@@ -6971,7 +6973,7 @@ export const DICIONARIO: Traducoes = {
   Users: { es: "Usuarios" },
   "Platform Admins": { es: "Administradores de la plataforma" },
   Marca: { es: "Marca" },
-  LGPD: { es: "LGPD" },
+  LGPD: { es: "Protección de datos" },
   "Não foi possível iniciar impersonate": { es: "No se pudo iniciar el impersonate" },
   "Erro de rede ao iniciar impersonate": { es: "Error de red al iniciar el impersonate" },
   "Impersonate indisponível": { es: "Impersonate no disponible" },
@@ -7016,7 +7018,7 @@ export const DICIONARIO: Traducoes = {
   "Pendentes >10min": { es: "Pendientes >10min" },
   "conversas sem resposta": { es: "conversaciones sin respuesta" },
   "sessões com problema": { es: "sesiones con problema" },
-  "LGPD em Risco": { es: "LGPD en riesgo" },
+  "LGPD em Risco": { es: "Protección de datos en riesgo" },
   "requisições próximas do prazo": { es: "solicitudes próximas a vencer" },
   "Budgets IA": { es: "Presupuestos IA" },
   "tenants com gasto acumulado ≥80% do teto": {
@@ -7086,8 +7088,8 @@ export const DICIONARIO: Traducoes = {
   Integrações: { es: "Integraciones" },
   "Conectado em": { es: "Conectado el" },
   "Compliance & IA": { es: "Compliance y IA" },
-  "Solicitações LGPD pendentes": { es: "Solicitudes LGPD pendientes" },
-  "Pendências LGPD": { es: "Pendientes LGPD" },
+  "Solicitações LGPD pendentes": { es: "Solicitudes de protección de datos pendientes" },
+  "Pendências LGPD": { es: "Pendientes de protección de datos" },
   "Invocações IA (30d)": { es: "Invocaciones IA (30d)" },
   "Tenant redigido — ação não disponível": { es: "Tenant anonimizado — acción no disponible" },
   "Suspender tenant": { es: "Suspender tenant" },
@@ -7231,7 +7233,7 @@ export const DICIONARIO: Traducoes = {
   "usuários": { es: "usuarios" },
 
   // ─── Admin de plataforma: LGPD (lista + detalhe) ───
-  "LGPD — Cross-tenant": { es: "LGPD — Cross-tenant" },
+  "LGPD — Cross-tenant": { es: "Protección de datos: todas las empresas" },
   Recebido: { es: "Recibido" },
   Processando: { es: "Procesando" },
   "Revisão": { es: "Revisión" },
@@ -7261,7 +7263,7 @@ export const DICIONARIO: Traducoes = {
     es: "No hay entradas de auditoría registradas para esta solicitud.",
   },
   "Falha ao carregar solicitação.": { es: "No se pudo cargar la solicitud." },
-  "LGPD Cross-tenant": { es: "LGPD Cross-tenant" },
+  "LGPD Cross-tenant": { es: "Protección de datos: todas las empresas" },
   Urgente: { es: "Urgente" },
   "Somente leitura — aprovação é feita pelo operador no contexto do tenant.": {
     es: "Solo lectura — la aprobación la hace el operador en el contexto del tenant.",
@@ -9510,17 +9512,17 @@ export const DICIONARIO: Traducoes = {
     es: "A dónde va la respuesta del cliente. Déjalo en blanco para usar la dirección del sistema.",
   },
   "Sem uma conta Resend conectada, o envio continua saindo pelo servidor de e-mail do sistema — o endereço do remetente (o domínio) não muda. Os e-mails do sistema (convites, recuperação de senha, LGPD) seguem pelo remetente do sistema mesmo com a conta conectada.": {
-    es: "Sin una cuenta Resend conectada, el envío sigue saliendo por el servidor de correo del sistema — la dirección del remitente (el dominio) no cambia. Los correos del sistema (invitaciones, recuperación de contraseña, LGPD) siguen por el remitente del sistema incluso con la cuenta conectada.",
+    es: "Sin una cuenta Resend conectada, el envío sigue saliendo por el servidor de correo del sistema — la dirección del remitente (el dominio) no cambia. Los correos del sistema (invitaciones, recuperación de contraseña, protección de datos) siguen por el remitente del sistema incluso con la cuenta conectada.",
   },
   "Conta de e-mail da empresa": { es: "Cuenta de correo de la empresa" },
   "Os e-mails das automações saem pela conta Resend da empresa, com o endereço dela. Convites, recuperação de senha e LGPD continuam no envio do sistema.": {
-    es: "Los correos de las automatizaciones salen por la cuenta Resend de la empresa, con su dirección. Las invitaciones, la recuperación de contraseña y LGPD siguen en el envío del sistema.",
+    es: "Los correos de las automatizaciones salen por la cuenta Resend de la empresa, con su dirección. Las invitaciones, la recuperación de contraseña y protección de datos siguen en el envío del sistema.",
   },
   "Conta Resend da sua empresa (opcional)": {
     es: "Cuenta Resend de tu empresa (opcional)",
   },
   "Se você conectar sua própria conta Resend, os e-mails das automações saem pelo SEU domínio e os registros de entrega ficam na sua conta. Os e-mails do sistema (convites, recuperação de senha, LGPD) continuam pelo remetente do sistema.": {
-    es: "Si conectas tu propia cuenta Resend, los correos de las automatizaciones salen por TU dominio y los registros de entrega quedan en tu cuenta. Los correos del sistema (invitaciones, recuperación de contraseña, LGPD) siguen por el remitente del sistema.",
+    es: "Si conectas tu propia cuenta Resend, los correos de las automatizaciones salen por TU dominio y los registros de entrega quedan en tu cuenta. Los correos del sistema (invitaciones, recuperación de contraseña, protección de datos) siguen por el remitente del sistema.",
   },
   "Nenhuma conta Resend conectada.": { es: "Ninguna cuenta Resend conectada." },
   "Chave da API da Resend": { es: "Clave de API de Resend" },
@@ -9571,7 +9573,7 @@ export const DICIONARIO: Traducoes = {
     es: "La pantalla de inicio de sesión siempre es la del sistema: cuando alguien escribe su contraseña, todavía no se sabe a qué empresa pertenece.",
   },
   "Os e-mails que este sistema envia (convite de time, pedidos de LGPD) já saem com o nome da sua empresa.": {
-    es: "Los correos que este sistema envía (invitación de equipo, solicitudes de LGPD) ya salen con el nombre de tu empresa.",
+    es: "Los correos que este sistema envía (invitación de equipo, solicitudes de protección de datos) ya salen con el nombre de tu empresa.",
   },
   "O aplicativo de verificação em duas etapas continua registrando o nome do sistema: o cadastro acontece antes de saber de qual empresa a pessoa é.": {
     es: "La app de verificación en dos pasos sigue registrando el nombre del sistema, porque el registro ocurre antes de saber a qué empresa pertenece la persona.",
@@ -10618,10 +10620,10 @@ export const DICIONARIO: Traducoes = {
     es: "El contacto pidió no recibir mensajes (opt-out). No se le enviará nada.",
   },
   "Este contato foi anonimizado (LGPD) — é proibido enviar qualquer mensagem a ele.": {
-    es: "Este contacto fue anonimizado (LGPD). Está prohibido enviarle cualquier mensaje.",
+    es: "Este contacto fue anonimizado (protección de datos). Está prohibido enviarle cualquier mensaje.",
   },
   "Não há base legal (LGPD) para o primeiro contato de prospecção com este lead. O time precisa regularizar o cadastro antes de abordar.": {
-    es: "No hay base legal (LGPD) para el primer contacto de prospección con este lead. El equipo necesita regularizar el registro antes de contactarlo.",
+    es: "No hay base legal (protección de datos) para el primer contacto de prospección con este lead. El equipo necesita regularizar el registro antes de contactarlo.",
   },
   "A resposta prometia um preço ou condição fora da tabela aprovada. O assistente foi orientado a corrigir antes de enviar.": {
     es: "La respuesta prometía un precio o una condición fuera de la tabla aprobada. Se indicó al asistente que la corrija antes de enviarla.",
@@ -11643,11 +11645,11 @@ export const DICIONARIO: Traducoes = {
 
   // ─── Contacts: lista, ficha, timeline, LGPD ───
   "Erro ao carregar contato.": { es: "Error al cargar el contacto." },
-  "Contato anonimizado (LGPD)": { es: "Contacto anonimizado (LGPD)" },
+  "Contato anonimizado (LGPD)": { es: "Contacto anonimizado (protección de datos)" },
   "edição bloqueada.": { es: "edición bloqueada." },
   "Visão geral": { es: "Resumen" },
   "Última atividade": { es: "Última actividad" },
-  "Direito ao esquecimento (LGPD)": { es: "Derecho al olvido (LGPD)" },
+  "Direito ao esquecimento (LGPD)": { es: "Derecho al olvido (protección de datos)" },
   "A anonimização é irreversível. Use somente após confirmação formal do titular ou ordem judicial.": {
     es: "La anonimización es irreversible. Úsala solo si el titular la confirmó formalmente o si hay una orden judicial.",
   },
@@ -11788,7 +11790,7 @@ export const DICIONARIO: Traducoes = {
     es: "Se retomó la anonimización: ya se redactó lo que faltaba.",
   },
   "Contato anonimizado.": { es: "Contacto anonimizado." },
-  "Anonimizar contato (LGPD)": { es: "Anonimizar contacto (LGPD)" },
+  "Anonimizar contato (LGPD)": { es: "Anonimizar contacto (protección de datos)" },
   "Esta ação é irreversível. O nome será substituído por \"Cliente Anonimizado #N\", email, telefone e documento serão limpos, e atividades terão conteúdo redigido.": {
     es: "Esta acción es irreversible. El nombre se reemplazará por \"Cliente Anonimizado #N\", se borrarán el email, el teléfono y el documento, y se redactará el contenido de las actividades.",
   },
@@ -11986,7 +11988,7 @@ export const DICIONARIO: Traducoes = {
     es: "Tu cuenta está suspendida. Avisa a quien administra tu empresa.",
   },
   "Os pedidos de LGPD dos seus clientes continuam com prazo durante a suspensão.": {
-    es: "Las solicitudes LGPD de tus clientes siguen con plazo durante la suspensión.",
+    es: "Las solicitudes de protección de datos de tus clientes siguen con plazo durante la suspensión.",
   },
 
   "Como esta instalação do": { es: "Cómo esta instalación de" },
@@ -12046,7 +12048,7 @@ export const DICIONARIO: Traducoes = {
   },
   "6. Seus direitos": { es: "6. Tus derechos" },
   "A LGPD garante a você confirmar se há tratamento, acessar seus dados, corrigir dados incompletos ou desatualizados, pedir anonimização ou eliminação, saber com quem foram compartilhados e revogar consentimento.": {
-    es: "La LGPD te da derecho a confirmar si se tratan tus datos, acceder a ellos, corregir datos incompletos o desactualizados, pedir su anonimización o eliminación, saber con quién se compartieron y revocar tu consentimiento.",
+    es: "La ley de protección de datos te da derecho a confirmar si se tratan tus datos, acceder a ellos, corregir datos incompletos o desactualizados, pedir su anonimización o eliminación, saber con quién se compartieron y revocar tu consentimiento.",
   },
   "O RGPD garante-lhe confirmar se há tratamento, aceder aos seus dados, corrigir dados incompletos ou desatualizados, pedir anonimização ou eliminação, saber com quem foram partilhados e retirar o consentimento.": {
     es: "El RGPD le garantiza confirmar si hay tratamiento, acceder a sus datos, corregir datos incompletos o desactualizados, pedir su anonimización o eliminación, saber con quién fueron compartidos y retirar el consentimiento.",
@@ -12166,7 +12168,7 @@ export const DICIONARIO: Traducoes = {
   "Confirme abaixo para ativar seu acesso.": { es: "Confirma abajo para activar tu acceso." },
 
   // ─── LGPD: solicitações (fila, ficha, SLA, aprovação, prévia, auditoria) ───
-  "Solicitações LGPD": { es: "Solicitudes LGPD" },
+  "Solicitações LGPD": { es: "Solicitudes de protección de datos" },
   "Anonimizações e solicitações de dados de titulares. Apenas admins.": {
     es: "Anonimizaciones y solicitudes de datos de titulares. Solo admins.",
   },
@@ -12189,7 +12191,7 @@ export const DICIONARIO: Traducoes = {
   "Sujeito": { es: "Titular" },
   "Vence": { es: "Vence" },
   "Erro ao carregar solicitações.": { es: "Error al cargar solicitudes." },
-  "Nenhuma solicitação LGPD": { es: "Ninguna solicitud LGPD" },
+  "Nenhuma solicitação LGPD": { es: "Ninguna solicitud de protección de datos" },
   "Solicitações de dados e anonimizações aparecerão aqui.": {
     es: "Las solicitudes de datos y anonimizaciones aparecerán aquí.",
   },
@@ -12620,7 +12622,7 @@ export const DICIONARIO: Traducoes = {
   "Atualize os campos. Mover de etapa ou marcar ganho/perdido tem opções próprias.": {
     es: "Actualiza los campos. Para mover de etapa o marcar como ganado o perdido hay opciones aparte.",
   },
-  "Valor (R$)": { es: "Valor (R$)" },
+  "Valor (R$)": { es: "Valor ($)" },
   "Tag: todas": { es: "Etiqueta: todas" },
   "Buscar por título…": { es: "Buscar por título…" },
   "Falha ao carregar o board.": { es: "No se pudo cargar el tablero." },
@@ -14001,7 +14003,7 @@ export const DICIONARIO: Traducoes = {
   "Sem interesse em ofertas": { es: "Sin interés en ofertas" },
   "Marcar sem interesse": { es: "Marcar sin interés" },
   "Marcar este contato como sem interesse?": { es: "¿Marcar este contacto como sin interés?" },
-  "O contato sai da prospecção e das campanhas. Os negócios da prospecção que ainda estão abertos vão para Perdido, e o follow-up da prospecção é encerrado. A conversa não é bloqueada: a equipe continua respondendo normalmente. Só um administrador desfaz, na aba LGPD.": { es: "El contacto sale de la prospección y de las campañas. Los negocios de la prospección que siguen abiertos pasan a Perdido, y el seguimiento de la prospección se finaliza. La conversación no se bloquea: el equipo sigue respondiendo con normalidad. Solo un administrador lo deshace, en la pestaña LGPD." },
+  "O contato sai da prospecção e das campanhas. Os negócios da prospecção que ainda estão abertos vão para Perdido, e o follow-up da prospecção é encerrado. A conversa não é bloqueada: a equipe continua respondendo normalmente. Só um administrador desfaz, na aba LGPD.": { es: "El contacto sale de la prospección y de las campañas. Los negocios de la prospección que siguen abiertos pasan a Perdido, y el seguimiento de la prospección se finaliza. La conversación no se bloquea: el equipo sigue respondiendo con normalidad. Solo un administrador lo deshace, en la pestaña protección de datos." },
   "Recusa de ofertas": { es: "Rechazo de ofertas" },
   "Recusa registrada em": { es: "Rechazo registrado el" },
   "Recusa registrada": { es: "Rechazo registrado" },
@@ -14011,7 +14013,7 @@ export const DICIONARIO: Traducoes = {
   "Desfazer recusa": { es: "Deshacer rechazo" },
   "Desfazer a recusa de ofertas?": { es: "¿Deshacer el rechazo de ofertas?" },
   "O contato volta a poder entrar em prospecção e campanhas. O que a recusa encerrou não volta: os negócios que ela levou para Perdido continuam lá e o follow-up não recomeça. A ação fica registrada na auditoria em seu nome.": { es: "El contacto vuelve a poder entrar en prospección y campañas. Lo que el rechazo finalizó no vuelve: los negocios que pasó a Perdido siguen ahí y el seguimiento no se reanuda. La acción queda registrada en la auditoría a tu nombre." },
-  "Este contato disse que não tem interesse. Só um administrador desfaz essa recusa, na aba LGPD da ficha do contato.": { es: "Este contacto dijo que no tiene interés. Solo un administrador deshace este rechazo, en la pestaña LGPD de la ficha del contacto." },
+  "Este contato disse que não tem interesse. Só um administrador desfaz essa recusa, na aba LGPD da ficha do contato.": { es: "Este contacto dijo que no tiene interés. Solo un administrador deshace este rechazo, en la pestaña protección de datos de la ficha del contacto." },
   "Não foi possível registrar que o contato não tem interesse.": { es: "No fue posible registrar que el contacto no tiene interés." },
   "Não foi possível desfazer a recusa.": { es: "No fue posible deshacer el rechazo." },
   "Não foi possível alterar a marca de atendimento humano.": { es: "No fue posible cambiar la marca de atención humana." },
@@ -14028,7 +14030,7 @@ export const DICIONARIO: Traducoes = {
   // ─── lib/prospecting/guard.ts e worker.ts (motivo embaixo da empresa vetada na Prospecção) ───
   // "Contato marcado como pessoal." é a frase acima, a mesma do 403 do handler de mensagens.
   "Contato bloqueado.": { es: "Contacto bloqueado." },
-  "Contato anonimizado (LGPD).": { es: "Contacto anonimizado (LGPD)." },
+  "Contato anonimizado (LGPD).": { es: "Contacto anonimizado (protección de datos)." },
   "Contato marcado como sempre atendimento humano.": {
     es: "Contacto marcado como siempre atención humana.",
   },
@@ -14037,7 +14039,7 @@ export const DICIONARIO: Traducoes = {
   "Contato da equipe (marcado por etiqueta).": { es: "Contacto del equipo (marcado por etiqueta)." },
   "O contato recusou mensagens de marketing.": { es: "El contacto rechazó los mensajes de marketing." },
   "Sem base legal (LGPD) registrada para abordar este contato.": {
-    es: "Sin base legal (LGPD) registrada para abordar a este contacto.",
+    es: "Sin base legal (protección de datos) registrada para abordar a este contacto.",
   },
   "A IA não pode atender este contato.": { es: "La IA no puede atender a este contacto." },
   "Não foi possível marcar o contato como pessoal.": { es: "No fue posible marcar el contacto como personal." },
@@ -14296,7 +14298,7 @@ export const DICIONARIO: Traducoes = {
     es: "Para activar Jev, pega su clave en Credenciales y espera a que pase la prueba de la clave.",
   },
   "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confira com quem cuida da LGPD da empresa se o contrato da TypeSafe cobre esse tipo de dado.": {
-    es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la LGPD trata como sensibles. Antes de activarlo, consulta con quien se encarga de la LGPD en la empresa si el contrato de TypeSafe cubre ese tipo de dato.",
+    es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la ley de protección de datos trata como sensibles. Antes de activarlo, consulta con quien se encarga de la protección de datos en la empresa si el contrato de TypeSafe cubre ese tipo de dato.",
   },
   "Não consegui checar o pedido de atualização.": { es: "No pude verificar la solicitud de actualización." },
   "Não consegui finalizar a atualização.": { es: "No pude finalizar la actualización." },
@@ -15957,7 +15959,7 @@ export const DICIONARIO: Traducoes = {
 
   // ─── Fase B: handlers compartidos REST/MCP (contacts/_handler.ts) ───
   "Contato anonimizado — edição bloqueada (LGPD).": {
-    es: "Contacto anonimizado — edición bloqueada (LGPD).",
+    es: "Contacto anonimizado — edición bloqueada (protección de datos).",
   },
   "Nenhum campo para atualizar.": { es: "Ningún campo para actualizar." },
   "Contato não encontrado após update.": { es: "Contacto no encontrado después de la actualización." },
@@ -20263,7 +20265,7 @@ export const DICIONARIO: Traducoes = {
   "Cada envio da IA é conferido para não prometer o que a empresa não cumpre.": { es: "Cada envío de la IA se revisa para no prometer lo que la empresa no cumple." },
   "Cadastro aberto, só por convite ou com aprovação.": { es: "Registro abierto, solo por invitación o con aprobación." },
   "Libera endereços da rede interna, como um modelo de IA rodando na própria máquina.": { es: "Habilita direcciones de la red interna, como un modelo de IA que corre en la propia máquina." },
-  "Sem ele não sai convite de equipe, recuperação de senha nem entrega de dados da LGPD.": { es: "Sin él no salen invitaciones al equipo, recuperación de contraseña ni entregas de datos de la LGPD." },
+  "Sem ele não sai convite de equipe, recuperação de senha nem entrega de dados da LGPD.": { es: "Sin él no salen invitaciones al equipo, recuperación de contraseña ni entregas de datos de la ley de protección de datos." },
   "Cadastre o servidor de e-mail ou o serviço externo na tela de E-mail.": { es: "Registra el servidor de correo o el servicio externo en la pantalla de Correo." },
   "Cada pessoa conecta a própria agenda do Google na Agenda.": { es: "Cada persona conecta su propio calendario de Google en la Agenda." },
   "Cadastre o app do Google na tela Google Agenda.": { es: "Registra la app de Google en la pantalla Google Calendar." },
@@ -20468,7 +20470,7 @@ export const DICIONARIO: Traducoes = {
   "Teste grátis até": { es: "Prueba gratis hasta" },
   "Prazo extra até": { es: "Plazo extra hasta" },
   "Editar plano": { es: "Editar plan" },
-  "Preço (R$)": { es: "Precio (R$)" },
+  "Preço (R$)": { es: "Precio ($)" },
   "Intervalo de cobrança": { es: "Intervalo de cobro" },
   "Mensal": { es: "Mensual" },
   "Anual": { es: "Anual" },
@@ -21737,8 +21739,8 @@ export const DICIONARIO: Traducoes = {
   "Conversa marcada como exemplo para a IA.": { es: "Conversación marcada como ejemplo para la IA." },
   "A conversa deixou de ser exemplo para a IA.": { es: "La conversación dejó de ser ejemplo para la IA." },
   "O contato pediu para não receber mensagens (opt-out): o envio pelo automático fica bloqueado. Nada a enviar.": { es: "El contacto pidió no recibir mensajes (opt-out): el envío por el automático queda bloqueado. Nada que enviar." },
-  "Este contato foi anonimizado (LGPD) — é proibido enviar mensagens a ele.": { es: "Este contacto fue anonimizado (LGPD) — está prohibido enviarle mensajes." },
-  "Não há base legal (LGPD) registrada para o primeiro contato com este lead. O time precisa regularizar o cadastro antes de abordar.": { es: "No hay base legal (LGPD) registrada para el primer contacto con este lead. El equipo debe regularizar el registro antes de abordarlo." },
+  "Este contato foi anonimizado (LGPD) — é proibido enviar mensagens a ele.": { es: "Este contacto fue anonimizado (protección de datos) — está prohibido enviarle mensajes." },
+  "Não há base legal (LGPD) registrada para o primeiro contato com este lead. O time precisa regularizar o cadastro antes de abordar.": { es: "No hay base legal (protección de datos) registrada para el primer contacto con este lead. El equipo debe regularizar el registro antes de abordarlo." },
   "A resposta prometia um preço ou condição fora da tabela aprovada. Ajuste a tabela de promessas ou gere de novo sem a promessa.": { es: "La respuesta prometía un precio o condición fuera de la tabla aprobada. Ajusta la tabla de promesas o genera de nuevo sin la promesa." },
   "A resposta continha uma promessa que o sistema não registrou (ex.: um retorno combinado). Marque o retorno ou gere de novo sem prometer.": { es: "La respuesta contenía una promesa que el sistema no registró (p. ej., un retorno acordado). Marca el retorno o genera de nuevo sin prometer." },
   "A resposta prometeu voltar a falar com o cliente, mas não deixou o retorno marcado no CRM. Agende o retorno ou gere de novo sem a promessa.": { es: "La respuesta prometió volver a hablar con el cliente, pero no dejó el retorno marcado en el CRM. Agenda el retorno o genera de nuevo sin la promesa." },
@@ -22952,7 +22954,7 @@ export const DICIONARIO: Traducoes = {
   "{n} aviso(s) por ler": { es: "{n} aviso(s) por leer" },
   "Atrasado": { es: "Atrasado" },
   "Este módulo ainda não apagou os dados de {n} contato(s) anonimizado(s).": { es: "Este módulo aún no ha borrado los datos de {n} contacto(s) anonimizado(s)." },
-  "Faz mais de 24 horas que o módulo não busca os avisos, e a LGPD manda apagar esses dados.": { es: "Hace más de 24 horas que el módulo no busca los avisos, y la LGPD exige borrar esos datos." },
+  "Faz mais de 24 horas que o módulo não busca os avisos, e a LGPD manda apagar esses dados.": { es: "Hace más de 24 horas que el módulo no busca los avisos, y la ley de protección de datos exige borrar esos datos." },
   // Abrir a conversa pelo canal escolhido quando ele não serve (#3483).
   "Este canal está desligado ou fora do ar. Reative a conexão ou escolha outro canal.": { es: "Este canal está desactivado o fuera de línea. Reactiva la conexión o elige otro canal." },
   // Escolher de qual número a mensagem sai no envio por telefone (#5028): uma
@@ -24157,7 +24159,7 @@ export function traduzir(texto: string, idioma: Idioma): string {
     for (const { pt, es } of PREFIXOS_DE_REVISAO_DE_TELAS) {
       if (texto.startsWith(pt)) return es + texto.slice(pt.length);
     }
-    for (const frase of FRASES_GRAVADAS) {
+    for (const frase of [...FRASES_GRAVADAS, ...FRASES_DE_LA_API]) {
       const m = texto.match(frase.padrao);
       if (m) return frase.es(m);
     }

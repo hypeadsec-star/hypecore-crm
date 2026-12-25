@@ -867,7 +867,7 @@ export function AgendaClient({
               nunca chegava a acontecer, e manter o `truncate` protege a barra
               de uma data longa num idioma mais verboso.
             */
-            className="text-sm font-semibold text-balance first-letter:uppercase lg:truncate"
+            className="text-lg font-semibold tracking-tight text-balance first-letter:uppercase lg:truncate"
           >
             {periodo}
           </span>
@@ -882,7 +882,7 @@ export function AgendaClient({
           <FiltroDePessoas pessoas={pessoas} isolada={isolada} onIsolar={setIsolada} />
           <div
             data-testid="alternador-de-visao"
-            className="flex items-center gap-0.5 rounded-md border border-border bg-surface p-0.5"
+            className="flex items-center gap-0.5 rounded-lg border border-border bg-surface p-1"
           >
             {VISOES.filter((v) => v.id !== "quadro" || temQuadro).map((v) => (
               <button
@@ -1603,7 +1603,9 @@ export function AgendaClient({
         // Mesma régua da grade ao lado: sem isto a lista imprime o relógio do
         // navegador e a MESMA tela diz duas horas para o mesmo compromisso.
         fuso={fusoDaAgenda}
-        className="max-h-[320px]"
+        // Sem nenhum compromisso do CRM a lista vazia vai para o FIM: o calendário
+        // é o que a pessoa veio ver, e ele ficava empurrado para baixo da dobra.
+        className={cn("max-h-[320px]", agendamentosAcionaveis.length === 0 && "order-last")}
         // ⚠️ ESTAS DUAS PROPS FALTAVAM, e a ausência tinha cara de permissão.
         // `HistoricoDaAgenda` usa `disabled={!onRemarcar}`; sem elas os botões
         // nasciam cinzas em toda linha, de toda organização — e o `title` dizia
@@ -1761,6 +1763,11 @@ export function AgendaClient({
           if (tipoSelecionado) parametros.set("tipo", tipoSelecionado.id);
           parametros.set("compromisso", id);
           router.push(`/app/agenda?${parametros.toString()}`);
+        }}
+        // Do mês para o dia clicado, na mesma tela.
+        onAbrirDia={(dia) => {
+          setAncora(startOfDay(dia));
+          setVisao("dia");
         }}
         className="min-h-0 flex-1"
       />

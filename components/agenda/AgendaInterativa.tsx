@@ -71,6 +71,7 @@ export function AgendaInterativa({
   onEscolherTipo,
   onMarcarEm,
   onAbrirAgendamento,
+  onAbrirDia,
   donoId,
   onMarcarComProfissional,
   ocupacao,
@@ -128,6 +129,8 @@ export function AgendaInterativa({
    */
   onMarcarEm?: (instante: string) => void;
   onAbrirAgendamento?: (id: string) => void;
+  /** O "+N" da visão de mês abre o dia inteiro — quem troca a visão é a tela. */
+  onAbrirDia?: (dia: Date) => void;
   /**
    * O PROFISSIONAL ISOLADO no filtro da agenda (#4186) — `null` = "todos".
    *
@@ -719,6 +722,7 @@ export function AgendaInterativa({
         agendamentos={desenhados}
         fechamentos={fechamentos}
         onAbrirAgendamento={onAbrirAgendamento}
+        onAbrirDia={onAbrirDia}
         className="min-h-0 flex-1"
         interacao={
           tipo && onMarcarEm

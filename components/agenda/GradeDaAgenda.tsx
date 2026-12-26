@@ -596,10 +596,8 @@ function BlocoDeAgendamento({
   const estilo = categoria === "padrao" ? null : ESTILO_DA_CATEGORIA[categoria];
   // Quantas linhas de 13px o título pode ocupar: a altura do bloco menos a linha
   // da hora, quando ela aparece (45 min ou mais). Nunca menos de uma.
-  const linhasDoTitulo = Math.max(
-    1,
-    Math.floor((pixelsDe(duracao) - 6 - (duracao >= 45 ? 14 : 0) - (duracao >= 60 ? 14 : 0)) / 13),
-  );
+  const linhasExtras = (duracao >= 45 ? 1 : 0) + (conduzem.length + convidados.length > 0 ? 1 : 0);
+  const linhasDoTitulo = Math.max(1, Math.floor((pixelsDe(duracao) - 6 - linhasExtras * 14) / 13));
 
   return (
     <button
@@ -717,7 +715,9 @@ function BlocoDeAgendamento({
         }}
       />
       <span className="ml-1 flex w-full min-w-0 items-start gap-1 pr-1 text-[11px] font-semibold leading-[13px] text-text">
-        {estilo ? (
+        {/* Dividindo a coluna com outro, o ícone cede o lugar ao título: a cor já
+            diz a categoria, e o nome dela segue no texto para leitor de tela. */}
+        {estilo && colunas === 1 ? (
           <estilo.Icone
             size={11}
             weight="bold"

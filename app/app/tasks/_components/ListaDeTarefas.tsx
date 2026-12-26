@@ -162,8 +162,8 @@ function Linha({
               estiloUrgencia.textoPrazo,
             )}
           >
-            {estiloUrgencia.icone ? (
-              <span aria-hidden>{estiloUrgencia.icone}</span>
+            {estiloUrgencia.Icone ? (
+              <estiloUrgencia.Icone size={13} weight="bold" aria-hidden />
             ) : null}
             {tarefa.due_date
               ? new Date(tarefa.due_date).toLocaleString(tag, {

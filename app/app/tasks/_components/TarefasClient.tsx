@@ -214,14 +214,16 @@ export function TarefasClient({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p
-            className="text-xs font-semibold text-accent first-letter:uppercase"
-            data-testid="tarefas-dia-de-hoje"
-            suppressHydrationWarning
-          >
-            {hojePorExtenso}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
+            <span
+              className="text-sm font-semibold text-accent first-letter:uppercase inline-block"
+              data-testid="tarefas-dia-de-hoje"
+              suppressHydrationWarning
+            >
+              {hojePorExtenso}
+            </span>
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "O que ficou combinado, com prazo. Tarefa presa a um negócio aparece na linha do tempo dele.",

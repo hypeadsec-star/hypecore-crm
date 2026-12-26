@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useUser } from "@/hooks/auth/AuthProvider";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useDepoisDeMontar } from "@/hooks/ui/useDepoisDeMontar";
 import { useT } from "@/hooks/i18n/useT";
 import { ArrowsClockwise, CalendarBlank, Kanban, ListChecks, Plus } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
@@ -162,11 +163,16 @@ export function TarefasClient({
   function manterFoco() {
     setFoco((atual) => atual ?? foco);
   }
-  const hojePorExtenso = new Intl.DateTimeFormat(tag, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
+  // O dia é o de QUEM OLHA. O servidor roda em UTC: depois das 19h no Equador ele
+  // já está no dia seguinte, e o texto dele ficava na tela (viernes 25 saía "Sábado, 26").
+  const montou = useDepoisDeMontar();
+  const hojePorExtenso = montou
+    ? new Intl.DateTimeFormat(tag, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(new Date())
+    : "";
 
   function abrirNova(dia?: string) {
     setEmEdicao(null);
@@ -219,7 +225,6 @@ export function TarefasClient({
             <span
               className="text-sm font-semibold text-accent first-letter:uppercase inline-block"
               data-testid="tarefas-dia-de-hoje"
-              suppressHydrationWarning
             >
               {hojePorExtenso}
             </span>

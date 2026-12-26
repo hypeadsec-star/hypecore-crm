@@ -2,7 +2,7 @@
 
 /**
  * Gadget "Funil de vendas": os negócios abertos em cada etapa do funil padrão,
- * em barras horizontais, com a taxa de passagem entre etapas e o valor ganho no
+ * em barras horizontais e o valor ganho no
  * período. Usa os números que o servidor já leu para o Início — nenhuma
  * chamada nova.
  */
@@ -63,11 +63,6 @@ export function GadgetFunil({
                   <span className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="truncate">{b.nome}</span>
                     <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
-                      {b.passagem !== null && (
-                        <span className="text-[11px] text-muted-foreground" title={t("Passam da etapa anterior")}>
-                          {b.passagem}%
-                        </span>
-                      )}
                       <span className="font-semibold">{b.quantidade.toLocaleString(tag)}</span>
                     </span>
                   </span>

@@ -2,6 +2,7 @@ import type { InterfaceSettings } from "@/lib/navigation/interface";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
+import type { MenuPessoal } from "@/lib/navigation/menu-pessoal";
 
 /**
  * Papéis dentro do tenant.
@@ -143,6 +144,8 @@ export function somenteOProprio(modo: unknown): boolean {
 
 export interface UserOrgMembership {
   interface_settings?: InterfaceSettings;
+  /** HYPECORE 0.4.7: atalhos, ocultos e ordem da barra lateral (só apresentação). */
+  menu_pessoal?: MenuPessoal;
   organization_id: string;
   organization_name: string;
   role: Role;
@@ -259,6 +262,8 @@ export interface AuthUser {
 
 export interface ActiveOrg {
   interface_settings?: InterfaceSettings;
+  /** HYPECORE 0.4.7: o menu pessoal desta pessoa nesta empresa. */
+  menu_pessoal?: MenuPessoal;
   /** Moeda da organização — o rótulo do valor do negócio sai dela. */
   currency?: string | null;
   /** País da organização (ISO-3166 alpha-2); nulo = Brasil. */

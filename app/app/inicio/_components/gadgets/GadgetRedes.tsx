@@ -14,6 +14,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { numeroCompacto } from "@/lib/inicio/gadgets";
 
 import { GadgetCard, GadgetCarregando, GadgetVazio, MiniNumero, ehSemConexao } from "./GadgetBase";
+import { SeloDaRede } from "./SeloDaRede";
 import { useRedes } from "./useDadosDosGadgets";
 
 export function GadgetRedes({ podeConectar }: { podeConectar: boolean }) {
@@ -91,18 +92,26 @@ export function GadgetRedes({ podeConectar }: { podeConectar: boolean }) {
             <MiniNumero valor={numeroCompacto(interacoes, tag)} rotulo={t("Interações")} />
           </div>
           {d && (
-            <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-              <li className="flex justify-between gap-3">
-                <span>Facebook</span>
+            <ul className="flex flex-col gap-2.5 text-xs text-muted-foreground">
+              <li className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2.5 text-sm font-medium text-text">
+                  <SeloDaRede rede="facebook" />
+                  Facebook
+                </span>
                 <span className="tabular-nums">
-                  {numeroCompacto(d.facebook.seguidores, tag)} · {numeroCompacto(d.facebook.alcance, tag)}
+                  {numeroCompacto(d.facebook.seguidores, tag)} {t("seguidores")} · {numeroCompacto(d.facebook.alcance, tag)}{" "}
+                  {t("alcance")}
                 </span>
               </li>
               {d.instagram && (
-                <li className="flex justify-between gap-3">
-                  <span>Instagram</span>
+                <li className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2.5 text-sm font-medium text-text">
+                    <SeloDaRede rede="instagram" />
+                    Instagram
+                  </span>
                   <span className="tabular-nums">
-                    {numeroCompacto(d.instagram.seguidores, tag)} · {numeroCompacto(d.instagram.alcance, tag)}
+                    {numeroCompacto(d.instagram.seguidores, tag)} {t("seguidores")} · {numeroCompacto(d.instagram.alcance, tag)}{" "}
+                    {t("alcance")}
                   </span>
                 </li>
               )}

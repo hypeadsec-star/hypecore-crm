@@ -41,7 +41,7 @@ import type { ModoDeColeta } from "./config";
 export const CANAL_WEBCHAT = "webchat";
 
 /** Nome provisório do contato até o visitante informar o dele. */
-export const NOME_DO_VISITANTE = "Visitante do site";
+export const NOME_DO_VISITANTE = "Visitante de la web";
 
 /** Os campos que o visitante pode informar no primeiro contato. */
 export type CampoDeColeta = "nome" | "telefone" | "email";

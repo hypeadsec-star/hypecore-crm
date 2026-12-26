@@ -375,13 +375,13 @@ describe("janela no DOM", () => {
     expect(botao("Aceitar e continuar")).toBeDefined();
   });
 
-  it("sessão com 404 mostra Chat indisponível e não reconecta", async () => {
+  it("sessão com 404 mostra Chat no disponible e não reconecta", async () => {
     const chamadas: string[] = [];
     const { agendados } = await abrirJanela((url) => {
       chamadas.push(url);
       return Promise.resolve(json(404, { error: { code: "not_found", message: "Not found." } }));
     });
-    expect(temTexto("Chat indisponível")).toBe(true);
+    expect(temTexto("Chat no disponible")).toBe(true);
     expect(agendados).toHaveLength(0);
     expect(chamadas.filter((u) => u.endsWith("/sessao"))).toHaveLength(1);
   });
@@ -395,7 +395,7 @@ describe("janela no DOM", () => {
     await esperarTudo();
 
     expect(corposDeMensagens(r.chamadas)).toHaveLength(0);
-    expect(temTexto("Informe seu nome.")).toBe(true);
+    expect(temTexto("Escribe tu nombre.")).toBe(true);
   });
 
   it("campo oculto não aparece no formulário de coleta", async () => {
@@ -483,7 +483,7 @@ describe("janela no DOM", () => {
 
     digitarEEnviar("Oi");
     await esperarTudo();
-    expect(temTexto("Confira os dados e tente de novo.")).toBe(true);
+    expect(temTexto("Revisa los datos e inténtalo de nuevo.")).toBe(true);
     const campoNome = document.querySelector('input[name="nome"]') as HTMLInputElement | null;
     expect(campoNome).not.toBeNull();
     expect(campoNome!.value).toBe("Ana");
@@ -492,7 +492,7 @@ describe("janela no DOM", () => {
     enviarColeta();
     await esperarTudo();
     const falha = Array.from(document.querySelectorAll(".msg-estado")).find((el) =>
-      el.textContent?.includes("tentar de novo"),
+      el.textContent?.includes("toca para reintentar"),
     ) as HTMLElement;
     expect(falha).toBeDefined();
     falha.click();
@@ -533,7 +533,7 @@ describe("janela no DOM", () => {
 
   it("o botão fechar do cabeçalho manda { tipo: fechar } ao pai", async () => {
     const { pai } = await abrirJanela(roteador().fn);
-    (document.querySelector('button[aria-label="Fechar chat"]') as HTMLButtonElement).click();
+    (document.querySelector('button[aria-label="Cerrar chat"]') as HTMLButtonElement).click();
     expect(pai.postMessage).toHaveBeenCalledWith({ tipo: "fechar" }, "*");
   });
 
@@ -542,14 +542,14 @@ describe("janela no DOM", () => {
     expect(pai.postMessage).toHaveBeenCalledWith({ tipo: "pronto" }, "*");
   });
 
-  it("401 no fluxo apaga o token guardado, mostra Chat indisponível e não reconecta", async () => {
+  it("401 no fluxo apaga o token guardado, mostra Chat no disponible e não reconecta", async () => {
     const r = roteador({ eventos: () => Promise.resolve(json(401, { error: { code: "unauthenticated", message: "x" } })) });
     const { armazenamento, agendados } = await abrirJanela(r.fn, SOMENTE_CONVERSA);
     botao("Aceitar e continuar").click();
     await esperarTudo();
 
     expect(armazenamento.mapa.has("webchat:wck_teste")).toBe(false);
-    expect(temTexto("Chat indisponível")).toBe(true);
+    expect(temTexto("Chat no disponible")).toBe(true);
     expect(agendados).toHaveLength(0);
   });
 
@@ -661,7 +661,7 @@ describe("janela no DOM", () => {
     await esperarTudo();
     digitarEEnviar("   ");
     await esperarTudo();
-    expect(temTexto("Digite uma mensagem para enviar.")).toBe(true);
+    expect(temTexto("Escribe un mensaje para enviar.")).toBe(true);
     expect(corposDeMensagens(r.chamadas)).toHaveLength(0);
   });
 
@@ -672,7 +672,7 @@ describe("janela no DOM", () => {
     await esperarTudo();
     digitarEEnviar("a".repeat(2001));
     await esperarTudo();
-    expect(temTexto("passou de 2000 caracteres")).toBe(true);
+    expect(temTexto("pasó de 2000 caracteres")).toBe(true);
     expect(corposDeMensagens(r.chamadas)).toHaveLength(0);
   });
 
@@ -724,15 +724,15 @@ describe("janela no DOM", () => {
     digitarEEnviar("Oi");
     await esperarTudo();
     expect(armazenamento.mapa.has("webchat:wck_teste:iniciada")).toBe(false);
-    expect(temTexto("Confira os dados e tente de novo.")).toBe(true);
+    expect(temTexto("Revisa los datos e inténtalo de nuevo.")).toBe(true);
     expect(document.querySelector("form.coleta")).not.toBeNull();
 
     (document.querySelector('input[name="nome"]') as HTMLInputElement).value = "Ana";
     enviarColeta();
     await esperarTudo();
-    expect(temTexto("Confira os dados")).toBe(false);
+    expect(temTexto("Revisa los datos")).toBe(false);
     const falha = Array.from(document.querySelectorAll(".msg-estado")).find((el) =>
-      el.textContent?.includes("tentar de novo"),
+      el.textContent?.includes("toca para reintentar"),
     ) as HTMLElement;
     falha.click();
     await esperarTudo();
@@ -767,7 +767,7 @@ describe("janela no DOM", () => {
     await esperarTudo();
     expect(armazenamento.mapa.has("webchat:wck_teste")).toBe(false);
     expect(armazenamento.mapa.has("webchat:wck_teste:iniciada")).toBe(false);
-    expect(temTexto("Chat indisponível")).toBe(true);
+    expect(temTexto("Chat no disponible")).toBe(true);
   });
 
   it("token guardado sem flag pede o aviso de novo", async () => {
@@ -777,7 +777,7 @@ describe("janela no DOM", () => {
     expect(botao("Aceitar e continuar")).toBeDefined();
   });
 
-  it("401 no envio marca a mensagem como não enviada antes de mostrar Chat indisponível", async () => {
+  it("401 no envio marca a mensagem como não enviada antes de mostrar Chat no disponible", async () => {
     const r = roteador({
       mensagens: () => json(401, { error: { code: "unauthenticated", message: "x" } }),
     });
@@ -786,8 +786,8 @@ describe("janela no DOM", () => {
     await esperarTudo();
     digitarEEnviar("Oi");
     await esperarTudo();
-    expect(temTexto("não enviada — tentar de novo")).toBe(true);
-    expect(temTexto("Chat indisponível")).toBe(true);
+    expect(temTexto("no enviado, toca para reintentar")).toBe(true);
+    expect(temTexto("Chat no disponible")).toBe(true);
   });
 
   // ---------- Tarefa 10b: ajustes, avatar e respostas rápidas ----------
@@ -933,7 +933,7 @@ describe("janela no DOM", () => {
 
   // ---------- F3: horário de atendimento e "Recebemos sua mensagem" ----------
 
-  const RECEBIDA = "Recebemos sua mensagem. Nossa equipe responde por aqui.";
+  const RECEBIDA = "Recibimos tu mensaje. Nuestro equipo te responde por aquí.";
 
   /** Sessão que devolve o campo `atendimento` (F3). Só os testes deste bloco o usam. */
   function sessaoComAtendimento(atendimento: unknown) {
@@ -974,8 +974,8 @@ describe("janela no DOM", () => {
     const d = new Date(abreEm);
     const dois = (n: number) => String(n).padStart(2, "0");
     const esperado =
-      `Estamos fora do horário de atendimento. Voltamos às ${dois(d.getHours())}:${dois(d.getMinutes())}` +
-      ` de ${dois(d.getDate())}/${dois(d.getMonth() + 1)} (no horário do seu aparelho).`;
+      `Estamos fuera del horario de atención. Volvemos a las ${dois(d.getHours())}:${dois(d.getMinutes())}` +
+      ` del ${dois(d.getDate())}/${dois(d.getMonth() + 1)} (hora de tu dispositivo).`;
     expect(linhasComTexto(esperado)).toHaveLength(1);
   });
 

@@ -152,6 +152,11 @@ function somarPresentes(valores: ReadonlyArray<number | null | undefined>): numb
   return achou ? soma : null;
 }
 
+/** Os cliques de volta a partir do CTR (%) — inteiro, porque clique é contagem. */
+export function cliquesPeloCtr(impressoes: number | null, ctr: number | null): number | null {
+  return impressoes === null || ctr === null ? null : Math.round((impressoes * ctr) / 100);
+}
+
 /** Soma as campanhas de UMA plataforma; coluna sem nenhum valor medido fica `null`. */
 export function somarCampanhas(linhas: readonly LinhaBrutaDeAnuncio[]): TotaisDeAnuncio {
   return {
@@ -196,10 +201,21 @@ export function largurasDeGasto(
 
 /** Os 7 dias que terminam ONTEM (o dia corrente está incompleto na plataforma), `AAAA-MM-DD` em UTC. */
 export function ultimosSeteDias(agora: Date = new Date()): { de: string; ate: string } {
+  return ultimosDias(7, agora);
+}
+
+/** Lo mismo para cualquier cantidad de días: N días que terminan AYER. */
+export function ultimosDias(dias: number, agora: Date = new Date()): { de: string; ate: string } {
   const dia = 86_400_000;
   const fim = new Date(agora.getTime() - dia);
-  const inicio = new Date(fim.getTime() - 6 * dia);
+  const inicio = new Date(fim.getTime() - (dias - 1) * dia);
   return { de: inicio.toISOString().slice(0, 10), ate: fim.toISOString().slice(0, 10) };
+}
+
+/** Costo por lead: gasto entre leads que llegaron de un anuncio. Sin leads o sin gasto leído no hay número. */
+export function custoPorLead(gasto: number | null, leads: number): number | null {
+  if (gasto === null || !Number.isFinite(gasto) || leads <= 0) return null;
+  return gasto / leads;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -217,32 +233,21 @@ export interface EtapaDoGadget {
 export interface BarraDoFunil extends EtapaDoGadget {
   /** 0–100, relativa à maior etapa; mínimo 3 quando há negócios (uma barra de 0px some). */
   largura: number;
-  /** % em relação à etapa anterior da trilha aberta, ou `null` na primeira/ganho/perdido. */
-  passagem: number | null;
 }
 
 /**
- * Molda o funil: largura por etapa e a taxa de passagem entre etapas ABERTAS
- * consecutivas. Etapas ganha e perdida não entram na taxa — são desfecho, não
- * degrau — e a taxa é `null` quando a etapa anterior está vazia (divisão por
- * zero não é 0%).
+ * Molda o funil: largura de cada etapa relativa à maior.
+ *
+ * HYPECORE 0.4.7: se quitó la «tasa de paso» entre etapas. Se calculaba con la
+ * FOTO de hoy (cuántos hay en cada etapa), no con cuántos avanzaron, y por eso
+ * mostraba cosas como 200 %.
  */
 export function moldarFunil(etapas: readonly EtapaDoGadget[]): BarraDoFunil[] {
   const maior = Math.max(1, ...etapas.map((e) => e.quantidade));
-  let anterior: EtapaDoGadget | null = null;
-  return etapas.map((e) => {
-    const aberta = !e.ganho && !e.perdido;
-    const passagem =
-      aberta && anterior && anterior.quantidade > 0
-        ? Math.round((e.quantidade / anterior.quantidade) * 100)
-        : null;
-    if (aberta) anterior = e;
-    return {
-      ...e,
-      largura: e.quantidade === 0 ? 0 : Math.max(3, Math.round((e.quantidade / maior) * 100)),
-      passagem,
-    };
-  });
+  return etapas.map((e) => ({
+    ...e,
+    largura: e.quantidade === 0 ? 0 : Math.max(3, Math.round((e.quantidade / maior) * 100)),
+  }));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

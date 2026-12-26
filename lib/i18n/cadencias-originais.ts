@@ -88,7 +88,7 @@ export const TEXTOS_CADENCIAS_ORIGINAIS = {
   "O que passar do limite fica na fila para o próximo dia útil.": { es: "Lo que supere el límite queda en la cola para el siguiente día hábil." },
   "O ramo precisa de pelo menos um passo em um dos lados.": { es: "La rama necesita al menos un paso en uno de los lados." },
   "O vendedor também pode pausar, pular um passo ou tirar o lead da cadência a qualquer momento.": { es: "El vendedor también puede pausar, saltar un paso o sacar al lead de la cadencia en cualquier momento." },
-  "Obrigatório pela LGPD: o endereço entra na lista de supressão.": { es: "Obligatorio por la LGPD: la dirección entra en la lista de supresión." },
+  "Obrigatório pela LGPD: o endereço entra na lista de supressão.": { es: "Obligatorio por la ley de protección de datos: la dirección entra en la lista de supresión." },
   "Oi {{primeiro_nome}}, ...": { es: "Hola {{primeiro_nome}}, ..." },
   "PAUSADA": { es: "PAUSADA" },
   "Para antes se o lead": { es: "Se detiene antes si el lead" },

@@ -27,6 +27,7 @@
  * e removê-los quebraria "confirma seu e-mail?" sem fechar porta nenhuma. Confundir
  * as duas coisas produz um agente que não sabe com quem fala.
  */
+import { nombreDePila } from '@/lib/contacts/nombre-de-pila';
 import { detectarVazamentoInterno } from '../guardrails/vazamento-interno';
 import type { LeadContext } from '../edge/crm/get-lead-context';
 import { rotuloDoRemetente } from '@/lib/messaging/remetente-de-grupo';
@@ -73,6 +74,8 @@ export interface MensagemProjetada {
 export interface ContextoProjetado {
   contato: {
     nome: string | null;
+    /** O nome do perfil quando ele NÃO é comprovadamente nome de gente. Ver `nomeParaOModelo`. */
+    perfil?: string;
     telefone: string | null;
     email: string | null;
     marcadores: string[];
@@ -100,6 +103,21 @@ const ROTULO_STATUS_PROPOSTA: Record<string, string> = {
 };
 
 /**
+ * O nome que o modelo PODE usar para tratar a pessoa. O do perfil pode ser de uma
+ * empresa ou um usuário de rede social; nesse caso `nome` sai nulo e o texto vai
+ * num campo à parte, com a regra colada nele: serve para entender o negócio,
+ * nunca para cumprimentar.
+ */
+function nomeParaOModelo(nome: string | null): { nome: string | null; perfil?: string } {
+  if (nome === null) return { nome: null };
+  if (nombreDePila(nome).certeza === "persona") return { nome };
+  return {
+    nome: null,
+    perfil: `${nome} (texto del perfil; NO es un nombre de persona confirmado: no lo uses para saludar ni para llamar al cliente)`,
+  };
+}
+
+/**
  * `is_blocked` NÃO entra, e não é esquecimento: quando ele é `true` o turno sequer
  * chega ao modelo (o gate `stop` barra antes), então o campo só poderia informar o
  * modelo de um estado que nunca acompanha. O CÓDIGO continua lendo o valor do
@@ -108,7 +126,7 @@ const ROTULO_STATUS_PROPOSTA: Record<string, string> = {
 export function projetarContexto(ctx: LeadContext): ContextoProjetado {
   return {
     contato: {
-      nome: ctx.contact.name,
+      ...nomeParaOModelo(ctx.contact.name),
       telefone: ctx.contact.phone,
       email: ctx.contact.email,
       marcadores: ctx.contact.tags,

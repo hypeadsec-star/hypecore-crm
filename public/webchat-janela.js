@@ -33,13 +33,13 @@
   var SEPARADORES_DO_TELEFONE = /[\s().-]/g;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var POLITICA_HTTP = /^https?:\/\/\S+$/i;
-  var ROTULOS = { nome: "Seu nome", telefone: "Seu telefone", email: "Seu e-mail" };
+  var ROTULOS = { nome: "Tu nombre", telefone: "Tu teléfono", email: "Tu correo" };
   var TIPOS = { nome: "text", telefone: "tel", email: "email" };
   var AUTOCOMPLETE = { nome: "name", telefone: "tel", email: "email" };
   var ESTADOS_DO_ATENDIMENTO = ["sem_agente", "aberto", "fechado"];
-  var AVISO_SEM_AGENTE = "Recebemos sua mensagem. Nossa equipe responde por aqui.";
+  var AVISO_SEM_AGENTE = "Recibimos tu mensaje. Nuestro equipo te responde por aquí.";
   var AVISO_FORA_SEM_VOLTA =
-    "Estamos fora do horário de atendimento. Deixe sua mensagem que respondemos assim que voltarmos.";
+    "Estamos fuera del horario de atención. Déjanos tu mensaje y te respondemos apenas volvamos.";
 
   var ESTILO_VISITANTE = {
     alignSelf: "flex-end",
@@ -141,15 +141,15 @@
     var data = abreEm ? new Date(abreEm) : null;
     if (!data || isNaN(data.getTime())) return AVISO_FORA_SEM_VOLTA;
     return (
-      "Estamos fora do horário de atendimento. Voltamos às " +
+      "Estamos fuera del horario de atención. Volvemos a las " +
       doisDigitos(data.getHours()) +
       ":" +
       doisDigitos(data.getMinutes()) +
-      " de " +
+      " del " +
       doisDigitos(data.getDate()) +
       "/" +
       doisDigitos(data.getMonth() + 1) +
-      " (no horário do seu aparelho)."
+      " (hora de tu dispositivo)."
     );
   }
 
@@ -202,26 +202,26 @@
       if (campo === "telefone") {
         var limpo = bruto.replace(SEPARADORES_DO_TELEFONE, "");
         if (limpo === "") {
-          if (obrigatorio) erros[campo] = "Informe seu telefone.";
+          if (obrigatorio) erros[campo] = "Escribe tu teléfono.";
         } else if (!TELEFONE_INTERNACIONAL.test(limpo)) {
           erros[campo] =
-            "Use o telefone com + e o código do país, por exemplo +55 11 99999-9999.";
+            "Escribe el teléfono con + y el código del país, por ejemplo +593 99 999 9999.";
         } else {
           contato.telefone = limpo;
         }
       } else if (campo === "email") {
         if (bruto === "") {
-          if (obrigatorio) erros[campo] = "Informe seu e-mail.";
+          if (obrigatorio) erros[campo] = "Escribe tu correo.";
         } else if (!EMAIL.test(bruto) || bruto.length > LIMITES_COLETA.email) {
-          erros[campo] = "E-mail em formato inválido.";
+          erros[campo] = "El correo no tiene un formato válido.";
         } else {
           contato.email = bruto;
         }
       } else {
         if (bruto === "") {
-          if (obrigatorio) erros[campo] = "Informe seu nome.";
+          if (obrigatorio) erros[campo] = "Escribe tu nombre.";
         } else if (bruto.length > LIMITES_COLETA.nome) {
-          erros[campo] = "Nome muito longo: máximo de 120 caracteres.";
+          erros[campo] = "Nombre muy largo: máximo 120 caracteres.";
         } else {
           contato.nome = bruto;
         }
@@ -620,7 +620,7 @@
       if (estado.encerrado) return;
       estado.encerrado = true;
       mostrarPasso(false);
-      var aviso = criar(doc, "p", null, "Chat indisponível");
+      var aviso = criar(doc, "p", null, "Chat no disponible");
       aviso.setAttribute("role", "status");
       estilo(aviso, { margin: "0", color: "#4b5563" });
       ui.passo.appendChild(aviso);
@@ -639,10 +639,10 @@
       var nome =
         typeof controlador.razaoSocial === "string" && controlador.razaoSocial !== ""
           ? controlador.razaoSocial
-          : (ui.marca && ui.marca.textContent) || "o responsável por este site";
+          : (ui.marca && ui.marca.textContent) || "el responsable de este sitio";
       aviso.appendChild(
         doc.createTextNode(
-          "Ao enviar a primeira mensagem, você concorda com o tratamento dos seus dados por ",
+          "Al enviar el primer mensaje, aceptas el tratamiento de tus datos por ",
         ),
       );
       aviso.appendChild(criar(doc, "strong", null, nome));
@@ -650,7 +650,7 @@
       var politica = controlador.politicaUrl;
       if (typeof politica === "string" && POLITICA_HTTP.test(politica)) {
         aviso.appendChild(doc.createTextNode(" "));
-        var link = criar(doc, "a", null, "Política de privacidade");
+        var link = criar(doc, "a", null, "Política de privacidad");
         link.setAttribute("href", politica);
         link.setAttribute("target", "_blank");
         link.setAttribute("rel", "noopener noreferrer");
@@ -820,7 +820,7 @@
         m.estado === "enviada"
           ? "enviada"
           : falhou
-            ? "não enviada — tentar de novo"
+            ? "no enviado, toca para reintentar"
             : "enviando";
       m.estadoEl.tabIndex = falhou ? 0 : -1;
       if (falhou) m.estadoEl.setAttribute("role", "button");
@@ -881,12 +881,12 @@
             // aceite de novo; o reenvio usa o mesmo mensagem_id (ultimaFalha).
             apagarFlagIniciada(armazenamento, chave);
             estado.primeiraEnviada = false;
-            mostrarStatus("Confira os dados e tente de novo.");
+            mostrarStatus("Revisa los datos e inténtalo de nuevo.");
             voltarParaPreenchimento();
             return;
           }
           if (r.status === 429) {
-            mostrarStatus("Muitas mensagens em pouco tempo. Vou tentar de novo em instantes.");
+            mostrarStatus("Muchos mensajes en poco tiempo. Lo intento de nuevo en un momento.");
             agendar(function () {
               if (m.estado === "falhou") enviarMensagem(m);
             }, r.esperaMs);
@@ -894,8 +894,8 @@
           }
           mostrarStatus(
             r.status === 422
-              ? "Confira os dados e tente de novo."
-              : "Não consegui enviar. Tente de novo.",
+              ? "Revisa los datos e inténtalo de nuevo."
+              : "No se pudo enviar. Inténtalo de nuevo.",
           );
         },
         function () {
@@ -904,7 +904,7 @@
           m.estado = "falhou";
           atualizarEstado(m);
           estado.ultimaFalha = m;
-          mostrarStatus("Sem conexão. Tente de novo.");
+          mostrarStatus("Sin conexión. Inténtalo de nuevo.");
         },
       );
     }
@@ -915,8 +915,8 @@
       if (!resultado.ok) {
         mostrarStatus(
           resultado.motivo === "vazio"
-            ? "Digite uma mensagem para enviar."
-            : "A mensagem passou de " + LIMITE_TEXTO + " caracteres. Encurte o texto para enviar.",
+            ? "Escribe un mensaje para enviar."
+            : "El mensaje pasó de " + LIMITE_TEXTO + " caracteres. Acorta el texto para enviarlo.",
         );
         return;
       }
@@ -1035,7 +1035,7 @@
 
     var fechar = criar(doc, "button", null, "×");
     fechar.type = "button";
-    fechar.setAttribute("aria-label", "Fechar chat");
+    fechar.setAttribute("aria-label", "Cerrar chat");
     estilo(fechar, {
       marginLeft: "auto",
       background: "transparent",

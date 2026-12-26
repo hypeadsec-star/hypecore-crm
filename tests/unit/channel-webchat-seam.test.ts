@@ -63,7 +63,7 @@ describe("lista de canais, origem e testador", () => {
   it("a origem do negócio nasce com o rótulo e a fonte do chat", () => {
     const origem = origemDoNegocioPeloCanal("webchat");
     expect(origem.source).toBe("webchat");
-    expect(origem.rotulo).toBe("Chat no site");
+    expect(origem.rotulo).toBe("Chat de la web");
   });
 
   it("o chat não entra como rede de testador de IA", () => {

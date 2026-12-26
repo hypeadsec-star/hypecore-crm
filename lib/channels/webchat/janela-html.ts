@@ -138,10 +138,10 @@ export function montarJanela(entrada: EntradaDaJanela): JanelaMontada {
       : "";
 
   const linkDaPolitica = politica
-    ? ` <a href="${escaparHtml(politica)}" target="_blank" rel="noopener noreferrer">Política de privacidade</a>`
+    ? ` <a href="${escaparHtml(politica)}" target="_blank" rel="noopener noreferrer">Política de privacidad</a>`
     : "";
   const aviso =
-    `Ao enviar a primeira mensagem, você concorda com o tratamento dos seus dados por ` +
+    `Al enviar el primer mensaje, aceptas el tratamiento de tus datos por ` +
     `<strong>${escaparHtml(nomeDoControlador)}</strong>.${linkDaPolitica}`;
 
   // A configuração que o script da janela lê. Campo de coleta ausente vale `opcional`, como na F1.
@@ -165,7 +165,7 @@ export function montarJanela(entrada: EntradaDaJanela): JanelaMontada {
   };
 
   const html = `<!doctype html>
-<html lang="pt-BR" style="--cor: ${cor}; --cor-texto: ${corTexto}">
+<html lang="es" style="--cor: ${cor}; --cor-texto: ${corTexto}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -183,7 +183,7 @@ ${logo}
 <footer class="rodape">
 <p class="aviso">${aviso}</p>
 <form id="webchat-form" class="entrada">
-<textarea id="webchat-texto" rows="1" maxlength="2000" autocomplete="off" placeholder="Digite sua mensagem" aria-label="Mensagem"></textarea>
+<textarea id="webchat-texto" rows="1" maxlength="2000" autocomplete="off" placeholder="Escribe tu mensaje" aria-label="Mensaje"></textarea>
 <button id="webchat-enviar" type="submit">Enviar</button>
 </form>
 </footer>
@@ -204,7 +204,7 @@ ${logo}
  * organização e sem diferença entre os casos, para a janela não dizer por que não abriu.
  */
 export const PAGINA_INDISPONIVEL =
-  '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat indisponível</title>' +
+  '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat no disponible</title>' +
   "<style>body{font:14px/1.4 system-ui,sans-serif;margin:0;padding:24px;color:#444;text-align:center}</style>" +
-  "</head><body><p>Chat indisponível.</p></body></html>";
+  "</head><body><p>Chat no disponible.</p></body></html>";

@@ -124,7 +124,7 @@ export function GradeDeGadgets({
           />
         ) : null;
       case "conversas":
-        return <GadgetConversas esperando={painel?.paraHoje.chatsEsperando ?? 0} />;
+        return <GadgetConversas esperando={painel?.paraHoje.chatsEsperando ?? 0} canais={painel?.canais ?? []} />;
       case "agenda":
         return painel ? <GadgetAgenda citas={painel.proximasCitas} fuso={painel.fuso} /> : null;
       case "agente":

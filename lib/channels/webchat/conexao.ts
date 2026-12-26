@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { configuracaoDoChatSchema, type ConfiguracaoDoChat } from "./config";
 
-export const NOME_DA_CONEXAO_DO_CHAT = "Chat no site";
+export const NOME_DA_CONEXAO_DO_CHAT = "Chat de la web";
 
 const COLUNAS =
   "id, display_name, status, webchat_public_key, webchat_allowed_origins, metadata, archived_at";

@@ -107,6 +107,18 @@ export function contarEsperando(
   return { quantidade, maisAntiga };
 }
 
+export interface CanalDaSemana {
+  canal: string | null;
+  quantidade: number;
+}
+
+/** Cuenta conversaciones por canal, de mayor a menor. */
+export function contarPorCanal(linhas: ReadonlyArray<{ channel: string | null }>): CanalDaSemana[] {
+  const mapa = new Map<string | null, number>();
+  for (const l of linhas) mapa.set(l.channel, (mapa.get(l.channel) ?? 0) + 1);
+  return [...mapa].map(([canal, quantidade]) => ({ canal, quantidade })).sort((a, b) => b.quantidade - a.quantidade);
+}
+
 export interface PainelDoInicio {
   periodo: PeriodoDoInicio;
   paraHoje: ParaHoje;
@@ -125,6 +137,8 @@ export interface PainelDoInicio {
   funil: { id: string; nome: string; etapas: EtapaDoFunil[] } | null;
   origens: OrigemDosContatos[];
   proximasCitas: ProximaCita[];
+  /** Conversas com mensagem do cliente nos últimos 7 dias, por canal — inclui as que a IA atende sozinha. */
+  canais: CanalDaSemana[];
   truncado: boolean;
 }
 
@@ -198,7 +212,7 @@ export async function lerPainelDoInicio(
   const ate = agora.toISOString();
 
   const paradoDesde = new Date(agora.getTime() - DIAS_PARADO * 86_400_000).toISOString();
-  const [conversas, contatos, citas, ganhos, proximas, funis, abertas, citasPerto, parados] = await Promise.all([
+  const [conversas, contatos, citas, ganhos, proximas, funis, abertas, citasPerto, parados, daSemana] = await Promise.all([
     db
       .from("conversations")
       .select("created_at")
@@ -270,6 +284,15 @@ export async function lerPainelDoInicio(
       .eq("organization_id", orgId)
       .eq("status", "open")
       .lt("updated_at", paradoDesde),
+    // Por canal: la cuenta de `/metrics/channels` solo ve chats asignados a una
+    // PERSONA, así que con la IA atendiendo siempre daba cero.
+    db
+      .from("conversations")
+      .select("channel")
+      .eq("organization_id", orgId)
+      .eq("is_group", false)
+      .gte("last_inbound_at", new Date(agora.getTime() - 7 * 86_400_000).toISOString())
+      .limit(TETO_DE_LINHAS),
   ]);
 
   const hoje = diaLocal(agora, fuso);
@@ -390,6 +413,7 @@ export async function lerPainelDoInicio(
     funil,
     origens,
     proximasCitas,
+    canais: contarPorCanal((daSemana.data ?? []) as Array<{ channel: string | null }>),
     truncado,
   };
 }

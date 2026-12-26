@@ -185,7 +185,7 @@ describe("ingestão de uma mensagem do visitante", () => {
       name: NOME_DO_VISITANTE,
       source: "webchat",
     });
-    expect(NOME_DO_VISITANTE).toBe("Visitante do site");
+    expect(NOME_DO_VISITANTE).toBe("Visitante de la web");
     expect(contato).not.toHaveProperty("phone_number");
   });
 

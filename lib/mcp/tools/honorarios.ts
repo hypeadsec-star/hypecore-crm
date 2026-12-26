@@ -18,7 +18,8 @@ const MODULO_NAO_INSTALADO_HINT =
   "ligada em nenhum agente enquanto isso";
 
 function ehTabelaInexistente(error: { code?: string } | null): boolean {
-  return error?.code === "42P01";
+  // PGRST205: la API de Supabase no encuentra la tabla (es lo que llega de verdad en vivo).
+  return error?.code === "42P01" || error?.code === "PGRST205";
 }
 
 // ---------------------------------------------------------------------------

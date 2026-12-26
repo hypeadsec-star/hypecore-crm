@@ -49,12 +49,19 @@ import type { Agendamento, Pessoa, VisaoDaAgenda } from "./tipos";
  * Altura de uma hora, em pixels. É a régua de toda a grade: posição e duração
  * de um bloco saem daqui, e o teste mede contra este número.
  *
- * 48px e não os 56px da linha de lista do produto: numa semana de trabalho de
- * 14 horas, 56 dá 784px de rolagem e o dia deixa de caber numa tela de notebook.
- * 48 mantém 12h visíveis em 1080p — e um agendamento de 30 minutos ainda tem
- * 24px, altura suficiente para uma linha de texto legível.
+ * 64px (eram 48): um compromisso de 30 minutos passa a ter 32px, onde cabem DUAS
+ * linhas do título. Com 48 cabia uma, e na semana quase todo título saía cortado
+ * ("Historias del día (…"). O custo é rolar um pouco mais.
  */
-const ALTURA_DA_HORA = 48;
+const ALTURA_DA_HORA = 64;
+
+/** Quantos itens a célula do mês mostra antes do "+N". */
+const ITENS_NO_MES = 3;
+
+/** O fundo do bloco com categoria: a cor dela em degradê sobre a superfície. */
+function fundoDaCategoria(cor: string): string {
+  return `linear-gradient(135deg, color-mix(in oklab, ${cor} 34%, var(--color-surface)), color-mix(in oklab, ${cor} 14%, var(--color-surface)))`;
+}
 
 /** A janela que a grade desenha. Fora dela, rola. */
 const PRIMEIRA_HORA = 7;
@@ -587,10 +594,15 @@ function BlocoDeAgendamento({
   // ícone entra ao lado do título; sem categoria, nada muda.
   const categoria = categoriaVisual(agendamento.titulo, agendamento.corDoGoogle);
   const estilo = categoria === "padrao" ? null : ESTILO_DA_CATEGORIA[categoria];
+  // Quantas linhas de 13px o título pode ocupar: a altura do bloco menos a linha
+  // da hora, quando ela aparece (45 min ou mais). Nunca menos de uma.
+  const linhasExtras = (duracao >= 45 ? 1 : 0) + (conduzem.length + convidados.length > 0 ? 1 : 0);
+  const linhasDoTitulo = Math.max(1, Math.floor((pixelsDe(duracao) - 6 - linhasExtras * 14) / 13));
 
   return (
     <button
       type="button"
+      title={`${rotuloHora(comeca, fuso)}–${rotuloHora(termina, fuso)} · ${agendamento.titulo}`}
       data-testid={`agendamento-${agendamento.id}`}
       data-categoria={categoria}
       data-origem={agendamento.origem}
@@ -643,8 +655,8 @@ function BlocoDeAgendamento({
         doGoogle ? `, ${t("ocupado na agenda externa")}` : ""
       }`}
       className={cn(
-        "group absolute flex flex-col items-start overflow-hidden rounded-sm px-1.5 py-0.5 text-left",
-        "border border-border/60 transition-colors duration-fast ease-out",
+        "hc-bloco group absolute flex flex-col items-start overflow-hidden rounded-md px-1.5 py-0.5 text-left",
+        "border border-border/60",
         doGoogle ? "cursor-default" : "cursor-pointer hover:border-border-strong",
         // `grab` só quando remarcar é possível: o cursor é a única pista de que
         // o card se move, e prometê-la num card que não se move (ocupação do
@@ -674,17 +686,20 @@ function BlocoDeAgendamento({
       style={{
         top: pixelsDe(minutosDesdeOTopo(comeca, fuso)),
         height: Math.max(pixelsDe(duracao) - 2, 18),
+        ["--hc-alto" as string]: `${Math.max(pixelsDe(duracao) - 2, 18)}px`,
         // `calc` em vez de porcentagem crua para os 2px de respiro entre
         // colunas vizinhas não saírem da largura útil de cada bloco.
         left: `calc(${(coluna / colunas) * 100}% + 2px)`,
         width: `calc(${(1 / colunas) * 100}% - 4px)`,
-        background: doGoogle
+        ["--hc-cor" as string]: estilo?.cor ?? (doGoogle ? "var(--color-border-strong)" : corDaTrilha(trilha)),
+        background: estilo
+          ? fundoDaCategoria(estilo.cor)
+          : doGoogle
           ? // Hachura: diz "ocupado" sem fingir que é um agendamento nosso. A cor
             // é neutra de propósito — a agenda de fora não pertence a ninguém da
             // equipe, então não recebe trilha.
             "repeating-linear-gradient(135deg, var(--color-surface-elevated) 0 6px, var(--color-surface) 6px 12px)"
           : fundoDaTrilha(trilha),
-        opacity: doGoogle ? 0.75 : undefined,
       }}
     >
       <span
@@ -699,17 +714,26 @@ function BlocoDeAgendamento({
               : corDaTrilha(trilha),
         }}
       />
-      <span className="ml-1 flex w-full min-w-0 items-center gap-1 text-[11px] font-semibold leading-4 text-text">
-        {estilo ? (
+      <span className="ml-1 flex w-full min-w-0 items-start gap-1 pr-1 text-[11px] font-semibold leading-[13px] text-text">
+        {/* Dividindo a coluna com outro, o ícone cede o lugar ao título: a cor já
+            diz a categoria, e o nome dela segue no texto para leitor de tela. */}
+        {estilo && colunas === 1 ? (
           <estilo.Icone
             size={11}
             weight="bold"
             aria-hidden
-            className="shrink-0"
+            className="mt-px shrink-0"
             style={{ color: estilo.cor }}
           />
         ) : null}
-        <span className="truncate">{agendamento.titulo}</span>
+        {/* O título QUEBRA linha até onde o bloco alcança; passando o cursor o
+            bloco cresce e mostra o texto inteiro (`.hc-bloco`). */}
+        <span
+          className="hc-bloco-titulo min-w-0 break-words"
+          style={{ ["--hc-linhas" as string]: linhasDoTitulo }}
+        >
+          {agendamento.titulo}
+        </span>
         {categoria !== "padrao" ? <span className="sr-only"> · {rotulos[categoria]}</span> : null}
       </span>
       {duracao >= 45 && (
@@ -787,7 +811,7 @@ function ReguaDoAgora({ agora, fuso }: { agora: Date; fuso: string }) {
 function ColunaDeHoras() {
   return (
     <div className="w-12 shrink-0 select-none border-r border-border" aria-hidden>
-      <div className="h-8 border-b border-border" />
+      <div className="sticky top-0 z-20 h-12 border-b border-border bg-surface" />
       {HORAS.map((h) => (
         <div
           key={h}
@@ -972,20 +996,21 @@ function ColunaDeDia({
       className={cn(
         "relative min-w-0 flex-1 border-r border-border last:border-r-0",
         soNoDesktop && "max-md:hidden",
-        destacado && "bg-surface-elevated/40",
+        destacado && "bg-accent/5",
       )}
     >
       <div
         className={cn(
-          "sticky top-0 z-20 flex h-8 items-center justify-center gap-1.5 border-b border-border bg-surface px-2",
+          "sticky top-0 z-20 flex h-12 flex-col items-center justify-center border-b border-border bg-surface px-2",
+          ehHoje && "hc-dia-de-hoje",
         )}
       >
-        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+        <span className="truncate text-[10px] font-semibold uppercase leading-4 tracking-widest text-text-muted">
           {format(dia, "EEE", { locale: localeDaData }).replace(".", "")}
         </span>
         <span
           className={cn(
-            "flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] tabular-nums",
+            "flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-semibold tabular-nums",
             ehHoje ? "bg-accent text-accent-foreground font-semibold" : "text-text",
           )}
         >
@@ -1090,6 +1115,7 @@ function VisaoDeMes({
   agendamentos,
   fechamentos,
   pessoas,
+  onAbrirDia,
 }: {
   ancora: Date;
   agora: Date;
@@ -1097,6 +1123,7 @@ function VisaoDeMes({
   agendamentos: Agendamento[];
   fechamentos: FechamentoDaGrade[];
   pessoas: Pessoa[];
+  onAbrirDia?: (dia: Date) => void;
 }) {
   const t = useT();
   const localeDaData = useLocaleDeData();
@@ -1135,8 +1162,9 @@ function VisaoDeMes({
               key={d.toISOString()}
               data-testid={`celula-mes-${format(d, "yyyy-MM-dd")}`}
               className={cn(
-                "min-h-20 border-b border-r border-border p-1",
+                "min-h-28 min-w-0 border-b border-r border-border p-1 transition-colors duration-fast hover:bg-accent/5",
                 !doMes && "bg-surface-elevated/30",
+                chaveDoDia(d) === chaveDoDiaDoInstante(agora, fuso) && "bg-accent/10",
               )}
             >
               <div className="mb-1 flex items-center justify-between px-0.5">
@@ -1152,11 +1180,22 @@ function VisaoDeMes({
                 >
                   {format(d, "d")}
                 </span>
-                {doDia.length > 2 && (
-                  <span className="text-[10px] tabular-nums text-text-subtle">
-                    +{doDia.length - 2}
-                  </span>
-                )}
+                {doDia.length > ITENS_NO_MES &&
+                  (onAbrirDia ? (
+                    /* O "+N" era um texto morto: agora abre o dia inteiro. */
+                    <button
+                      type="button"
+                      data-testid={`abrir-dia-${chaveDoDia(d)}`}
+                      onClick={() => onAbrirDia(d)}
+                      className="rounded-full bg-accent-soft px-1.5 text-[10px] font-semibold tabular-nums leading-4 text-text hover:bg-accent hover:text-accent-foreground"
+                    >
+                      +{doDia.length - ITENS_NO_MES} {t("mais")}
+                    </button>
+                  ) : (
+                    <span className="text-[10px] tabular-nums text-text-subtle">
+                      +{doDia.length - ITENS_NO_MES}
+                    </span>
+                  ))}
               </div>
               <div className="space-y-0.5">
                 {/* O fechamento vem ANTES dos compromissos e não conta no "+N":
@@ -1177,7 +1216,7 @@ function VisaoDeMes({
                     </div>,
                   ];
                 })}
-                {doDia.slice(0, 2).map((c) => {
+                {doDia.slice(0, ITENS_NO_MES).map((c) => {
                   const trilha = pessoas.find((p) => p.id === c.responsavelId)?.trilha ?? 1;
                   const categoria = categoriaVisual(c.titulo, c.corDoGoogle);
                   const estilo = categoria === "padrao" ? null : ESTILO_DA_CATEGORIA[categoria];
@@ -1198,26 +1237,31 @@ function VisaoDeMes({
                       // AFIRMA, e um seletor que repete a asserção não prova
                       // nada.
                       data-origem={c.origem}
-                      className="flex items-center gap-1 rounded-sm px-1 py-0.5"
-                      style={{ background: fundoDaTrilha(trilha, 14) }}
+                      title={`${rotuloHora(new Date(c.comeca), fuso)} ${c.titulo}`}
+                      className="hc-chip flex items-start gap-1 rounded-md px-1 py-0.5"
+                      style={{
+                        ["--hc-cor" as string]: estilo?.cor ?? corDaTrilha(trilha),
+                        background: estilo ? fundoDaCategoria(estilo.cor) : fundoDaTrilha(trilha, 14),
+                      }}
                     >
                       {estilo ? (
                         <estilo.Icone
                           size={10}
                           weight="bold"
                           aria-hidden
-                          className="shrink-0"
+                          className="mt-0.5 shrink-0"
                           style={{ color: estilo.cor }}
                         />
                       ) : (
                         <span
                           aria-hidden
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full"
                           style={{ backgroundColor: corDaTrilha(trilha) }}
                         />
                       )}
-                      <span className="truncate text-[10px] leading-4 text-text">
-                        {rotuloHora(new Date(c.comeca), fuso)} {c.titulo}
+                      <span className="line-clamp-2 min-w-0 break-words text-[10px] leading-3 text-text">
+                        <span className="font-semibold tabular-nums">{rotuloHora(new Date(c.comeca), fuso)}</span>{" "}
+                        {c.titulo}
                       </span>
                     </div>
                   );
@@ -1240,6 +1284,7 @@ export function GradeDaAgenda({
   agendamentos,
   fechamentos = [],
   onAbrirAgendamento,
+  onAbrirDia,
   interacao,
   className,
 }: {
@@ -1271,6 +1316,8 @@ export function GradeDaAgenda({
    */
   fechamentos?: FechamentoDaGrade[];
   onAbrirAgendamento?: (id: string) => void;
+  /** Do mês para o dia: é o que o "+N" da célula abre. Ausente = só o número. */
+  onAbrirDia?: (dia: Date) => void;
   /** Ausente = grade só de leitura, como a vitrine a monta. Ver `InteracaoDaGrade`. */
   interacao?: InteracaoDaGrade;
   className?: string;
@@ -1759,7 +1806,9 @@ export function GradeDaAgenda({
       data-testid="grade-da-agenda"
       data-visao={visao}
       className={cn(
-        "flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface",
+        // `isolate`: o cabeçalho dos dias é `sticky z-20` e, sem contexto próprio,
+        // passava POR CIMA da barra do topo ao rolar a página.
+        "hc-panel isolate flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface",
         className,
       )}
     >
@@ -1777,6 +1826,7 @@ export function GradeDaAgenda({
           agendamentos={agendamentos}
           fechamentos={fechamentos}
           pessoas={pessoas}
+          onAbrirDia={onAbrirDia}
         />
       ) : (
         // A rolagem mora AQUI dentro, e não na página: `html, body` têm

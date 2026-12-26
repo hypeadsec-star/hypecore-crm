@@ -71,7 +71,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+    <div className="hc-panel overflow-hidden rounded-xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <Button
           variant="ghost"
@@ -117,7 +117,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
             <div
               key={chave}
               className={cn(
-                "flex min-h-[104px] flex-col gap-1 p-1.5",
+                "flex min-h-[128px] min-w-0 flex-col gap-1 p-1.5",
                 chave === diaDeHoje && "bg-primary/5",
                 podeEditar && "cursor-pointer transition-colors hover:bg-muted/30",
               )}
@@ -144,7 +144,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
                     aoAbrirTarefa(tarefa);
                   }}
                   className={cn(
-                    "w-full truncate rounded-md px-1.5 py-0.5 text-left text-[10px] font-medium",
+                    "w-full rounded-md px-1.5 py-1 text-left text-[11px] font-medium leading-[13px]",
                     estaEncerrada(tarefa)
                       ? "bg-muted text-muted-foreground line-through"
                       : estaAtrasada(tarefa)
@@ -152,7 +152,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
                         : "bg-primary/10 text-primary",
                   )}
                 >
-                  {tarefa.title}
+                  <span className="line-clamp-2 break-words">{tarefa.title}</span>
                 </button>
               ))}
 

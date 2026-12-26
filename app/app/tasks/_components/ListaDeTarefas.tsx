@@ -44,6 +44,8 @@ interface Props {
    * inbox e a do dossiê não pedem setores a ninguém.
    */
   setores?: ReadonlyMap<string, Sector>;
+  /** O que dizer quando a lista está vazia por causa de um filtro da tela. */
+  vazio?: string;
 }
 
 function Linha({
@@ -126,7 +128,13 @@ function Linha({
           {tarefa.title}
         </p>
         {tarefa.description ? (
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{tarefa.description}</p>
+          // Duas linhas em repouso e o texto inteiro ao passar o cursor ou focar.
+          <p
+            className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground group-focus-within:line-clamp-none group-hover:line-clamp-none"
+            title={tarefa.description}
+          >
+            {tarefa.description}
+          </p>
         ) : null}
 
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
@@ -154,8 +162,8 @@ function Linha({
               estiloUrgencia.textoPrazo,
             )}
           >
-            {estiloUrgencia.icone ? (
-              <span aria-hidden>{estiloUrgencia.icone}</span>
+            {estiloUrgencia.Icone ? (
+              <estiloUrgencia.Icone size={13} weight="bold" aria-hidden />
             ) : null}
             {tarefa.due_date
               ? new Date(tarefa.due_date).toLocaleString(tag, {
@@ -241,6 +249,7 @@ export function ListaDeTarefas({
   aoApagar,
   mostrarNegocio = true,
   setores = SEM_SETOR,
+  vazio,
 }: Props) {
   const t = useT();
   const usuario = useUser();
@@ -271,7 +280,7 @@ export function ListaDeTarefas({
       <div className="rounded-xl border border-dashed p-10 text-center">
         <p className="text-sm font-medium">{t("Nenhuma tarefa por aqui")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("Enquanto isto estiver vazio, o que foi combinado vive só na memória de alguém.")}
+          {vazio ?? t("Enquanto isto estiver vazio, o que foi combinado vive só na memória de alguém.")}
         </p>
       </div>
     );

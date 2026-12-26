@@ -14,7 +14,19 @@ import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 
 import { GadgetCard, GadgetCarregando, GadgetVazio, MiniNumero } from "./GadgetBase";
+import { SeloDoCanal } from "./SeloDaRede";
 import { useAgentesDeIA, useAvisosDoAgente, useContagensDoInbox } from "./useDadosDosGadgets";
+
+/** A lista de agentes não traz o canal; o nome ("Sofía · Instagram") costuma dizer. Sem pista, WhatsApp. */
+function canalPeloNome(nome: string): string {
+  const n = nome.toLowerCase();
+  if (n.includes("instagram")) return "instagram";
+  if (n.includes("facebook") || n.includes("messenger")) return "messenger";
+  if (n.includes("tiktok")) return "tiktok";
+  if (n.includes("telegram")) return "telegram";
+  if (/\bweb\b|site|sitio/.test(n)) return "webchat";
+  return "whatsapp";
+}
 
 export function GadgetAgente() {
   const t = useT();
@@ -34,15 +46,18 @@ export function GadgetAgente() {
         ? "ativo"
         : "rascunho";
 
+  // Com mais de um agente, o cartão mostra todos: antes aparecia só o primeiro.
+  const varios = ativos.length > 1;
+
   return (
     <GadgetCard
-      titulo={agente?.name ?? t("Agente de IA")}
+      titulo={varios ? t("Agentes de IA") : (agente?.name ?? t("Agente de IA"))}
       icone={Robot}
-      subtitulo={agente ? t("Agente de IA") : undefined}
+      subtitulo={varios ? t("Quem atende em cada canal") : agente ? t("Agente de IA") : undefined}
       href="/app/ai"
       rotuloDoLink={t("Abrir IA")}
       acao={
-        estado ? (
+        estado && !varios ? (
           <span
             className={cn(
               "rounded-full px-2 py-0.5 text-[11px] font-semibold",
@@ -77,6 +92,26 @@ export function GadgetAgente() {
               rotulo={t("Avisos que pedem gente")}
             />
           </div>
+          {varios && (
+            <ul className="flex flex-col gap-2">
+              {ativos.slice(0, 5).map((a) => (
+                <li key={a.id} className="flex items-center gap-2.5 text-sm">
+                  <SeloDoCanal canal={canalPeloNome(a.name)} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{a.name}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                      a.published_version_id && !a.paused_at
+                        ? "bg-success-bg text-success-fg"
+                        : "bg-surface-elevated text-muted-foreground",
+                    )}
+                  >
+                    {a.paused_at ? t("Pausado") : a.published_version_id ? t("Ativo") : t("Rascunho")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="text-xs text-muted-foreground">
             {t("Os avisos são onde o agente pede ajuda: abra a Central para resolvê-los.")}
           </p>

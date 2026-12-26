@@ -11,9 +11,15 @@
  */
 
 import type { BotContext } from "@/lib/ai/types";
+import { nombreDePila } from "@/lib/contacts/nombre-de-pila";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
 
 const PLACEHOLDER_RX = /\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g;
+
+/** Só o nome que é de gente entra no prompt: "Pizzería Don Luis" não é tratamento. */
+function nomeDeTratamento(nome: string | null): string | null {
+  return nombreDePila(nome).certeza === "persona" ? nome : null;
+}
 
 function asString(v: unknown): string {
   if (v === null || v === undefined) return "";
@@ -63,7 +69,7 @@ export function renderSystemPrompt(template: string, ctx: BotContext): string {
 
   const scope: Record<string, unknown> = {
     vocabulary,
-    contact_name: nomeDoContato(ctx.contact) ?? "cliente",
+    contact_name: nomeDeTratamento(nomeDoContato(ctx.contact)) ?? "cliente",
     contact_locale: ctx.contact.locale ?? "pt-BR",
     recent_messages: formatRecentMessages(ctx),
     retrieved_chunks: formatRetrievedChunks(ctx),

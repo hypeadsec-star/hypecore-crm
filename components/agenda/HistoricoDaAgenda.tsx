@@ -193,7 +193,7 @@ export function HistoricoDaAgenda({
 
       <div className="mt-3 min-h-0 flex-1 overflow-auto rounded-lg border border-border bg-surface">
         {daAba.length === 0 ? (
-          <p data-testid="historico-vazio" className="p-8 text-center text-sm text-text-muted">
+          <p data-testid="historico-vazio" className="px-4 py-5 text-center text-sm text-text-muted">
             {aba === "proximos" && t("Nada marcado daqui para a frente.")}
             {aba === "aguardando" && t("Ninguém esperando confirmação.")}
             {aba === "passados" && t("Ainda não há atendimentos concluídos.")}

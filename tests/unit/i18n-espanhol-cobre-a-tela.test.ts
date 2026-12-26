@@ -959,6 +959,13 @@ const COMO_CONSERTAR_DADO_DE_OPERADOR =
  */
 const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: string }[] = [
   {
+    arquivo: "lib/api/wrappers.ts",
+    expressao: "message",
+    motivo:
+      "a mensagem de erro que a própria rota escreveu, traduzida num lugar só (`fail()`); não é dado digitado, " +
+      "e `tests/unit/errores-de-la-api.test.ts` cobra que todo literal passado a `fail()` tenha espanhol",
+  },
+  {
     arquivo: "app/api/v1/external-db/_falha.ts",
     expressao: "texto",
     motivo:

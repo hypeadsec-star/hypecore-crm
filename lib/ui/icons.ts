@@ -108,6 +108,9 @@ export {
   ChatCircle,
   WhatsappLogo,
   InstagramLogo,
+  FacebookLogo,
+  LinkedinLogo,
+  MetaLogo,
   MessengerLogo,
   TelegramLogo,
   TiktokLogo,
@@ -178,4 +181,10 @@ export {
   // erro de compilação na primeira tela que precisasse dos dois.
   ShoppingCart,
   LinkSimple as LinkIcon,
+  // HYPECORE 0.4.7 — menu pessoal da barra lateral: fixar, mover e personalizar.
+  PushPin,
+  PushPinSlash,
+  ArrowUp,
+  ArrowDown,
+  SlidersHorizontal,
 } from "@phosphor-icons/react/dist/ssr";

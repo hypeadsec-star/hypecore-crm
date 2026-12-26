@@ -14412,6 +14412,7 @@ export type Database = {
           interface_settings: NonNullable<Json>;
           invited_at: string | null;
           invited_by: string | null;
+          menu_pessoal: Json | null;
           organization_id: string;
           provisional_until_handover: boolean;
           revoked_at: string | null;
@@ -14432,6 +14433,7 @@ export type Database = {
           interface_settings?: NonNullable<Json>;
           invited_at?: string | null;
           invited_by?: string | null;
+          menu_pessoal?: Json | null;
           organization_id: string;
           provisional_until_handover?: boolean;
           revoked_at?: string | null;
@@ -14449,6 +14451,7 @@ export type Database = {
           interface_settings?: NonNullable<Json>;
           invited_at?: string | null;
           invited_by?: string | null;
+          menu_pessoal?: Json | null;
           organization_id?: string;
           provisional_until_handover?: boolean;
           revoked_at?: string | null;

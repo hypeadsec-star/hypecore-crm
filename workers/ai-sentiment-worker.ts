@@ -54,7 +54,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { aConversaAgora, perguntarOsPedidosDoCliente } from "@/workers/ai-sentiment-worker.pedidos";
 
 const SENTIMENT_MODEL = DEFAULT_CLASSIFIER_MODEL; // "anthropic/claude-haiku-4-5"
-const CLASSIFY_TIMEOUT_MS = 5_000;
+const CLASSIFY_TIMEOUT_MS = 12_000;
 
 // As descrições NÃO são decoração: viram o JSON Schema da ferramenta que o
 // provider manda ao modelo. Sem elas o `.max(100)` existia só no validador — o
@@ -683,7 +683,11 @@ async function classificarComLlm(
       // daí o "No object generated: response did not match schema", que
       // parecia erro de esquema e era truncamento. Pico observado: 146 sem
       // as descrições, 84 com elas. 256 dá folga sem virar cheque em branco.
-      maxOutputTokens: 256,
+      // HYPECORE 0.4.7: el modelo predeterminado (Gemini 3.5 Flash) piensa antes de
+      // responder y ese razonamiento gasta el MISMO tope. Con 256, 4 de 12
+      // lecturas llegaban cortadas («could not parse the response»). Es un tope, no
+      // un consumo: se paga lo que el modelo usa.
+      maxOutputTokens: 2048,
       abortSignal: abortController.signal,
     });
     const usage = generated.usage as

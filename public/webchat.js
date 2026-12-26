@@ -189,7 +189,7 @@
 
     // Iframe: a janela do chat. Começa escondido e só ganha tamanho ao abrir.
     var iframe = document.createElement("iframe");
-    iframe.title = "Chat de atendimento";
+    iframe.title = "Chat de atención";
     iframe.setAttribute("src", origem + "/chat/" + chave);
     iframe.setAttribute("allow", "");
     iframe.setAttribute("loading", "lazy");
@@ -330,7 +330,7 @@
     function atualizar() {
       iframe.style.display = aberto || formato === "embutido" ? "block" : "none";
       bolha.setAttribute("aria-expanded", aberto ? "true" : "false");
-      bolha.setAttribute("aria-label", aberto ? "Fechar chat" : "Abrir chat");
+      bolha.setAttribute("aria-label", aberto ? "Cerrar chat" : "Abrir chat");
       badge.textContent = String(naoLidas);
       badge.style.display = !aberto && formato !== "embutido" && naoLidas > 0 ? "block" : "none";
       aplicarTamanho();

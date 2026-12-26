@@ -13,7 +13,7 @@
 
 /* Os avisos que a própria página também mostra quando está aberta (mesma tag). */
 const PREFIXOS_COM_AVISO_LOCAL = ["msg", "lead-assigned", "lead-won", "lead-lost", "mention"];
-const PADRAO = { title: "Nova mensagem", body: "", tag: "msg", href: "/app/inbox", icon: "" };
+const PADRAO = { title: "Mensaje nuevo", body: "", tag: "msg", href: "/app/inbox", icon: "" };
 
 function janelaDoApp(cliente) {
   try {
@@ -174,9 +174,9 @@ self.addEventListener("notificationclick", (event) => {
  */
 const TEXTOS_OFFLINE = {
   pt: {
-    titulo: "Sem conexão",
-    texto: "Não foi possível abrir agora. Confira a internet e toque em Tentar de novo.",
-    botao: "Tentar de novo",
+    titulo: "Sin conexión",
+    texto: "No se pudo abrir ahora. Revisa el internet y toca Intentar de nuevo.",
+    botao: "Intentar de nuevo",
   },
   es: {
     titulo: "Sin conexión",

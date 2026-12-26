@@ -34,6 +34,7 @@ import {
   type PapelMinimoDeMfa,
 } from "@/lib/auth/politica-mfa";
 import { idiomaDaInterface } from "@/lib/i18n/idiomas";
+import { lerMenuPessoal } from "@/lib/navigation/menu-pessoal";
 import { STATUS_OPERANTE, ehOperante } from "@/lib/organizacao/operante";
 import type { AuthUser, Role, UserOrgMembership, ActiveOrg } from "./types";
 
@@ -41,6 +42,8 @@ const ACTIVE_ORG_COOKIE = "active_org";
 
 interface RawMembershipRow {
   interface_settings?: unknown;
+  /** HYPECORE 0.4.7: a barra lateral arrumada por esta pessoa nesta empresa (migration 9522). */
+  menu_pessoal?: unknown;
   organization_id: string;
   role: string;
   /** #3876: senha definida por quem administra, ainda não trocada. */
@@ -231,7 +234,7 @@ async function lerPermissoes(
           // issue #1341 acabou de engordar), e o alias traz só as portas da EMPRESA.
           // `timezone` veio do main (fuso da organização nas listas, #1290) e convive
           // com o alias: um embed por relação, sem renomear o que já existia.
-          "organization_id, role, interface_settings, senha_provisoria, accepted_at, organizations!user_organizations_organization_id_fkey(display_name, locale, timezone, currency, country, status, suspended_kind), interface_da_empresa:organizations!user_organizations_organization_id_fkey(interface_settings)",
+          "organization_id, role, interface_settings, menu_pessoal, senha_provisoria, accepted_at, organizations!user_organizations_organization_id_fkey(display_name, locale, timezone, currency, country, status, suspended_kind), interface_da_empresa:organizations!user_organizations_organization_id_fkey(interface_settings)",
         )
         .eq("user_id", userId)
         .is("revoked_at", null)
@@ -290,6 +293,7 @@ async function lerPermissoes(
       // portas da instalação, o vínculo escolhe menos dentro dele. Até aqui o
       // vínculo decidia sozinho, então a escolha da empresa não existia.
       interface_settings: combinarInterfaces(empresa?.interface_settings, row.interface_settings),
+      menu_pessoal: lerMenuPessoal(row.menu_pessoal),
       locale: org?.locale ?? null,
       timezone: org?.timezone ?? null,
       currency: org?.currency ?? null,
@@ -571,6 +575,7 @@ export const orgAtivaSemPortao = cache(async (authUser: AuthUser): Promise<Activ
     name: ativo.organization_name,
     role: ativo.role,
     interface_settings: ativo.interface_settings,
+    ...(ativo.menu_pessoal ? { menu_pessoal: ativo.menu_pessoal } : {}),
     timezone: ativo.timezone ?? null,
     currency: ativo.currency ?? null,
     country: ativo.country ?? null,

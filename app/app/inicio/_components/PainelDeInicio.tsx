@@ -28,13 +28,14 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
-import { type IdDeGadget, momentoDoDia } from "@/lib/inicio/gadgets";
+import { custoPorLead, dinheiroCompacto, type IdDeGadget, momentoDoDia, somarCampanhas } from "@/lib/inicio/gadgets";
 import type { PainelDoInicio } from "@/lib/inicio/painel";
 import { PERIODOS_DO_INICIO } from "@/lib/inicio/painel";
 import { NAV_DESTINATIONS } from "@/lib/navigation/registry";
 import { cn } from "@/lib/utils";
 
 import { GradeDeGadgets } from "./gadgets/GradeDeGadgets";
+import { useLeituraRest } from "./gadgets/useDadosDosGadgets";
 
 export interface PortaDoMapa {
   href: string;
@@ -301,11 +302,33 @@ function CartaoDeNumero({
 }
 
 /**
- * Costo por lead. O gasto mora na plataforma de anúncios e é lido AO VIVO na
- * tela de Campanhas; aqui o cartão leva até lá — ou convida a conectar.
+ * Costo por lead: el gasto de Meta en el período entre los leads que llegaron
+ * desde un anuncio de Meta. Los orgánicos no entran: abaratarían el número.
  */
-function CartaoDeCusto({ conectada }: { conectada: boolean }) {
+function CartaoDeCusto({
+  conectada,
+  dias,
+  leads,
+  tag,
+}: {
+  conectada: boolean;
+  dias: number;
+  leads: number;
+  tag: string;
+}) {
   const t = useT();
+  const leitura = useLeituraRest("meta", conectada, dias);
+  const gasto = leitura.linhas ? somarCampanhas(leitura.linhas).gasto : null;
+  const custo = custoPorLead(gasto, leads);
+  const legenda = !conectada
+    ? t("Conecte o Meta Ads para ver")
+    : leitura.carregando
+      ? t("Lendo o gasto…")
+      : gasto === null
+        ? t("Não consegui ler o gasto agora")
+        : leads === 0
+          ? t("Sem leads de anúncio no período")
+          : `${dinheiroCompacto(gasto, leitura.moeda, tag)} · ${t("gasto da Meta entre {n} leads de anúncio").replace("{n}", String(leads))}`;
   return (
     <Link
       href={conectada ? "/app/ads/meta" : "/app/settings/meta-ads"}
@@ -322,11 +345,16 @@ function CartaoDeCusto({ conectada }: { conectada: boolean }) {
           <Quadradinho icone={CurrencyDollar} fundo={MARCA.lima} cor="#0a0a0a" pequeno />
         </span>
       </span>
-      <span className="text-[32px] leading-none font-bold tracking-tight text-muted-foreground md:text-4xl">
-        —
+      <span
+        className={cn(
+          "text-[32px] leading-none font-bold tracking-tight md:text-4xl",
+          custo === null && "text-muted-foreground",
+        )}
+      >
+        {dinheiroCompacto(custo, leitura.moeda, tag)}
       </span>
       <span className="text-xs font-medium text-accent group-hover:underline">
-        {conectada ? t("Gasto lido ao vivo em Campanhas") : t("Conecte o Meta Ads para ver")}
+        {legenda}
       </span>
     </Link>
   );
@@ -511,7 +539,14 @@ export function PainelDeInicio({
             </Aparece>
             <Aparece ordem={2}>
               {anuncios ? (
-                <CartaoDeCusto conectada={anuncios.metaConectada} />
+                <CartaoDeCusto
+                  conectada={anuncios.metaConectada}
+                  dias={painel.periodo}
+                  leads={painel.origens
+                    .filter((o) => /^(meta|facebook|instagram)/i.test(o.plataforma ?? ""))
+                    .reduce((n, o) => n + o.contatos, 0)}
+                  tag={tag}
+                />
               ) : (
                 <CartaoDeNumero
                   titulo={t("Conversas")}

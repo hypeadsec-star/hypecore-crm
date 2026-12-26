@@ -36,7 +36,7 @@ const PESSOAS: Pessoa[] = [
 ];
 
 /** Altura de uma hora na grade e a primeira hora desenhada — a régua do ponteiro. */
-const PX_POR_HORA = 48;
+const PX_POR_HORA = 64;
 const PRIMEIRA_HORA = 7;
 
 /** O Y (relativo ao topo do corpo do dia) de uma hora de parede. */
@@ -235,7 +235,7 @@ describe("puxar a borda de baixo (mouse)", () => {
     const rolagem = screen.getByTestId("grade-da-agenda").querySelector<HTMLElement>(".overflow-auto")!;
     const alca = screen.getByTestId("alca-duracao-a1");
     fireEvent.pointerDown(alca, { button: 0, pointerId: 1, pointerType: "mouse", clientX: 10, clientY: y("14:30") });
-    rolagem.scrollTop = 48; // uma hora de grade
+    rolagem.scrollTop = 64; // uma hora de grade
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 10, clientY: y("14:30") + 4 });
     expect(screen.getByTestId("fantasma-da-duracao")).toHaveTextContent("14:00–15:30 · 90 min");
   });

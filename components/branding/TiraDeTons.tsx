@@ -40,6 +40,7 @@
  * controle que o explica.
  */
 
+import { useT } from "@/hooks/i18n/useT";
 import { melhorFrenteSobre } from "@/lib/branding/contraste";
 
 /**
@@ -68,6 +69,7 @@ interface Props {
 }
 
 export function TiraDeTons({ tons, legenda }: Props) {
+  const t = useT();
   // Uma tira por ESCALA distinta, na ordem em que a legenda as apresenta. Com uma
   // escala só — o caso comum, e o único quando não há segunda cor — sai uma tira.
   const escalas: (readonly string[])[] = [];
@@ -92,8 +94,9 @@ export function TiraDeTons({ tons, legenda }: Props) {
             key={`escala-${e}`}
             role="img"
             aria-label={
-              `Escala de ${escala.length} tons gerada a partir da sua cor, do mais claro ao mais ` +
-              `escuro. Os tons em uso estão descritos na lista abaixo.`
+              t(
+                "Escala de {n} tons gerada a partir da sua cor, do mais claro ao mais escuro. Os tons em uso estão descritos na lista abaixo.",
+              ).replace("{n}", String(escala.length))
             }
             className="flex overflow-hidden rounded-md border border-border"
           >

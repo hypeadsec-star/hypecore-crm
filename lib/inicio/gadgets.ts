@@ -152,6 +152,11 @@ function somarPresentes(valores: ReadonlyArray<number | null | undefined>): numb
   return achou ? soma : null;
 }
 
+/** Os cliques de volta a partir do CTR (%) — inteiro, porque clique é contagem. */
+export function cliquesPeloCtr(impressoes: number | null, ctr: number | null): number | null {
+  return impressoes === null || ctr === null ? null : Math.round((impressoes * ctr) / 100);
+}
+
 /** Soma as campanhas de UMA plataforma; coluna sem nenhum valor medido fica `null`. */
 export function somarCampanhas(linhas: readonly LinhaBrutaDeAnuncio[]): TotaisDeAnuncio {
   return {

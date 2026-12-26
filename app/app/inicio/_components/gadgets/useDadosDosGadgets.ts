@@ -22,6 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { carregarMidiaGoogle, listarContasMidiaGoogle } from "@/app/app/ads/google/actions";
 import { apiClient } from "@/lib/api/client";
 import {
+  cliquesPeloCtr,
   type LinhaBrutaDeAnuncio,
   type PlataformaDoGadget,
   type TarefaDoGadget,
@@ -91,8 +92,9 @@ export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habil
   const linhas: LinhaBrutaDeAnuncio[] | null = campanhas.data
     ? campanhas.data.data.campanhas.map((c) =>
         "resultado" in c
-          ? // Meta: sem total de cliques no formato da casa — fica ausente ("—"), não zero.
-            { gasto: c.gasto, impressoes: c.impressoes, cliques: null, resultados: c.resultado.valor }
+          ? // Meta não manda o total de cliques, mas manda o CTR sobre as impressões (cliques
+            // ÷ impressões × 100): a conta de volta dá o total. Sem CTR, fica ausente ("—").
+            { gasto: c.gasto, impressoes: c.impressoes, cliques: cliquesPeloCtr(c.impressoes, c.ctr), resultados: c.resultado.valor }
           : { gasto: c.gasto, impressoes: c.impressoes, cliques: c.cliques, resultados: c.resultados },
       )
     : null;

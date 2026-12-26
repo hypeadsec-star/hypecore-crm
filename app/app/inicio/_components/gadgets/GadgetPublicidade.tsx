@@ -20,6 +20,7 @@ import {
 } from "@/lib/inicio/gadgets";
 
 import { BarraHorizontal, GadgetCard, GadgetCarregando, GadgetVazio, NumeroQueCuenta, ehSemConexao } from "./GadgetBase";
+import { SeloDaRede } from "./SeloDaRede";
 import { SemConexaoGoogle, useLeituraGoogle, useLeituraRest, type LeituraDePlataforma } from "./useDadosDosGadgets";
 
 const TELA: Record<PlataformaDoGadget, string> = {
@@ -107,7 +108,10 @@ export function GadgetPublicidade({ podeConectar }: { podeConectar: boolean }) {
               if (naoConectada(l)) {
                 return (
                   <li key={p} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium text-muted-foreground">{NOME[p]}</span>
+                    <span className="flex items-center gap-2.5 font-medium text-muted-foreground">
+                      <SeloDaRede rede={p} apagado />
+                      {NOME[p]}
+                    </span>
                     {podeConectar ? (
                       <Link href={CONEXAO[p]} className="text-xs font-medium text-accent hover:underline">
                         {t("Conectar")}
@@ -124,8 +128,11 @@ export function GadgetPublicidade({ podeConectar }: { podeConectar: boolean }) {
                     href={TELA[p]}
                     className="group flex flex-col gap-1.5 rounded-lg transition-colors hover:bg-surface-elevated/60"
                   >
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-medium">{NOME[p]}</span>
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2.5 text-sm font-medium">
+                        <SeloDaRede rede={p} />
+                        {NOME[p]}
+                      </span>
                       <span className="text-sm font-semibold tabular-nums">
                         {l.carregando
                           ? "…"

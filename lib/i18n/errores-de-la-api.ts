@@ -427,6 +427,11 @@ export const ERRORES_DE_LA_API = {
   "Dados inválidos.": { es: "Datos no válidos." },
   "Assinatura inválida.": { es: "Firma no válida." },
   "Aviso inválido.": { es: "Aviso no válido." },
+  // Inicio (0.4.8)
+  "Agentes de IA": { es: "Agentes de IA" },
+  "Quem atende em cada canal": { es: "Quién atiende en cada canal" },
+  "seguidores": { es: "seguidores" },
+  "alcance": { es: "alcance" },
   // Agenda y tareas (0.4.8)
   "Importantes": { es: "Importantes" },
   "Filtrar as tarefas": { es: "Filtrar las tareas" },

@@ -15,6 +15,7 @@ import { moldarCanais } from "@/lib/inicio/gadgets";
 import type { CanalDaSemana } from "@/lib/inicio/painel";
 
 import { BarraHorizontal, GadgetCard, GadgetCarregando, GadgetVazio, MiniNumero } from "./GadgetBase";
+import { SeloDoCanal } from "./SeloDaRede";
 import { useContagensDoInbox } from "./useDadosDosGadgets";
 
 export function GadgetConversas({ esperando, canais }: { esperando: number; canais: CanalDaSemana[] }) {
@@ -64,12 +65,15 @@ export function GadgetConversas({ esperando, canais }: { esperando: number; cana
           ) : (
             <ul className="flex flex-col gap-2">
               {barras.map((b) => (
-                <li key={b.id} className="flex flex-col gap-1">
+                <li key={b.id} className="flex items-center gap-2.5">
+                  <SeloDoCanal canal={b.id === "sem-canal" ? null : b.id} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-baseline justify-between gap-3 text-xs">
                     <span className="truncate">{b.rotulo}</span>
                     <span className="font-semibold tabular-nums">{b.quantidade.toLocaleString(tag)}</span>
                   </span>
                   <BarraHorizontal largura={b.largura} alturaClasse="h-1.5" />
+                  </span>
                 </li>
               ))}
             </ul>

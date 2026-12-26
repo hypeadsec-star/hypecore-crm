@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  cliquesPeloCtr,
   IDS_DE_GADGET,
   alternarOculto,
   gadgetsDoPapel,
@@ -232,5 +233,13 @@ describe("costo por lead", () => {
   });
   it("el período de 30 días termina ayer y tiene 30 días", () => {
     expect(ultimosDias(30, new Date("2026-12-25T15:00:00Z"))).toEqual({ de: "2026-11-25", ate: "2026-12-24" });
+  });
+});
+
+describe("cliquesPeloCtr", () => {
+  it("recupera a contagem inteira e respeita o ausente", () => {
+    expect(cliquesPeloCtr(1900, 2.105263)).toBe(40);
+    expect(cliquesPeloCtr(1900, null)).toBeNull();
+    expect(cliquesPeloCtr(null, 2)).toBeNull();
   });
 });

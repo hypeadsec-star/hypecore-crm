@@ -29,7 +29,7 @@ export function ResumoDoNegocio({ lead, itens }: { lead: Lead; itens: TimelineIt
           <h3 className="text-xs font-medium text-text-muted">
             {t("O que o cliente quer e o que falta")}
           </h3>
-          <p className="mt-1 text-sm leading-5 text-text">{t(nota)}</p>
+          <p className="mt-1 text-sm leading-5 text-text">{nota}</p>
         </div>
       )}
       {etiquetas.length > 0 && (

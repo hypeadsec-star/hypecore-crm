@@ -87,3 +87,52 @@ describe("carregarResumoParaAEquipe — o nome do funil", () => {
     },
   );
 });
+
+describe("HYPECORE 0.5.1 — o atalho do aviso abre a conversa", () => {
+  const base = { organizationId: ORG, regra: "Diagnóstico" };
+  const lead = { id: LEAD, value_cents: null, currency: "USD", pipeline_id: null, contact_id: "c1" };
+
+  function admin(conversa: string | null, vistos: Array<[string, unknown]> = []) {
+    const consulta = (tabela: string) => {
+      const q = {
+        select: () => q,
+        order: () => q,
+        limit: () => q,
+        eq: (coluna: string, valor: unknown) => {
+          if (tabela === "conversations") vistos.push([coluna, valor]);
+          return q;
+        },
+        maybeSingle: async () => ({
+          data: tabela === "conversations" && conversa ? { id: conversa } : null,
+          error: null,
+        }),
+      };
+      return q;
+    };
+    return { from: consulta, rpc: async () => ({ data: [], error: null }) } as never;
+  }
+
+  it("a conversa do evento vence", async () => {
+    const texto = await carregarResumoParaAEquipe({
+      ...base,
+      admin: admin("outra"),
+      contexto: { lead, event: { conversation_id: "do-evento" } },
+    });
+    expect(texto).toContain("Abrir conversa: https://crm.acme.com.br/app/inbox?id=do-evento");
+  });
+
+  it("sem conversa no evento, a do contato, na mesma organização", async () => {
+    const vistos: Array<[string, unknown]> = [];
+    const texto = await carregarResumoParaAEquipe({ ...base, admin: admin("v1", vistos), contexto: { lead } });
+    expect(texto).toContain("/app/inbox?id=v1");
+    expect(vistos).toEqual([
+      ["organization_id", ORG],
+      ["contact_id", "c1"],
+    ]);
+  });
+
+  it("sem conversa nenhuma, continua a ficha do negócio", async () => {
+    const texto = await carregarResumoParaAEquipe({ ...base, admin: admin(null), contexto: { lead } });
+    expect(texto).toContain(`Abrir negócio: https://crm.acme.com.br/app/leads/${LEAD}`);
+  });
+});

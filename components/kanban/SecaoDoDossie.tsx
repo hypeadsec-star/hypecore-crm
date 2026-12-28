@@ -102,6 +102,31 @@ export function useSecoesRecolhidas(): SecoesRecolhiveis {
   return { fechadas, alternar, abrir };
 }
 
+/** HYPECORE 0.5.1: "Mais opções" da gaveta. Fechada até a pessoa abrir; lembrada por navegador. */
+export const CHAVE_MAIS_OPCOES = "dossie:mais-opcoes";
+
+export function useMaisOpcoes(): { mais: boolean; alternarMais: () => void } {
+  const [mais, setMais] = useState(false);
+  useEffect(() => {
+    try {
+      setMais(window.localStorage.getItem(CHAVE_MAIS_OPCOES) === "1");
+    } catch {
+      // Storage bloqueado: fica fechada, que é o padrão.
+    }
+  }, []);
+  const alternarMais = useCallback(() => {
+    setMais((antes) => {
+      try {
+        window.localStorage.setItem(CHAVE_MAIS_OPCOES, antes ? "0" : "1");
+      } catch {
+        // Vale só nesta sessão.
+      }
+      return !antes;
+    });
+  }, []);
+  return { mais, alternarMais };
+}
+
 interface Props {
   id: IdDeSecao;
   /**

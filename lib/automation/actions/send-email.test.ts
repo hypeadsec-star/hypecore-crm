@@ -717,8 +717,8 @@ describe("send_email — a variável {{resumo}} (#2642)", () => {
     expect(pedido.subject).toBe("Negócio ganho: Lua de mel");
     // Nada de marcação sobrando no que sai.
     expect(JSON.stringify(pedido)).not.toContain("{{");
-    // As duas leituras do resumo aconteceram, e só elas: o checkpoint nem é lido.
-    expect([...new Set(leitura.lidas)].sort()).toEqual(["crm_lead_scores", "organizations"]);
+    // Só estas leituras: o checkpoint nem é lido. `conversations` (0.5.1) dá o id do atalho.
+    expect([...new Set(leitura.lidas)].sort()).toEqual(["conversations", "crm_lead_scores", "organizations"]);
   });
 
   it("modelo SEM {{resumo}} não lê as tabelas do resumo", async () => {

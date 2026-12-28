@@ -45,6 +45,7 @@ export const TRIGGER_LABELS: Record<TriggerEvent, string> = {
   // caminhos que emitem (recusa da plataforma e pré-voo), sem prometer que a
   // causa é sempre a mesma.
   "message.failed": "Quando uma mensagem não for entregue",
+  "message.document_sent": "Quando um documento for enviado ao cliente",
   "lead.tag_added": "Quando um lead ganhar uma tag",
   "contact.tag_added": "Quando um contato ganhar uma tag",
   // #2812 — a frase diz a TRANSIÇÃO (ficha que estava SEM número recebe um), e

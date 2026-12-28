@@ -99,6 +99,8 @@ const PROPOSTA = {
 
 describe("a revisão do documento aparece NO CARD do negócio (#3316)", () => {
   beforeEach(() => {
+  // HYPECORE 0.5.1: a peça medida mora em "Mais opções".
+  window.localStorage.setItem("dossie:mais-opcoes", "1");
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>

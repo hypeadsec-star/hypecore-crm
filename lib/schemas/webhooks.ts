@@ -69,6 +69,9 @@ export const ENTIDADE_ESPERADA_POR_GATILHO = {
   // sem ele, a linha virava `failed` sozinha e o sistema do lado de fora
   // registrava "mensagem enviada" para uma mensagem que nunca chegou.
   "message.failed": "message",
+  // HYPECORE 0.5.1: um documento NOSSO saiu para o cliente, pelo CRM ou pelo
+  // celular (`lib/messaging/evento-de-documento-enviado.ts`).
+  "message.document_sent": "message",
   "lead.tag_added": "crm_lead",
   "contact.tag_added": "contact",
   // O contato GANHOU telefone (#2812): a ficha que estava sem número passa a ter

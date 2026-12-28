@@ -1,5 +1,7 @@
 /** HYPECORE 5.0 — textos nuevos: tarjetas de métricas, TikTok en Redes y contraseña. */
 export const TEXTOS_HYPECORE_5 = {
+  "O que o cliente quer e o que falta": { es: "Qué quiere el cliente y qué falta" },
+  "Quando um documento for enviado ao cliente": { es: "Cuando se le envíe un documento al cliente" },
   "melhor que antes": { es: "mejor que antes" },
   "pior que antes": { es: "peor que antes" },
   "contra o período anterior": { es: "frente al período anterior" },

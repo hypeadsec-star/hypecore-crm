@@ -21,6 +21,7 @@ import { ehMensagemInstitucional } from "@/lib/messaging/modo-de-envio";
 import { marcarConversaComMensagem } from "@/lib/channels/marcar-conversa";
 import { gravarReacaoDeMensagem } from "@/lib/channels/reacao";
 import { aplicarEfeitosPosEntrada } from "@/lib/channels/pos-entrada";
+import { publicarDocumentoEnviado } from "@/lib/messaging/evento-de-documento-enviado";
 import { ORIGEM_DO_WHATSAPP_OPERADOR } from "@/lib/channels/origem-do-negocio";
 import { garantirLeadDaConversa } from "@/lib/leads/nascimento-do-lead";
 import {
@@ -1929,6 +1930,20 @@ async function handleOutboundFromUserPhone(
   // `nascerLeadDaConversaPeloCelular`.
   if (!ehEco) {
     await nascerLeadDaConversaPeloCelular(admin, session, contactId, conversationId);
+  }
+
+  // HYPECORE 0.5.1: o documento mandado do celular também é gatilho de automação.
+  if (!ehEco && insertedOutbound?.id) {
+    await publicarDocumentoEnviado(admin, {
+      organizationId: session.organization_id,
+      messageId: insertedOutbound.id,
+      conversationId,
+      contactId,
+      type: resolveMessageType(p),
+      status: "sent",
+      sentVia: "external_device",
+      requestId,
+    });
   }
 
   await audit({

@@ -134,7 +134,9 @@ export function SidebarContent({
   })();
   const [menuPessoal, setMenuPessoal] = useState<MenuPessoal>(activeOrg?.menu_pessoal ?? MENU_PESSOAL_VAZIO);
   const [editandoMenu, setEditandoMenu] = useState(false);
-  const pessoal = aplicarMenuPessoal(grupos, alcancaveis, menuPessoal);
+  // Menú fijo de la empresa: el personal guardado se ignora, no se borra.
+  const menuFijo = activeOrg?.interface_settings?.menuFijo === true;
+  const pessoal = aplicarMenuPessoal(grupos, alcancaveis, menuFijo ? MENU_PESSOAL_VAZIO : menuPessoal);
 
   /**
    * Grupo fechado é preferência POR NAVEGADOR, não por conta: começa vazio (tudo
@@ -683,7 +685,7 @@ export function SidebarContent({
             {!collapsed && <span className="truncate">{t(ajuda.label)}</span>}
           </Link>
         )}
-        {!agencia && !collapsed && !editandoMenu && (
+        {!agencia && !menuFijo && !collapsed && !editandoMenu && (
           <button
             type="button"
             onClick={() => setEditandoMenu(true)}

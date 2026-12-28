@@ -51,6 +51,7 @@ import { fraseDaFalhaDeCanal } from "@/lib/channels/frases-de-falha";
 import { emitirFalhaDeEntrega, telefoneDoEmbed, type EmbedDoContato } from "@/lib/messaging/falha-de-entrega";
 import type { WahaEnvelope, WahaPayload } from "@/lib/waha/envelope";
 import { bareWaMessageId, chatIdFromWaMessageId, wahaEchoExternalIds } from "@/lib/waha/message-id";
+import { idiomaDoAviso } from "@/lib/i18n/idioma-do-aviso";
 import { logger } from "@/lib/logger";
 import { numeroJaAquecido } from "@/lib/ai/pacing-knobs";
 import { nomeDeArquivoLimpo } from "@/lib/messaging/media/nome-de-arquivo";
@@ -2239,6 +2240,8 @@ async function handleSessionStatus(
     // Veio do próprio transporte: se ele conseguiu nos contar, está alcançável.
     { reachable: true, status, detail: null },
     apelido,
+    undefined,
+    await idiomaDoAviso(admin, session.organization_id),
   );
 }
 

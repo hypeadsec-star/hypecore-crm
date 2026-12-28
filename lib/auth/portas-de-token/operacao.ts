@@ -211,5 +211,7 @@ export const MODELOS_DA_OPERACAO: readonly ModeloDePorta[] = [
     amostras: { tipo: "contas" },
   },
   "/api/v1/honorarios/contratos",
+  // El script de Google Ads (HYPECORE 5.0) envía el gasto por día con `Bearer dsk_…`.
+  "/api/v1/ads/google/diario",
   "/api/v1/honorarios/contratos/[id]/parcelas",
 ];

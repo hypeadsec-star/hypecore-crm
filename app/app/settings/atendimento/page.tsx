@@ -34,6 +34,8 @@ import { AtendimentoForm } from "./_form";
 import { TelefoneDeFichaVazia } from "./_telefoneDeFichaVazia";
 import { NomeInformado } from "./_nomeInformado";
 import { DuplicadosPorNome } from "./_duplicadosPorNome";
+import { AvisoSinRespuesta } from "./_avisoSinRespuesta";
+import { leerOpcionSinRespuesta } from "@/lib/atendimento/sin-respuesta";
 import { PesquisaDeSatisfacao } from "./_pesquisaDeSatisfacao";
 import {
   fecharPedidosVencidos,
@@ -147,6 +149,11 @@ export default async function AtendimentoSettingsPage() {
       />
       <DuplicadosPorNome
         ligada={duplicadosPorNome}
+        idioma={idioma}
+        podeMudar={podeAdministrarEmpresa(user, activeOrg)}
+      />
+      <AvisoSinRespuesta
+        inicial={leerOpcionSinRespuesta(data?.settings)}
         idioma={idioma}
         podeMudar={podeAdministrarEmpresa(user, activeOrg)}
       />

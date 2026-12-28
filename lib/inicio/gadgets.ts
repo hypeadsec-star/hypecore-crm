@@ -12,6 +12,7 @@
 import type { Role } from "@/lib/auth/types";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { diaLocal } from "@/lib/inicio/painel";
+import { tagDeCifras } from "@/lib/metricas/formato";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Quem vê o quê
@@ -212,6 +213,11 @@ export function ultimosDias(dias: number, agora: Date = new Date()): { de: strin
   return { de: inicio.toISOString().slice(0, 10), ate: fim.toISOString().slice(0, 10) };
 }
 
+/** Los mismos N días, inmediatamente antes: la base de la comparación. */
+export function diasAnteriores(dias: number, agora: Date = new Date()): { de: string; ate: string } {
+  return ultimosDias(dias, new Date(agora.getTime() - dias * 86_400_000));
+}
+
 /** Costo por lead: gasto entre leads que llegaron de un anuncio. Sin leads o sin gasto leído no hay número. */
 export function custoPorLead(gasto: number | null, leads: number): number | null {
   if (gasto === null || !Number.isFinite(gasto) || leads <= 0) return null;
@@ -383,9 +389,11 @@ export function numeroCompacto(valor: number | null, tag: string): string {
 export function dinheiroCompacto(valor: number | null, moeda: string | null, tag: string): string {
   if (valor === null || !Number.isFinite(valor)) return "—";
   try {
-    return new Intl.NumberFormat(tag, {
+    // «$4,21», como se lee en Ecuador: el español de España pone el signo detrás.
+    return new Intl.NumberFormat(tagDeCifras(tag), {
       style: "currency",
       currency: moeda ?? "USD",
+      currencyDisplay: "narrowSymbol",
       maximumFractionDigits: Math.abs(valor) >= 1000 ? 0 : 2,
     }).format(valor);
   } catch {

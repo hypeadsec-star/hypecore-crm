@@ -32,6 +32,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
+/** HYPECORE 5.0: el aviso «un cliente espera respuesta» (`lib/atendimento/sin-respuesta.ts`). */
+const avisoSchema = z.object({
+  aviso_sin_respuesta: z.object({
+    ligado: z.boolean(),
+    minutos: z.union([z.literal(15), z.literal(30), z.literal(60), z.literal(120)]),
+  }),
+});
+
 const patchSchema = z.object({
   ligado: z.boolean(),
   janela_horas: z.number().int().min(1).max(JANELA_MAXIMA_HORAS).optional(),
@@ -70,8 +78,9 @@ export async function PATCH(req: NextRequest): Promise<Response> {
   } catch {
     return fail("validation_failed", t("Corpo inválido."), 422, { requestId });
   }
+  const aviso = avisoSchema.safeParse(corpo);
   const parsed = patchSchema.safeParse(corpo);
-  if (!parsed.success) {
+  if (!aviso.success && !parsed.success) {
     return fail("validation_failed", t("Configuração inválida."), 422, {
       details: parsed.error.flatten().fieldErrors as Record<string, unknown>,
       requestId,
@@ -89,7 +98,24 @@ export async function PATCH(req: NextRequest): Promise<Response> {
   // Merge não-destrutivo em dois níveis: preserva as outras chaves de `settings`
   // e as outras chaves do bloco (a pergunta e a janela sobrevivem ao liga/desliga).
   const atuais = ((orgRow as { settings?: unknown } | null)?.settings ?? {}) as Record<string, unknown>;
-  const bloco = parsed.data;
+  if (aviso.success) {
+    const { error: erroDoAviso } = await admin
+      .from("organizations")
+      .update({ settings: { ...atuais, ...aviso.data } })
+      .eq("id", authz.org.orgId);
+    if (erroDoAviso) return fail("internal_error", erroDoAviso.message, 500, { requestId });
+    await audit({
+      action: "settings.aviso_sin_respuesta_alterado",
+      actorUserId: authz.user.id,
+      organizationId: authz.org.orgId,
+      resourceType: "organization",
+      resourceId: authz.org.orgId,
+      requestId,
+      metadata: aviso.data.aviso_sin_respuesta,
+    });
+    return ok(aviso.data, { requestId });
+  }
+  const bloco = parsed.data!;
   const blocoAtual = (atuais.satisfacao as Record<string, unknown> | null) ?? {};
   const proximoBloco = {
     ...blocoAtual,

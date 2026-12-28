@@ -66,12 +66,16 @@ export function extensaoDoAudio(tipo: TipoDeAudio): string {
  * É A regra de quais avisos pedem gente: o resto da Central (modelo revisado,
  * promessa sem dono, tarefa que morreu) fica só na tela.
  */
-export function somDoAviso(aviso: { kind: string; ref_kind: string | null; title?: string | null }): TipoDeSom | null {
+export function somDoAviso(aviso: { kind: string; ref_kind: string | null; title?: string | null; severity?: string | null }): TipoDeSom | null {
   if (aviso.kind === "handoff") return "pessoa";
   // A IA preparou uma proposta e só uma pessoa pode revisar e enviar: conferir
   // o modelo, os itens e os preços é decisão de quem responde ao cliente. Sem
   // este som o rascunho ficava esperando, e o aviso não existia fora da Central.
   if (aviso.kind === "proposta_pronta_para_revisao") return "pessoa";
+  // HYPECORE 5.0: un cliente esperando y un WhatsApp caído también piden gente.
+  // Del canal, solo lo CRÍTICO: un parpadeo de red (`warn`) no despierta a nadie.
+  if (aviso.kind === "cliente_sin_respuesta" || aviso.kind === "qr_rescan") return "pessoa";
+  if (aviso.kind === "channel_number_alert" && aviso.severity === "critical") return "pessoa";
   if (ehAvisoDeEtapa(aviso)) return "venda";
   // A IA ficou sem saldo no provedor (`espera-de-saldo.ts`): as respostas estão
   // paradas até alguém recarregar — é o aviso que mais pede uma pessoa.
@@ -88,7 +92,7 @@ export function somDoAviso(aviso: { kind: string; ref_kind: string | null; title
  */
 export function sonsNovos(
   vistos: ReadonlySet<string> | null,
-  avisos: ReadonlyArray<{ id: string; kind: string; ref_kind: string | null; title?: string | null }>,
+  avisos: ReadonlyArray<{ id: string; kind: string; ref_kind: string | null; title?: string | null; severity?: string | null }>,
 ): TipoDeSom[] {
   if (vistos === null) return [];
   const tipos = new Set<TipoDeSom>();

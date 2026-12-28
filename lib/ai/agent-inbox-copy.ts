@@ -27,6 +27,7 @@ export const KIND_LABEL = {
   case_stale: "Um atendimento espera decisão da equipe",
   appointment_outcome_required:"Confirme a presença no compromisso",
   appointment_recovery_review:"A recuperação precisa de uma decisão da equipe",
+  cliente_sin_respuesta: "Um cliente espera resposta",
   routing_unassigned: "Conversa aguardando responsável",
   // Diz o que ACONTECEU com o atendimento, não o nome do ajuste: a IA ficou com
   // a conversa o prazo inteiro e não chamou ninguém.

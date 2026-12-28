@@ -124,6 +124,8 @@ CRONS="
 */10 * * * *|45|api/v1/cron/task-recurrence
 */15 * * * *|45|api/v1/cron/agenda-expira-pendentes
 */15 * * * *|60|api/v1/cron/risk-watcher
+# UN CLIENTE ESPERANDO. Cada 5 minutos: el plazo más corto que se puede elegir es 15.
+*/5 * * * *|60|api/v1/cron/cliente-sin-respuesta
 # O CASO PARADO. De hora em hora, e não a cada 5 minutos: o prazo é de 24h, e
 # uma varredura mais frequente só gastaria consulta para descobrir o mesmo nada.
 7 * * * *|60|api/v1/cron/case-stale-watcher

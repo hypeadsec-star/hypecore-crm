@@ -55,6 +55,13 @@ export const interfaceSettingsSchema = z
      */
     menu: z.enum(["agencia"]).optional(),
     /**
+     * HYPECORE 5.0: MENÚ FIJO. La empresa decide las áreas y nadie las reordena
+     * ni las oculta para sí: desaparece «Personalizar menú» y se ignora el menú
+     * personal guardado (que vuelve intacto si se apaga). Regla de la EMPRESA;
+     * no cambia permisos.
+     */
+    menuFijo: z.boolean().optional(),
+    /**
      * A TELA INICIAL (#4864) — por onde a pessoa ENTRA, não o que ela alcança.
      *
      * O menu enxuto já dizia o que aparece; a primeira tela continuava sendo
@@ -191,6 +198,7 @@ export function lerInterface(raw: unknown): {
     // opção a veria desligada depois de qualquer releitura.
     ...(value.bloquearAteAssumir === true ? { bloquearAteAssumir: true } : {}),
     ...(value.menu === "agencia" ? { menu: "agencia" as const } : {}),
+    ...(value.menuFijo === true ? { menuFijo: true } : {}),
   });
   if (!parsed.success) return { settings: INTERFACE_COMPLETA, needsAdjustment: true };
   return {
@@ -340,9 +348,10 @@ export function combinarInterfaces(daEmpresa: unknown, doVinculo: unknown): Inte
    * o mesmo descuido que a nota do preset logo abaixo descreve para a exceção
    * do módulo ligado.
    */
-  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir" | "menu"> = {
+  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir" | "menu" | "menuFijo"> = {
     ...(sEmpresa.bloquearAteAssumir ? { bloquearAteAssumir: true } : {}),
     ...(sEmpresa.menu === "agencia" ? { menu: "agencia" as const } : {}),
+    ...(sEmpresa.menuFijo ? { menuFijo: true } : {}),
   };
   const empresa = conjuntoEscolhido(sEmpresa);
   const vinculo = conjuntoEscolhido(sVinculo);

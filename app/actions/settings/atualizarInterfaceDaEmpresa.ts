@@ -61,11 +61,12 @@ export async function atualizarInterfaceDaEmpresa(input: InterfaceSettings): Pro
   // valor do input é descartado SEMPRE, presente ou ausente, e o gravado fica.
   // O menu de agência (HYPECORE) segue a mesma regra da trava: o editor de
   // portas não o grava; vale o que já estava salvo.
-  const { bloquearAteAssumir: _doInput, menu: _menuDoInput, ...menu } = parsed.data;
+  const { bloquearAteAssumir: _doInput, menu: _menuDoInput, menuFijo: _fijoDoInput, ...menu } = parsed.data;
   return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => ({
     ...menu,
     ...(travaGravada(gravada) ? { bloquearAteAssumir: true } : {}),
     ...(menuDeAgenciaGravado(gravada) ? { menu: "agencia" as const } : {}),
+    ...(menuFijoGravado(gravada) ? { menuFijo: true } : {}),
   }));
 }
 
@@ -120,6 +121,29 @@ export async function atualizarMenuDeAgencia(ligado: boolean): Promise<Interface
     const { menu: _anterior, ...resto } = lerInterface(gravada).settings;
     return entrada.data ? { ...resto, menu: "agencia" } : resto;
   });
+}
+
+/** Enciende y apaga el menú fijo (HYPECORE 5.0), y SOLO eso: mismos gates que el de agencia. */
+export async function atualizarMenuFijo(ligado: boolean): Promise<InterfaceDaEmpresaResult> {
+  const entrada = z.boolean().safeParse(ligado);
+  if (!entrada.success) return { ok: false, error: "validation_failed" };
+
+  const authUser = await loadAuthUser();
+  if (!authUser) return { ok: false, error: "unauthenticated" };
+  if (supportWriteError(authUser.support)) return { ok: false, error: "forbidden" };
+  const activeOrg = await resolveActiveOrg(authUser);
+  if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
+  if (!podeAdministrarEmpresa(authUser, activeOrg)) return { ok: false, error: "forbidden_role" };
+  if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
+
+  return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => {
+    const { menuFijo: _anterior, ...resto } = lerInterface(gravada).settings;
+    return entrada.data ? { ...resto, menuFijo: true } : resto;
+  });
+}
+
+function menuFijoGravado(raw: unknown): boolean {
+  return typeof raw === "object" && raw !== null && (raw as Record<string, unknown>).menuFijo === true;
 }
 
 function menuDeAgenciaGravado(raw: unknown): boolean {

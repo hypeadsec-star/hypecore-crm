@@ -10,9 +10,12 @@ import { dataIsoNoFuso, somarDiasNoFuso } from "@/lib/propostas/data-no-fuso";
 import { createClient } from "@/lib/supabase/server";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
 import { carregarMidiaGoogle, listarContasMidiaGoogle, removerContaMidiaGoogle } from "./actions";
+import { DiarioDeGoogle } from "./_components/DiarioDeGoogle";
 import { MidiaGoogleAds } from "./_components/MidiaGoogleAds";
 import { PainelGoogleAds } from "./_components/PainelGoogleAds";
 import { VisoesGoogleAds } from "./_components/VisoesGoogleAds";
+import { env } from "@/lib/env";
+import { leerDiarioDeGoogle, scriptDeGoogleAds, type ResumenDiarioDeGoogle } from "@/lib/plataformas-de-anuncio/google/diario";
 import { tituloDaTela } from "@/lib/i18n/titulo-da-tela";
 
 export const generateMetadata = () => tituloDaTela((t) => t("Google Ads"));
@@ -58,6 +61,13 @@ export default async function GoogleAdsPage({ searchParams }: {
   const lista = await listarContasMidiaGoogle().catch(() => ({
     ok: false as const, detalhe: "Não foi possível carregar as contas de relatório.",
   }));
+  // Los días del script (HYPECORE 5.0). Una lectura que falla no tumba la pantalla.
+  const db = await createClient();
+  const porPeriodo = await Promise.all(
+    [7, 14, 30].map(async (d) => [String(d), await leerDiarioDeGoogle(db, org.orgId, hoje, d).catch(() => null)] as const),
+  );
+  const resumenes: Record<string, ResumenDiarioDeGoogle | null> = Object.fromEntries(porPeriodo);
+  const hayDiario = porPeriodo.some(([, r]) => r !== null);
   const params = await searchParams;
   const midiaAberta = params.aba === "midia";
   const contaDoRetorno = midiaAberta && lista.ok ? lista.contas.find((c) => c.customerId === params.conta) : undefined;
@@ -74,5 +84,7 @@ export default async function GoogleAdsPage({ searchParams }: {
       carregar={carregarMidiaGoogle} podeGerenciar={podeAdministrarEmpresa(user, org)} remover={removerContaMidiaGoogle} />
       : <p role="alert">{t(lista.detalhe)}</p>}
   </>;
-  return <VisoesGoogleAds crm={crm} midia={midia} inicial={midiaAberta ? "midia" : "crm"} />;
+  const diario = <DiarioDeGoogle resumenes={resumenes} script={scriptDeGoogleAds(env.NEXT_PUBLIC_APP_URL.replace(/\/$/, ""))}
+    puedeConectar={podeAdministrarEmpresa(user, org)} />;
+  return <VisoesGoogleAds crm={crm} midia={midia} diario={diario} inicial={midiaAberta ? "midia" : hayDiario ? "diario" : "crm"} />;
 }

@@ -1694,6 +1694,12 @@ export const AUDIT_ACTIONS = [
   // ligada, mudou a janela ou o texto em `organizations.settings.satisfacao`.
   // metadata só com o `ligado` — o texto é configuração, não dado de cliente.
   "settings.satisfacao_alterada",
+  // HYPECORE 5.0: aviso «un cliente espera respuesta», cambio del propio correo
+  // de acceso y Google Ads por día enviado por script.
+  "settings.aviso_sin_respuesta_alterado",
+  "auth.email_change_requested",
+  "auth.email_change_failed",
+  "ads.google_diario_recibido",
   // #4023: a resposta do cliente à pesquisa virou a NOTA do pedido.
   // `resource_id` = a conversa; metadata com o pedido e se a conversa voltou a
   // ficar encerrada — nunca a nota nem o texto, que são do cliente.

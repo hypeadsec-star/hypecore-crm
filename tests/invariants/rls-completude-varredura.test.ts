@@ -416,6 +416,14 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "isolamento é medido num sentido só (org de teste → outra). Migration 0482.",
   },
   {
+    tabela: "google_ads_diario",
+    razao:
+      "tests/invariants/hypecore-5-completa.test.ts — con una fila real de la " +
+      "empresa: el miembro la lee por JWT, un extraño lee 0, authenticated no " +
+      "tiene INSERT y anon no tiene SELECT. Solo escribe el service role. " +
+      "Migration 9524.",
+  },
+  {
     tabela: "cobranca_assinaturas",
     razao:
       "tests/invariants/cobranca-isolamento.test.ts — dois tenants reais por JWT: " +

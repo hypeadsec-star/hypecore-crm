@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PestanasDePeriodo } from "@/components/metricas/TarjetaDeMetrica";
 import {
   Select,
   SelectContent,
@@ -18,6 +19,7 @@ import { ApiError } from "@/lib/api/types";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
+import { ResumenDeMeta, useSerieDeMeta } from "./ResumenDeMeta";
 import { TabelaDeCampanhas } from "./TabelaDeCampanhas";
 
 /**
@@ -122,13 +124,15 @@ export function MetaAdsClient({ contaPadrao }: Props) {
     return ativa?.id ?? listaDeContas[0]?.id ?? null;
   }, [conta, contaPadrao, listaDeContas]);
 
-  const moeda = listaDeContas.find((c) => c.id === contaEfetiva)?.moeda ?? "BRL";
+  const moeda = listaDeContas.find((c) => c.id === contaEfetiva)?.moeda ?? "USD";
 
   const campanhas = useMetaCampaigns({
     contaId: contaEfetiva,
     de: intervalo.de,
     ate: intervalo.ate,
   });
+
+  const serie = useSerieDeMeta(contaEfetiva, preset, preset !== PERSONALIZADO);
 
   function trocarPreset(valor: string) {
     setPreset(valor);
@@ -172,21 +176,17 @@ export function MetaAdsClient({ contaPadrao }: Props) {
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="periodo">{t("Período")}</Label>
-          <Select value={preset} onValueChange={trocarPreset}>
-            <SelectTrigger id="periodo" className="w-52">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="7">{t("Últimos 7 dias")}</SelectItem>
-              <SelectItem value="14">{t("Últimos 14 dias")}</SelectItem>
-              <SelectItem value="30">{t("Últimos 30 dias")}</SelectItem>
-              <SelectItem value="90">{t("Últimos 90 dias")}</SelectItem>
-              <SelectItem value={PERSONALIZADO}>{t("Personalizado")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <PestanasDePeriodo
+          actual={preset}
+          alElegir={trocarPreset}
+          opciones={[
+            { valor: "7", rotulo: t("7 dias") },
+            { valor: "14", rotulo: t("14 dias") },
+            { valor: "30", rotulo: t("30 dias") },
+            { valor: "90", rotulo: t("90 dias") },
+            { valor: PERSONALIZADO, rotulo: t("Personalizado") },
+          ]}
+        />
 
         {preset === PERSONALIZADO && (
           <>
@@ -222,7 +222,13 @@ export function MetaAdsClient({ contaPadrao }: Props) {
           `development_access`, cuja cota é justa. Um botão clicável durante a
           busca convida ao clique repetido que provoca o próprio rate limit.
         */}
-        <Button onClick={() => campanhas.refetch()} disabled={carregando || !contaEfetiva}>
+        <Button
+          onClick={() => {
+            void campanhas.refetch();
+            if (preset !== PERSONALIZADO) void serie.refetch();
+          }}
+          disabled={carregando || !contaEfetiva}
+        >
           {carregando ? t("Atualizando…") : t("Atualizar")}
         </Button>
       </div>
@@ -243,8 +249,11 @@ export function MetaAdsClient({ contaPadrao }: Props) {
         </div>
       )}
 
+      {!erro && preset !== PERSONALIZADO && <ResumenDeMeta serie={serie} moeda={moeda} />}
+
       {campanhas.data && !erro && (
         <>
+          <h2 className="mt-2 text-lg font-semibold tracking-tight">{t("Por campanha")}</h2>
           <TabelaDeCampanhas
             linhas={campanhas.data.data.campanhas}
             moeda={moeda}

@@ -21,6 +21,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { ApiError } from "@/lib/api/types";
 import { comoData } from "@/lib/plataformas-de-anuncio/periodo";
 
+import { ResumenDeCampanhas } from "./ResumenDeCampanhas";
 import { TabelaDeDesempenho } from "./TabelaDeDesempenho";
 
 /**
@@ -234,6 +235,7 @@ export function PainelDeLeituraClient({
               {avisos.map(textoDoAviso).join(" ")}
             </p>
           )}
+          <ResumenDeCampanhas linhas={campanhas.data.data.campanhas} moeda={moeda} />
           <TabelaDeDesempenho linhas={campanhas.data.data.campanhas} moeda={moeda} />
           {/* Sem carimbo, uma tabela que falhou ao atualizar parece recém-atualizada. */}
           <p className="text-xs text-muted-foreground">

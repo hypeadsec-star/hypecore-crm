@@ -477,3 +477,24 @@ export async function lerInsights(
   if (!repetida.ok) return repetida;
   return { ...repetida, aviso: AVISO_DO_CONNECT_RATE_AUSENTE };
 }
+
+/**
+ * La cuenta entera, un renglón por día (HYPECORE 5.0). UNA sola llamada cubre el
+ * período y el anterior. Son los campos históricos de `insights`, ninguno de los
+ * que la plataforma ha retirado.
+ */
+export async function lerSerieDiaria(
+  token: string,
+  contaId: string,
+  de: string,
+  ate: string,
+): Promise<ResultadoDeLeitura<(LinhaDeInsightCrua & { date_start?: string; clicks?: string })[]>> {
+  const url = montarUrl(`${encodeURIComponent(contaId)}/insights`, {
+    level: "account",
+    time_increment: "1",
+    time_range: JSON.stringify({ since: de, until: ate }),
+    fields: "spend,impressions,clicks,actions",
+    limit: "500",
+  });
+  return buscarPaginado(url, token, "insights/diario");
+}

@@ -61,6 +61,7 @@ export const CANAIS_NA_PALETA: readonly CanalConhecido[] = [
   "telegram",
   "instagram",
   "messenger",
+  "tiktok",
 ];
 
 const MARCAS: Record<CanalConhecido, MarcaDeCanal> = {
@@ -88,10 +89,6 @@ const MARCAS: Record<CanalConhecido, MarcaDeCanal> = {
     cor: "var(--color-canal-telegram)",
     Icone: TelegramLogo,
   },
-  // TikTok (A21, fatia 1): a marca existe antes do atendimento — o canal segue
-  // `inbox: false` no catálogo, então nenhuma conversa chega com esta marca ainda.
-  // Fica FORA de `CANAIS_NA_PALETA` de propósito: a paleta de Configurações lista
-  // as redes que já geram aviso, e a do TikTok entra junto com o atendimento.
   tiktok: {
     id: "tiktok",
     rotulo: "TikTok",

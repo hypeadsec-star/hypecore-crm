@@ -1,0 +1,52 @@
+/** HYPECORE 5.0 — textos nuevos: tarjetas de métricas, TikTok en Redes y contraseña. */
+export const TEXTOS_HYPECORE_5 = {
+  "melhor que antes": { es: "mejor que antes" },
+  "pior que antes": { es: "peor que antes" },
+  "contra o período anterior": { es: "frente al período anterior" },
+  "sem anúncios": { es: "sin anuncios" },
+  "sem dado": { es: "sin dato" },
+  "hoje, em andamento": { es: "hoy, en curso" },
+  "Custo por conversa": { es: "Costo por conversación" },
+  "ainda sem conversas": { es: "todavía sin conversaciones" },
+  "dia com anúncios": { es: "día con anuncios" },
+  "dias com anúncios": { es: "días con anuncios" },
+  "Vezes que o anúncio apareceu": { es: "Veces que apareció el anuncio" },
+  "Conversas por dia": { es: "Conversaciones por día" },
+  "Não consegui montar o resumo por dia agora.": { es: "No pude armar el resumen por día en este momento." },
+  "Por campanha": { es: "Por campaña" },
+  "14 dias": { es: "14 días" },
+  "28 dias": { es: "28 días" },
+  "90 dias": { es: "90 días" },
+  "O que Facebook, Instagram e TikTok entregaram sem anúncio. Os números vêm da plataforma na hora — nada fica guardado aqui.": {
+    es: "Lo que Facebook, Instagram y TikTok lograron sin anuncios. Los números vienen de la plataforma al momento: aquí no se guarda nada.",
+  },
+  "Não consegui ler o TikTok agora.": { es: "No pude leer TikTok en este momento." },
+  "Não foi possível ler o TikTok agora.": { es: "No se pudo leer TikTok en este momento." },
+  "Tente atualizar em instantes. Se continuar, confira a conta em Conexões › Redes sociais.": {
+    es: "Intenta actualizar en unos momentos. Si sigue igual, revisa la cuenta en Conexiones › Redes sociales.",
+  },
+  "O TikTok ainda não está conectado.": { es: "TikTok todavía no está conectado." },
+  "Conecte a conta em Conexões › Redes sociais para ver aqui seguidores, reproduções e os seus melhores vídeos.": {
+    es: "Conecta la cuenta en Conexiones › Redes sociales para ver aquí seguidores, reproducciones y tus mejores videos.",
+  },
+  "Peça a quem administra a organização para conectar o TikTok em Conexões › Redes sociais.": {
+    es: "Pide a quien administra la organización que conecte TikTok en Conexiones › Redes sociales.",
+  },
+  "Conectar o TikTok": { es: "Conectar TikTok" },
+  "Reproduções": { es: "Reproducciones" },
+  "reproduções": { es: "reproducciones" },
+  "Visitas ao perfil": { es: "Visitas al perfil" },
+  "Reproduções por dia": { es: "Reproducciones por día" },
+  "O TikTok entrega os números até ontem e pode levar de 24 a 48 horas para completá-los.": {
+    es: "TikTok entrega los números hasta ayer y puede tardar entre 24 y 48 horas en completarlos.",
+  },
+  "Uma parte da leitura não respondeu: o que falta aparece com um traço.": {
+    es: "Una parte de la lectura no respondió: lo que falta aparece con una raya.",
+  },
+  "Melhores vídeos do período": { es: "Mejores videos del período" },
+  "Nenhum vídeo com números neste período.": { es: "Ningún video con números en este período." },
+  "Senha de acesso": { es: "Contraseña de acceso" },
+  "Ao trocar, as outras sessões abertas são encerradas.": { es: "Al cambiarla se cierran las demás sesiones abiertas." },
+  "O TikTok só aceita texto ou imagem nas mensagens.": { es: "TikTok solo acepta texto o una imagen en los mensajes." },
+  "primeira mensagem recebida no TikTok": { es: "primer mensaje recibido en TikTok" },
+} as const;

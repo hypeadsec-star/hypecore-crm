@@ -2,6 +2,8 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import Link from "@/components/ui/LinkEs";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -76,6 +78,19 @@ export function ProfileForm({
           <p className="text-xs text-muted-foreground">
             {t("Trocar email — em breve.")}
           </p>
+        </div>
+        {/* La pantalla de contraseña nueva ya existía, pero solo se llegaba por el
+            correo de recuperación. Al guardarla se cierran las demás sesiones. */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t("Senha de acesso")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("Ao trocar, as outras sessões abertas são encerradas.")}
+            </p>
+          </div>
+          <Button asChild type="button" variant="outline">
+            <Link href="/login/reset">{t("Trocar senha")}</Link>
+          </Button>
         </div>
         <div className="space-y-2">
           <Label htmlFor="full_name">{t("Nome completo")}</Label>

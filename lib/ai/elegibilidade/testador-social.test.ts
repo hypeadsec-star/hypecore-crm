@@ -34,9 +34,10 @@ const MESMA_PESSOA_OUTRA_CONTA = `instagram:${OUTRA_CONTA}:1011223655361506`;
 const AGORA = new Date("2026-11-15T12:00:00Z");
 
 describe("a forma de uma identidade social testadora", () => {
-  it("aceita Instagram e Facebook pela conta conectada de 24 hex", () => {
+  it("aceita Instagram, Facebook e TikTok pela conta conectada de 24 hex", () => {
     expect(ehIdentidadeSocialDeTeste(TESTADOR)).toBe(true);
     expect(ehIdentidadeSocialDeTeste(`facebook:${CONTA}:987654321`)).toBe(true);
+    expect(ehIdentidadeSocialDeTeste(`tiktok:${CONTA}:987654321`)).toBe(true);
   });
 
   it("recusa telefone, WhatsApp, Telegram, rede sem atendimento e conta fora da forma", () => {
@@ -44,7 +45,7 @@ describe("a forma de uma identidade social testadora", () => {
       "+5511999998888",
       `whatsapp:${CONTA}:5511999998888`,
       `telegram:${CONTA}:123`,
-      `tiktok:${CONTA}:123`,
+      `youtube:${CONTA}:123`,
       `instagram:${CONTA.slice(1)}:123`,
       `instagram:${CONTA}:`,
       `instagram:${CONTA}:1 2`,
@@ -57,12 +58,12 @@ describe("a forma de uma identidade social testadora", () => {
   });
 
   it("as redes aceitas são as do atendimento social, nunca WhatsApp nem Telegram", () => {
-    expect([...REDES_COM_TESTADOR_SOCIAL].sort()).toEqual(["facebook", "instagram"]);
+    expect([...REDES_COM_TESTADOR_SOCIAL].sort()).toEqual(["facebook", "instagram", "tiktok"]);
   });
 
   it("o SQL da migration aceita exatamente as mesmas redes (gravação e espelho do Inbox)", () => {
     const dir = join(process.cwd(), "supabase", "migrations");
-    const arquivo = readdirSync(dir).find((f) => f.endsWith("_testadores_de_ia_por_identidade_social.sql"));
+    const arquivo = readdirSync(dir).find((f) => f.endsWith("_tiktok_en_el_inbox.sql"));
     expect(arquivo).toBeDefined();
     const sql = readFileSync(join(dir, arquivo!), "utf8");
     const redes = [...sql.matchAll(/\^\(([a-z|]+)\):\[0-9a-fA-F\]\{24\}/g)].map((m) => m[1]);

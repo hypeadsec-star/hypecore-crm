@@ -12,6 +12,7 @@
  *   - "Rascunho vN+1" (sem published)
  *   - "Publicado vN + Rascunho vM" (formulário mostra a draft)
  */
+import { PROMPT_MAX } from "@/lib/ai/agents/editar-prompt";
 import { PALABRAS_DE_TRASPASO_PADRAO } from "@/lib/ai/agents/palabras-de-traspaso";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -665,14 +666,14 @@ export function AgentForm(props: Props) {
       errors.priority = t("A ordem de preferência vai de 0 a 1000.");
     if (form.system_prompt.trim().length < 10)
       errors.system_prompt = t("Escreva as instruções do agente (pelo menos uma frase).");
-    // `.trim()` porque é o que o servidor mede: `z.string().trim().max(20000)`
+    // `.trim()` porque é o que o servidor mede: `z.string().trim().max(PROMPT_MAX)`
     // em lib/ai/agents/validation.ts — o trim roda ANTES do max. Duas réguas
     // diferentes barrariam aqui um texto que o servidor aceitaria.
     const tamanhoDoPrompt = form.system_prompt.trim().length;
-    if (tamanhoDoPrompt > 20000)
+    if (tamanhoDoPrompt > PROMPT_MAX)
       errors.system_prompt =
-        `${t("As instruções têm")} ${tamanhoDoPrompt.toLocaleString("pt-BR")} ${t("caracteres, e o máximo é 20.000. Corte")} ` +
-        `${(tamanhoDoPrompt - 20000).toLocaleString("pt-BR")} ${t("para conseguir salvar.")}`;
+        `${t("As instruções têm")} ${tamanhoDoPrompt.toLocaleString("pt-BR")} ${t("caracteres, e o máximo é 40.000. Corte")} ` +
+        `${(tamanhoDoPrompt - PROMPT_MAX).toLocaleString("pt-BR")} ${t("para conseguir salvar.")}`;
     if (!form.model) errors.model = t("Escolha o modelo de inteligência artificial.");
     if (!form.credential_id)
       errors.credential_id = t("Escolha a chave de acesso da empresa de inteligência artificial.");
@@ -1487,12 +1488,12 @@ export function AgentForm(props: Props) {
                 <span
                   data-testid="contador-do-prompt"
                   className={
-                    form.system_prompt.trim().length > 20000
+                    form.system_prompt.trim().length > PROMPT_MAX
                       ? "text-xs text-destructive"
                       : "text-xs text-muted-foreground"
                   }
                 >
-                  {form.system_prompt.trim().length.toLocaleString("pt-BR")}/20.000
+                  {form.system_prompt.trim().length.toLocaleString("pt-BR")}/{PROMPT_MAX.toLocaleString("pt-BR")}
                 </span>
                 <TokenCounter
                   text={form.system_prompt}

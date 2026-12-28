@@ -10,6 +10,21 @@ import { socialMessageId, SOCIAL_PROVIDER } from "./catalog";
 import { socialRequest } from "./client";
 import { FalhaDeEnvioDoCanal } from "../falha-de-envio";
 import type { ChannelAdapter } from "../types";
+import { logger } from "@/lib/logger";
+
+/** La red de esta cuenta (`metadata.social_platform`), o null si no se pudo leer. */
+async function redDeLaSesion(organizationId: string, accountId: string): Promise<string | null> {
+  const { data } = await createAdminClient()
+    .from("channel_sessions")
+    .select("metadata")
+    .eq("organization_id", organizationId)
+    .eq("provider", SOCIAL_PROVIDER)
+    .eq("zernio_account_id", accountId)
+    .is("archived_at", null)
+    .maybeSingle();
+  const red = (data?.metadata as Record<string, unknown> | null)?.social_platform;
+  return typeof red === "string" ? red : null;
+}
 
 export const socialAdapter: ChannelAdapter = {
   ...zernioAdapter,
@@ -119,21 +134,39 @@ export const socialAdapter: ChannelAdapter = {
       accountId: envelope.sessionRef,
     });
     if (!creds) throw new FalhaDeEnvioDoCanal("Reconecte esta conta em Redes sociais.", "permanente");
+    const rota = `inbox/conversations/${encodeURIComponent(envelope.providerConversationId)}/messages`;
+    // TikTok recibe texto O una imagen, nunca los dos en el mismo mensaje, y nada
+    // de audio ni video. Solo se pregunta por la red cuando hay adjunto: el texto
+    // simple es igual en todas.
+    const tiktok =
+      envelope.media != null &&
+      (await redDeLaSesion(envelope.organizationId, envelope.sessionRef)) === "tiktok";
+    if (tiktok && envelope.kind !== "image")
+      throw new FalhaDeEnvioDoCanal("O TikTok só aceita texto ou imagem nas mensagens.", "permanente");
     await envelope.beforeSend?.();
-    const result = await socialRequest(
-      creds.apiKey,
-      `inbox/conversations/${encodeURIComponent(envelope.providerConversationId)}/messages`,
-      {
-        accountId: creds.accountId,
-        ...(envelope.media
-          ? {
-              attachmentUrl: envelope.media.url,
-              attachmentType: envelope.kind,
-              ...(envelope.media.caption ? { message: envelope.media.caption } : {}),
-            }
-          : { message: envelope.body ?? "" }),
-      },
-    );
+    const leyendaAparte = tiktok ? envelope.media?.caption?.trim() : undefined;
+    const result = await socialRequest(creds.apiKey, rota, {
+      accountId: creds.accountId,
+      ...(envelope.media
+        ? {
+            attachmentUrl: envelope.media.url,
+            attachmentType: envelope.kind,
+            ...(envelope.media.caption && !leyendaAparte ? { message: envelope.media.caption } : {}),
+          }
+        : { message: envelope.body ?? "" }),
+    });
+    // La imagen ya salió: si la leyenda falla no se lanza, porque reintentar el
+    // turno mandaría la imagen dos veces. Queda en el registro.
+    if (leyendaAparte) {
+      try {
+        await socialRequest(creds.apiKey, rota, { accountId: creds.accountId, message: leyendaAparte });
+      } catch (erro) {
+        logger.warn("social: la leyenda de la imagen no salió", {
+          organization_id: envelope.organizationId,
+          erro: erro instanceof Error ? erro.message : String(erro),
+        });
+      }
+    }
     const parsed = z.object({ data: z.object({ messageId: z.string().min(1) }) }).safeParse(result);
     // O provedor respondeu sem o id: a mensagem PODE ter saído. Re-tentar
     // arriscaria mandá-la duas vezes — e mandar duas vezes é pior que não

@@ -114,6 +114,7 @@ describe("a paleta nomeada", () => {
       "telegram",
       "instagram",
       "messenger",
+      "tiktok",
     ]);
     for (const canal of CANAIS_NA_PALETA) {
       expect(marcaDoCanal(canal).cor).toMatch(/^var\(--color-canal-[a-z-]+\)$/);

@@ -48,4 +48,5 @@ export const TEXTOS_HYPECORE_5 = {
   "Senha de acesso": { es: "Contraseña de acceso" },
   "Ao trocar, as outras sessões abertas são encerradas.": { es: "Al cambiarla se cierran las demás sesiones abiertas." },
   "O TikTok só aceita texto ou imagem nas mensagens.": { es: "TikTok solo acepta texto o una imagen en los mensajes." },
+  "primeira mensagem recebida no TikTok": { es: "primer mensaje recibido en TikTok" },
 } as const;

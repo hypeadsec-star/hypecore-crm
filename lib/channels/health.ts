@@ -305,7 +305,7 @@ export function avisoDaConexao(
         severity: "critical",
         title: t('Conexão "{apelido}": o servidor de WhatsApp recusou a chave de acesso').replace("{apelido}", apelido),
         body:
-          t("Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp."),
+          t("Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a chave do WhatsApp no .env e recriar o contêiner do WhatsApp."),
         episodio: "CREDENCIAL_RECUSADA",
       };
     }

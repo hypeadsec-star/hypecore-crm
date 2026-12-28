@@ -9,6 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: App
-        run: docker build -f Dockerfile -t app:prueba .
+        run: docker build --build-arg NODE_HEAP_MB=6144 -f Dockerfile -t app:prueba .
       - name: Resto
         run: for f in Dockerfile.*; do echo "== $f"; docker build -f "$f" -t x:prueba . || exit 1; done

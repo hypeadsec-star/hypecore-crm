@@ -2,7 +2,7 @@
  * HYPECORE 0.5.1 — "mandamos um documento ao cliente" como gatilho de automação.
  *
  * Nasce dos dois lugares por onde um arquivo nosso sai: o CRM (`_handler` de
- * mensagens) e o WhatsApp do celular (`lib/waha/ingest.ts`). `message.sent` não
+ * mensagens) e o WhatsApp do celular (a ingestão do canal). `message.sent` não
  * serve: é evento de registro, e passar a consumi-lo acordaria o motor em toda
  * mensagem que sai. Aqui só o documento emite.
  *

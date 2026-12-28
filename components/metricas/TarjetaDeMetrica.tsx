@@ -64,7 +64,7 @@ export function TarjetaDeMetrica({
         <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONO[tono])} aria-hidden>
           <Icono weight="fill" className="size-5" />
         </span>
-        <p className="min-w-0 text-[13px] leading-tight font-medium text-muted-foreground">{rotulo}</p>
+        <p className="min-w-0 text-xs leading-tight font-medium text-muted-foreground md:text-[13px]">{rotulo}</p>
       </div>
       <p className="text-[28px] leading-none font-bold tracking-tight text-text tabular-nums md:text-[32px]">
         <NumeroQueCuenta valor={valor} />

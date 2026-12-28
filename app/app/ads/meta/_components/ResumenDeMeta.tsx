@@ -15,6 +15,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { dividir } from "@/lib/metricas/comparacao";
+import { dinero, tagDeCifras } from "@/lib/metricas/formato";
 import type { SerieDePauta } from "@/lib/plataformas-de-anuncio/meta/serie-diaria";
 
 type Respuesta = { data: SerieDePauta & { hoje: string } };
@@ -42,10 +43,10 @@ export function ResumenDeMeta({
   moeda: string;
 }) {
   const t = useT();
-  const tag = useTagDeIdioma();
+  const tag = tagDeCifras(useTagDeIdioma());
   if (serie.isLoading) {
     return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" role="status" aria-busy="true" aria-label={t("Carregando…")}>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1" role="status" aria-busy="true" aria-label={t("Carregando…")}>
         {Array.from({ length: 5 }, (_, i) => (
           <Skeleton key={i} className="h-32 rounded-xl" />
         ))}
@@ -60,15 +61,13 @@ export function ResumenDeMeta({
 
   const { actual, anterior, dias, hoje } = serie.data.data;
   const numero = (v: number | null) => (v === null ? "—" : v.toLocaleString(tag));
-  const dinero = (v: number | null) =>
-    v === null ? "—" : v.toLocaleString(tag, { style: "currency", currency: moeda, currencyDisplay: "narrowSymbol" });
   const costo = dividir(actual.gasto, actual.conversaciones);
   const deHoy = dias.at(-1)?.conversaciones ?? null;
   const conPauta = dias.filter((d) => d.gasto !== null).length;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         <TarjetaDeMetrica
           principal
           rotulo={t("Conversas iniciadas")}
@@ -81,7 +80,7 @@ export function ResumenDeMeta({
         />
         <TarjetaDeMetrica
           rotulo={t("Custo por conversa")}
-          valor={dinero(costo)}
+          valor={dinero(costo, moeda, tag)}
           icono={Target}
           tono="acento"
           actual={costo}
@@ -91,7 +90,7 @@ export function ResumenDeMeta({
         />
         <TarjetaDeMetrica
           rotulo={t("Investimento")}
-          valor={dinero(actual.gasto)}
+          valor={dinero(actual.gasto, moeda, tag)}
           icono={Coins}
           tono="aviso"
           actual={actual.gasto}

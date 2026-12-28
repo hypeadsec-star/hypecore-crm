@@ -17,6 +17,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import type { DesempenoDeTikTok } from "@/lib/channels/social/desempenho-tiktok";
+import { tagDeCifras } from "@/lib/metricas/formato";
 
 type Respuesta = { data: { conectada: boolean; desempeno: DesempenoDeTikTok | null } };
 
@@ -27,7 +28,7 @@ const leer = (dias: string, refrescar = false) =>
 
 export function TikTokOrganico({ podeConectar }: { podeConectar: boolean }) {
   const t = useT();
-  const tag = useTagDeIdioma();
+  const tag = tagDeCifras(useTagDeIdioma());
   const cliente = useQueryClient();
   const [dias, setDias] = useState("28");
   const [refrescando, setRefrescando] = useState(false);

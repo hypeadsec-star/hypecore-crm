@@ -119,10 +119,8 @@ describe("TenantOverview — status da Nuvemshop", () => {
     expect(badge.className).not.toBe(classeDaVariante("warning"));
   });
 
-  it("tenant sem integração diz 'Não integrado' em tom neutro", () => {
-    const badge = badgeNuvemshop(null);
-    expect(badge).toHaveTextContent("Não integrado");
-    expect(badge.className).toBe(classeDaVariante("neutral"));
+  it("tenant sem a integração não vê a linha dela (HYPECORE: não se usa no Equador)", () => {
+    expect(() => badgeNuvemshop(null)).toThrow();
   });
 
   it("nenhum status que o banco aceita vaza cru para a tela", () => {

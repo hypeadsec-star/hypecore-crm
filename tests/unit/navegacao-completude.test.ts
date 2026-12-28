@@ -34,6 +34,8 @@ const NAV_ALLOWLIST: Record<string, string> = {
   "/app": "redirect para /app/inbox — não é tela, é o ponto de entrada",
   "/app/ai/agents/new":
     "sub-fluxo de criar agente, alcançado pelo botão dentro da lista de Agentes",
+  "/app/integrations/nuvemshop":
+    "HYPECORE 5.0: plataforma brasileña sin uso en Ecuador; sale del buscador y la ruta queda para quien ya la tenga conectada",
   "/app/team/invite": "sub-fluxo de convite, alcançado de dentro de Equipe",
   "/app/team/novo":
     "sub-fluxo de criar usuário com senha provisória (#3876), alcançado pelo botão dentro de Equipe — mesma natureza do /app/team/invite",

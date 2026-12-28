@@ -14,16 +14,23 @@ import { logger } from "@/lib/logger";
 
 /** La red de esta cuenta (`metadata.social_platform`), o null si no se pudo leer. */
 async function redDeLaSesion(organizationId: string, accountId: string): Promise<string | null> {
-  const { data } = await createAdminClient()
-    .from("channel_sessions")
-    .select("metadata")
-    .eq("organization_id", organizationId)
-    .eq("provider", SOCIAL_PROVIDER)
-    .eq("zernio_account_id", accountId)
-    .is("archived_at", null)
-    .maybeSingle();
-  const red = (data?.metadata as Record<string, unknown> | null)?.social_platform;
-  return typeof red === "string" ? red : null;
+  // Saber la red solo afina el envío: si la lectura falla, se envía como en las
+  // demás redes en vez de tumbar el mensaje.
+  try {
+    const { data } = await createAdminClient()
+      .from("channel_sessions")
+      .select("metadata")
+      .eq("organization_id", organizationId)
+      .eq("provider", SOCIAL_PROVIDER)
+      .eq("zernio_account_id", accountId)
+      .is("archived_at", null)
+      .maybeSingle();
+    const red = (data?.metadata as Record<string, unknown> | null)?.social_platform;
+    return typeof red === "string" ? red : null;
+  } catch {
+    logger.warn("social: no se pudo leer la red de la cuenta", { organization_id: organizationId });
+    return null;
+  }
 }
 
 export const socialAdapter: ChannelAdapter = {

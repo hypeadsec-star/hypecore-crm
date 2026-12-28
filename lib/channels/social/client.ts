@@ -15,8 +15,10 @@ export async function socialRequest(
   path: string,
   body?: unknown,
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = body === undefined ? "GET" : "POST",
+  // Las métricas del proveedor viven en otra versión de su API; todo lo demás sigue en la 1.
+  versao: "v1" | "v2" = "v1",
 ): Promise<unknown> {
-  const response = await fetch(`${zernioBaseUrl()}/v1/${path}`, {
+  const response = await fetch(`${zernioBaseUrl()}/${versao}/${path}`, {
     method,
     redirect: "error",
     cache: "no-store",

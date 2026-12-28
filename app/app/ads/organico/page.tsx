@@ -19,6 +19,7 @@ import { existeConexaoDeLeitura } from "@/lib/plataformas-de-anuncio/credenciais
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { OrganicoClient } from "./_components/OrganicoClient";
+import { TikTokOrganico } from "./_components/TikTokOrganico";
 import { AbasDeAnuncios } from "@/app/app/ads/_components/AbasDeAnuncios";
 
 export const generateMetadata = () => tituloDaTela((t) => t("Redes (orgânico)"));
@@ -51,7 +52,7 @@ export default async function OrganicoPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("Redes (orgânico)")}</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
           {t(
-            "O que as suas Páginas do Facebook e contas de Instagram entregaram sem anúncio. Os números vêm da plataforma na hora — nada fica guardado aqui.",
+            "O que Facebook, Instagram e TikTok entregaram sem anúncio. Os números vêm da plataforma na hora — nada fica guardado aqui.",
           )}
         </p>
       </header>
@@ -80,6 +81,8 @@ export default async function OrganicoPage() {
           )}
         </div>
       )}
+
+      <TikTokOrganico podeConectar={podeConectar} />
     </div>
   );
 }

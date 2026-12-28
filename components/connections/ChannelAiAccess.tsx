@@ -31,7 +31,7 @@ interface Access {
  */
 function rotuloDaIdentidade(identidade: string): string {
   const [rede = "", , participante = ""] = identidade.split(":");
-  const nome = rede === "instagram" ? "Instagram" : rede === "facebook" ? "Facebook" : rede;
+  const nome = rede === "instagram" ? "Instagram" : rede === "facebook" ? "Facebook" : rede === "tiktok" ? "TikTok" : rede;
   return `${nome} · …${participante.slice(-6)}`;
 }
 

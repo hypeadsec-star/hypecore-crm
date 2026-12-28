@@ -8,12 +8,13 @@
  * quando o trecho não existe ou aparece mais de uma vez sem `todas`: uma troca
  * no lugar errado num prompt de atendimento é pior que troca nenhuma.
  *
- * Os limites de tamanho são os de `versionCreateSchema` (10 a 20.000
+ * Os limites de tamanho são os de `versionCreateSchema` (10 a 40.000
  * caracteres): conferidos aqui para a recusa dizer o motivo antes de o schema
  * devolver um erro genérico.
  */
 export const PROMPT_MIN = 10;
-export const PROMPT_MAX = 20000;
+/** HYPECORE 5.0: de 20.000 a 40.000. Las instrucciones de un agente comercial real ya tocaban el tope. */
+export const PROMPT_MAX = 40000;
 
 export interface Substituicao {
   procurar: string;

@@ -7,6 +7,7 @@
  * in `validateVersionReferences` and run BEFORE save AND inside the publish
  * Postgres function (defense in depth).
  */
+import { PROMPT_MAX, PROMPT_MIN } from "@/lib/ai/agents/editar-prompt";
 import { PALABRAS_DE_TRASPASO_PADRAO } from "@/lib/ai/agents/palabras-de-traspaso";
 import { z } from "zod";
 import { normalizarTags, TAMANHO_MAXIMO_DA_TAG } from "@/lib/contacts/tag-normalizada";
@@ -168,7 +169,7 @@ export type FollowupConfig = z.infer<typeof followupConfigSchema>;
 
 const versionShapeSchema = z
   .object({
-    system_prompt: z.string().trim().min(10).max(20000),
+    system_prompt: z.string().trim().min(PROMPT_MIN).max(PROMPT_MAX),
     provider: z.enum(PROVIDERS),
     model: z.string().trim().min(1).max(120),
     /**

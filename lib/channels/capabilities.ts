@@ -336,6 +336,8 @@ export const PROVIDER_EM_QUE_O_NUMERO_E_A_CONEXAO: ChannelProvider = CHANNEL_PRO
  */
 export const NOTA_DE_VOZ_POR_REDE_SOCIAL: Readonly<Record<string, NotaDeVoz>> = {
   instagram: "wav-only",
+  // TikTok solo recibe texto o UNA imagen por mensaje: no hay nota de voz.
+  tiktok: "none",
 };
 
 /**

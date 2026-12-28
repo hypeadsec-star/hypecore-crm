@@ -35,6 +35,7 @@ import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_FOLLOWUP_MODELOS } from "./followup-modelos";
 import { TEXTOS_COMENTARIOS_AUTOMATICOS } from "./comentarios-automaticos";
 import { FRASES_GRAVADAS, TEXTOS_DEPURACION } from "./depuracion";
+import { TEXTOS_HYPECORE_5 } from "./hypecore-5";
 import { ERRORES_DE_LA_API, FRASES_DE_LA_API } from "./errores-de-la-api";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { entradaDoCatalogo } from "./catalogos";
@@ -210,6 +211,7 @@ export const DICIONARIO: Traducoes = {
   ...TEXTOS_REVISAO_DE_TELAS,
   ...TEXTOS_COMENTARIOS_AUTOMATICOS,
   ...TEXTOS_DEPURACION,
+  ...TEXTOS_HYPECORE_5,
   ...ERRORES_DE_LA_API,
   ...TEXTOS_INICIO,
   ...TEXTOS_INICIO_GADGETS,
@@ -3266,8 +3268,8 @@ export const DICIONARIO: Traducoes = {
     es: "Escribe las instrucciones del agente (al menos una frase).",
   },
   "As instruções têm": { es: "Las instrucciones tienen" },
-  "caracteres, e o máximo é 20.000. Corte": {
-    es: "caracteres, y el máximo es 20.000. Recorta",
+  "caracteres, e o máximo é 40.000. Corte": {
+    es: "caracteres, y el máximo es 40.000. Recorta",
   },
   "para conseguir salvar.": { es: "para poder guardar." },
   "Escolha o modelo de inteligência artificial.": {

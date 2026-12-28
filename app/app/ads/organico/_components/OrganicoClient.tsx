@@ -1,8 +1,10 @@
 "use client";
 
+import { Eye, Heart, Megaphone, Users } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
+import { TarjetaDeMetrica } from "@/components/metricas/TarjetaDeMetrica";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -118,25 +120,6 @@ function Numero({ valor, formato }: { valor: number | null; formato: Intl.Number
   return <>{valor === null ? "—" : formato.format(valor)}</>;
 }
 
-function Ficha({
-  rotulo,
-  valor,
-  formato,
-}: {
-  rotulo: string;
-  valor: number | null;
-  formato: Intl.NumberFormat;
-}) {
-  return (
-    <div className="rounded-md border p-3">
-      <p className="text-xs text-muted-foreground">{rotulo}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">
-        <Numero valor={valor} formato={formato} />
-      </p>
-    </div>
-  );
-}
-
 function CartaoDePublicacao({
   p,
   formato,
@@ -216,6 +199,7 @@ function BlocoDaRede({
   formato: Intl.NumberFormat;
 }) {
   const t = useT();
+  const cifra = (v: number | null) => (v === null ? "—" : formato.format(v));
   return (
     <section className="flex flex-col gap-3" aria-label={titulo}>
       <h2 className="text-lg font-semibold">
@@ -223,10 +207,10 @@ function BlocoDaRede({
         {seguidoresDe ? <span className="ml-2 text-sm font-normal text-muted-foreground">{seguidoresDe}</span> : null}
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Ficha rotulo={t("Seguidores")} valor={rede.seguidores} formato={formato} />
-        <Ficha rotulo={t("Alcance")} valor={rede.alcance} formato={formato} />
-        <Ficha rotulo={t("Visualizações")} valor={rede.visualizacoes} formato={formato} />
-        <Ficha rotulo={t("Interações")} valor={rede.interacoes} formato={formato} />
+        <TarjetaDeMetrica principal rotulo={t("Seguidores")} valor={cifra(rede.seguidores)} icono={Users} tono="acento" />
+        <TarjetaDeMetrica rotulo={t("Alcance")} valor={cifra(rede.alcance)} icono={Megaphone} tono="aviso" />
+        <TarjetaDeMetrica rotulo={t("Visualizações")} valor={cifra(rede.visualizacoes)} icono={Eye} tono="info" />
+        <TarjetaDeMetrica rotulo={t("Interações")} valor={cifra(rede.interacoes)} icono={Heart} tono="exito" />
       </div>
       <h3 className="text-sm font-medium">{t("Melhores publicações do período")}</h3>
       {rede.melhores.length === 0 ? (

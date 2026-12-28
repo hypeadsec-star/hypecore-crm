@@ -10,6 +10,8 @@
  *     recarga (`lib/agent-engine/queue/espera-de-saldo.ts`);
  *   - a IA rascunhou uma proposta que só uma pessoa pode revisar e enviar
  *     (`lib/propostas/aviso-de-revisao.ts`);
+ *   - un cliente espera respuesta más del plazo elegido, o un WhatsApp se cayó
+ *     (HYPECORE 5.0: `lib/atendimento/sin-respuesta.ts`, `lib/channels/health.ts`);
  *   - um negócio entrou numa etapa que avisa (migration 0440) — com o valor
  *     do negócio no título e quantos entraram hoje no corpo
  *     (`./push-de-venda.ts`), para quem PODE VER aquele negócio: a gestão vê
@@ -90,6 +92,7 @@ export async function organizacaoDoPush(
 type Aviso = {
   id: string;
   kind: string;
+  severity: string | null;
   ref_kind: string | null;
   ref_id: string | null;
   title: string;
@@ -138,7 +141,7 @@ export async function pushDoAvisoDaCentral(
   // ⚠️ Organização junto do id: o client é service-role e ignora RLS.
   const { data, error } = await admin
     .from("agent_inbox_items")
-    .select("id, kind, ref_kind, ref_id, title, body, para_user_id")
+    .select("id, kind, severity, ref_kind, ref_id, title, body, para_user_id")
     .eq("organization_id", orgId)
     .eq("id", itemId)
     .maybeSingle();
@@ -180,7 +183,7 @@ export async function pushDoAvisoDaCentral(
  * nasce: é o que alcança a atribuição feita no mesmo turno da IA.
  */
 async function responsaveisDaPassagem(admin: SupabaseClient, orgId: string, item: Aviso): Promise<string[]> {
-  if (item.kind !== "handoff" || item.ref_kind !== "conversation" || !item.ref_id) return [];
+  if ((item.kind !== "handoff" && item.kind !== "cliente_sin_respuesta") || item.ref_kind !== "conversation" || !item.ref_id) return [];
   // ⚠️ Organização junto do id: o client é service-role e ignora RLS.
   const { data, error } = await admin
     .from("conversations")
@@ -253,6 +256,22 @@ async function montarPush(admin: SupabaseClient, orgId: string, item: Aviso): Pr
         corpoSemPrevia: body,
         tag,
         href: destinoDaPassagem(item),
+      },
+    };
+  }
+
+  // HYPECORE 5.0. Título y cuerpo nacieron en el idioma de la empresa y no llevan
+  // dato del cliente: solo el tiempo de espera o el nombre de la conexión.
+  if (item.kind === "cliente_sin_respuesta" || item.kind === "qr_rescan" || item.kind === "channel_number_alert") {
+    const body = truncar(item.body ?? "");
+    const espera = item.kind === "cliente_sin_respuesta";
+    return {
+      payload: {
+        title: truncar(item.title),
+        body,
+        corpoSemPrevia: body,
+        tag,
+        href: espera ? destinoDaPassagem(item) : "/app/connections",
       },
     };
   }

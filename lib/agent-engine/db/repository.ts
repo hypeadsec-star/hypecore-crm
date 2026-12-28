@@ -154,6 +154,10 @@ export type InboxKind =
   // `ref_kind='conversation'` e dedup por (kind, conversa): o mesmo contato
   // descartado duas vezes no mesmo dia é UM aviso, não dois.
   | 'followup_descartado'
+  // (migration 9524, HYPECORE) Un cliente escribió y nadie —ni la IA— le ha
+  // respondido en el plazo que eligió la empresa. Uno abierto por conversación;
+  // se cierra solo al responder (`lib/atendimento/sin-respuesta.ts`).
+  | 'cliente_sin_respuesta'
   | 'other';
 
 export interface InboxItemRow {

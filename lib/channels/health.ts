@@ -284,9 +284,10 @@ function defeitoSegueSemMedida(saude: SaudeObservada, motivoAtual: string | null
 export function avisoDaConexao(
   saude: SaudeObservada,
   apelido: string,
-  /** Só os avisos novos do número de pé com defeito saem no idioma da organização; os de queda seguem em português. */
+  /** El idioma de la organización: estos avisos también salen al celular, sin nadie logueado. */
   idioma: Idioma = "pt-BR",
 ): AvisoDeConexao | null {
+  const t = (texto: string) => traduzir(texto, idioma);
   if (!saude.reachable) {
     // "Não deu para perguntar" tem DOIS motivos que pedem ações opostas, e
     // tratá-los igual foi o defeito medido: numa VPS real a chave do WAHA foi
@@ -302,9 +303,9 @@ export function avisoDaConexao(
       return {
         kind: "channel_number_alert",
         severity: "critical",
-        title: `Conexão "${apelido}": o servidor de WhatsApp recusou a chave de acesso`,
+        title: t('Conexão "{apelido}": o servidor de WhatsApp recusou a chave de acesso').replace("{apelido}", apelido),
         body:
-          "Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp.",
+          t("Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp."),
         episodio: "CREDENCIAL_RECUSADA",
       };
     }
@@ -316,7 +317,7 @@ export function avisoDaConexao(
     return {
       kind: "channel_number_alert",
       severity: "warn",
-      title: `Não foi possível verificar a conexão "${apelido}"`,
+      title: t('Não foi possível verificar a conexão "{apelido}"').replace("{apelido}", apelido),
       body: saude.detail,
       episodio: "UNREACHABLE",
     };
@@ -350,16 +351,16 @@ export function avisoDaConexao(
       return {
         kind: "channel_number_alert",
         severity: "critical",
-        title: `WhatsApp "${apelido}" não voltou depois das tentativas automáticas de religar`,
-        body: `A conexão está presa em "Conectando…" e as ${limites.limite} tentativas de religar não a trouxeram de volta. Nenhuma mensagem entra nem sai por este número. Abra Conexões e use Reconectar: no modo padrão ele não pede o QR de novo.`,
+        title: t('WhatsApp "{apelido}" não voltou depois das tentativas automáticas de religar').replace("{apelido}", apelido),
+        body: t('A conexão está presa em "Conectando…" e as {n} tentativas de religar não a trouxeram de volta. Nenhuma mensagem entra nem sai por este número. Abra Conexões e use Reconectar: no modo padrão ele não pede o QR de novo.').replace("{n}", String(limites.limite)),
         episodio: "STARTING_PRESO_ESGOTADO",
       };
     }
     return {
       kind: "channel_number_alert",
       severity: "warn",
-      title: `WhatsApp "${apelido}" está preso em "Conectando…"`,
-      body: `A conexão está nesse estado há mais de ${minutos} minutos, e nesse estado nenhuma mensagem entra nem sai. O sistema vai tentar religá-la sozinho; se as tentativas acabarem sem volta, este aviso sobe para crítico.`,
+      title: t('WhatsApp "{apelido}" está preso em "Conectando…"').replace("{apelido}", apelido),
+      body: t("A conexão está nesse estado há mais de {n} minutos, e nesse estado nenhuma mensagem entra nem sai. O sistema vai tentar religá-la sozinho; se as tentativas acabarem sem volta, este aviso sobe para crítico.").replace("{n}", String(minutos)),
       episodio: "STARTING_PRESO",
     };
   }
@@ -370,8 +371,8 @@ export function avisoDaConexao(
     return {
       kind: "qr_rescan",
       severity: "critical",
-      title: `WhatsApp "${apelido}" desconectado — precisa escanear o QR de novo`,
-      body: "Enquanto isso não acontecer, nenhuma mensagem entra nem sai por esta conexão.",
+      title: t('WhatsApp "{apelido}" desconectado — precisa escanear o QR de novo').replace("{apelido}", apelido),
+      body: t("Enquanto isso não acontecer, nenhuma mensagem entra nem sai por esta conexão."),
       episodio: status,
     };
   }
@@ -379,8 +380,8 @@ export function avisoDaConexao(
   return {
     kind: "channel_number_alert",
     severity: "critical",
-    title: `WhatsApp "${apelido}" fora do ar (${status})`,
-    body: "Nenhuma mensagem entra nem sai por esta conexão até ela voltar.",
+    title: t('WhatsApp "{apelido}" fora do ar ({status})').replace("{apelido}", apelido).replace("{status}", status),
+    body: t("Nenhuma mensagem entra nem sai por esta conexão até ela voltar."),
     episodio: status,
   };
 }

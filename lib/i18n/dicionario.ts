@@ -899,13 +899,13 @@ export const DICIONARIO: Traducoes = {
   // ─── EMPRESAS, PESSOAS E IMPORTAÇÃO (metade B2B do #1621, de @renatofortal) ───
   "Arquivo": {"es": "Archivo"},
   "Atualizado": {"es": "Actualizado"},
-  "Buscar por nome ou CNPJ": {"es": "Buscar por nombre o CNPJ"},
+  "Buscar por nome ou CNPJ": {"es": "Buscar por nombre o RUC"},
   "Buscar por nome ou e-mail": {"es": "Buscar por nombre o correo"},
-  "Cadastro B2B — razão social, CNPJ e decisores.": {"es": "Registro B2B: razón social, CNPJ y decisores."},
-  "Cadastro B2B com CNPJ e enriquecimento via BrasilAPI.": {"es": "Registro B2B con CNPJ y datos completados por BrasilAPI."},
+  "Cadastro B2B — razão social, CNPJ e decisores.": {"es": "Registro B2B: razón social, RUC y decisores."},
+  "Cadastro B2B com CNPJ e enriquecimento via BrasilAPI.": {"es": "Registro B2B con RUC y datos completados por BrasilAPI."},
   "Cidade/UF": {"es": "Ciudad/Estado"},
   "Conflitos": {"es": "Conflictos"},
-  "CSV ou XLSX com empresa, CNPJ, pessoa, cargo, telefone e e-mail.": {"es": "CSV o XLSX con empresa, CNPJ, persona, cargo, teléfono y correo."},
+  "CSV ou XLSX com empresa, CNPJ, pessoa, cargo, telefone e e-mail.": {"es": "CSV o XLSX con empresa, RUC, persona, cargo, teléfono y correo."},
   "Dados cadastrais": {"es": "Datos de registro"},
   "Dados lidos no documento": { es: "Datos leídos en el documento" },
   "Não foi possível carregar os dados do documento agora.": {
@@ -919,7 +919,7 @@ export const DICIONARIO: Traducoes = {
   "Decisores e contatos — telefones ficam em Contatos.": {"es": "Decisores y contactos: los teléfonos quedan en Contactos."},
   "Decisores e contatos ligados a empresas, com vários telefones.": {"es": "Decisores y contactos vinculados a empresas, con varios teléfonos."},
   "Enriquecendo…": {"es": "Completando…"},
-  "Enriquecer CNPJ": {"es": "Completar por CNPJ"},
+  "Enriquecer CNPJ": {"es": "Completar por RUC"},
   "Enriquecimento": {"es": "Datos de BrasilAPI"},
   "Falha na importação.": {"es": "Falló la importación."},
   "Importações": {"es": "Importaciones"},
@@ -947,7 +947,7 @@ export const DICIONARIO: Traducoes = {
     es: "Sin teléfono ni correo, solo se registra la persona, vinculada a la empresa.",
   },
   "Buscar contato por nome ou telefone": { es: "Buscar contacto por nombre o teléfono" },
-  "Buscar empresa por nome ou CNPJ": { es: "Buscar empresa por nombre o CNPJ" },
+  "Buscar empresa por nome ou CNPJ": { es: "Buscar empresa por nombre o RUC" },
   "Buscar pessoa por nome ou e-mail": { es: "Buscar persona por nombre o correo" },
   "Criar nova pessoa": { es: "Crear nueva persona" },
   "Decisor": { es: "Decisor" },
@@ -977,7 +977,7 @@ export const DICIONARIO: Traducoes = {
   "certas": {"es": "correctas"},
   "conflitos": {"es": "conflictos"},
   "Empresas e pessoas (venda para empresas)": {"es": "Empresas y personas (venta a empresas)"},
-  "Ligado, cada empresa ganha no CRM o cadastro de Empresas (razão social e CNPJ, com os dados públicos preenchidos pela BrasilAPI), as Pessoas que decidem dentro delas, com vários telefones, e a importação de planilha CSV ou Excel. Consultar um CNPJ manda o número para a BrasilAPI. Desligado, as telas e o menu somem.": {"es": "Activado, cada empresa gana en el CRM el registro de Empresas (razón social y CNPJ, con los datos públicos completados por BrasilAPI), las Personas que deciden dentro de ellas, con varios teléfonos, y la importación de planillas CSV o Excel. Consultar un CNPJ envía el número a BrasilAPI. Desactivado, las pantallas y el menú desaparecen."},
+  "Ligado, cada empresa ganha no CRM o cadastro de Empresas (razão social e CNPJ, com os dados públicos preenchidos pela BrasilAPI), as Pessoas que decidem dentro delas, com vários telefones, e a importação de planilha CSV ou Excel. Consultar um CNPJ manda o número para a BrasilAPI. Desligado, as telas e o menu somem.": {"es": "Activado, cada empresa gana en el CRM el registro de Empresas (razón social y RUC, con los datos públicos completados por BrasilAPI), las Personas que deciden dentro de ellas, con varios teléfonos, y la importación de planillas CSV o Excel. Consultar un RUC envía el número a BrasilAPI. Desactivado, las pantallas y el menú desaparecen."},
   // ─── BUSCA DENTRO DA CONVERSA (extraída do PR #1793) ───
   "Resultados nas mensagens carregadas": { es: "Resultados en los mensajes cargados" },
   "Buscar nesta conversa": { es: "Buscar en esta conversación" },
@@ -1579,7 +1579,7 @@ export const DICIONARIO: Traducoes = {
   "Colunas opcionais, com o que a sua equipe já sabe de cada empresa: Diagnóstico, Oferta (o que oferecer) e Contexto.": {
     es: "Columnas opcionales, con lo que tu equipo ya sabe de cada empresa: Diagnóstico, Oferta (qué ofrecer) y Contexto.",
   },
-  'O que você escrever em Contexto (uma indicação, um encontro, uma conversa) e em Diagnóstico (o que qualquer um vê de fora, como site, Google e redes) pode aparecer na primeira mensagem como fato. Escreva só o que é verdade. Recados para a equipe, como "falar com calma", não aparecem na mensagem. Não escreva CPF nem telefone de pessoas.': { es: 'Lo que escribas en Contexto (una recomendación, un encuentro, una conversación) y en Diagnóstico (lo que cualquiera ve desde afuera, como el sitio, Google y las redes) puede aparecer en el primer mensaje como un hecho. Escribe solo lo que es verdad. Los recados para el equipo, como "hablar con calma", no aparecen en el mensaje. No escribas CPF ni teléfonos de personas.' },
+  'O que você escrever em Contexto (uma indicação, um encontro, uma conversa) e em Diagnóstico (o que qualquer um vê de fora, como site, Google e redes) pode aparecer na primeira mensagem como fato. Escreva só o que é verdade. Recados para a equipe, como "falar com calma", não aparecem na mensagem. Não escreva CPF nem telefone de pessoas.': { es: 'Lo que escribas en Contexto (una recomendación, un encuentro, una conversación) y en Diagnóstico (lo que cualquiera ve desde afuera, como el sitio, Google y las redes) puede aparecer en el primer mensaje como un hecho. Escribe solo lo que es verdad. Los recados para el equipo, como "hablar con calma", no aparecen en el mensaje. No escribas cédula ni teléfonos de personas.' },
   // #4360 — a lista da campanha de volta em CSV: só as não abordadas ou todas,
   // com a situação de cada empresa (a situação sai no idioma da organização).
   "Baixar lista": { es: "Descargar lista" },
@@ -6486,7 +6486,7 @@ export const DICIONARIO: Traducoes = {
     es: "Acepto el envío de cada mensaje de los clientes, uno por vez y sin el resto de la conversación, a {fornecedor} (modelo {modelo}), a través de OpenRouter, en Estados Unidos, sabiendo que el proveedor puede procesarlo en otro país y que, si ese modelo falla, el mensaje va a Jev, de TypeSafe AI, a través de OpenRouter. Nadie revisó los términos de privacidad, de retención y de entrenamiento de ese proveedor: la empresa asume esa revisión, en especial en los modelos gratuitos.",
   },
   "Ao ligar, cada mensagem que o cliente manda vai para {fornecedor} (modelo {modelo}), pela OpenRouter, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o modelo escolhido avaliar; se esse modelo falhar, a mensagem vai para o Jev, da TypeSafe AI, pela OpenRouter. Antes de sair, o sistema apaga CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
-    es: "Al activarlo, cada mensaje que envía el cliente va a {fornecedor} (modelo {modelo}), a través de OpenRouter, en Estados Unidos, uno por vez y sin el resto de la conversación, para que el modelo elegido lo evalúe; si ese modelo falla, el mensaje va a Jev, de TypeSafe AI, a través de OpenRouter. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
+    es: "Al activarlo, cada mensaje que envía el cliente va a {fornecedor} (modelo {modelo}), a través de OpenRouter, en Estados Unidos, uno por vez y sin el resto de la conversación, para que el modelo elegido lo evalúe; si ese modelo falla, el mensaje va a Jev, de TypeSafe AI, a través de OpenRouter. Antes de salir, el sistema borra del texto la cédula, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
   },
   "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confira com quem cuida da LGPD da empresa se os termos de {fornecedor}, que recebe as mensagens pela OpenRouter, cobrem esse tipo de dado.": {
     es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la ley de protección de datos trata como sensibles. Antes de activarlo, consulta con quien se ocupa de la protección de datos de la empresa si los términos de {fornecedor}, que recibe los mensajes a través de OpenRouter, cubren ese tipo de dato.",
@@ -6600,13 +6600,13 @@ export const DICIONARIO: Traducoes = {
     es: "Las tareas pausadas siguen así: después de activar Jev, reactívalas en la lista que aparece aquí.",
   },
   "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes de sair, o sistema apaga CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
-    es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
+    es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto la cédula, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
   },
   "Concordo com o envio de cada mensagem dos clientes, uma de cada vez e sem o resto da conversa, para a TypeSafe AI, nos Estados Unidos.": {
     es: "Estoy de acuerdo con el envío de cada mensaje de los clientes, uno por vez y sin el resto de la conversación, a TypeSafe AI, en Estados Unidos.",
   },
   "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, pela OpenRouter, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes de sair, o sistema apaga CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
-    es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, a través de OpenRouter, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
+    es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, a través de OpenRouter, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto la cédula, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
   },
   "Concordo com o envio de cada mensagem dos clientes, uma de cada vez e sem o resto da conversa, para a TypeSafe AI, pela OpenRouter, nos Estados Unidos.": {
     es: "Estoy de acuerdo con el envío de cada mensaje de los clientes, uno por vez y sin el resto de la conversación, a TypeSafe AI, a través de OpenRouter, en Estados Unidos.",
@@ -7029,7 +7029,7 @@ export const DICIONARIO: Traducoes = {
 
   // ─── Admin de plataforma: Tenants (lista + criação) ───
   "Novo tenant": { es: "Nuevo tenant" },
-  "Buscar por nome, slug ou CNPJ...": { es: "Buscar por nombre, slug o CNPJ..." },
+  "Buscar por nome, slug ou CNPJ...": { es: "Buscar por nombre, slug o RUC..." },
   "Buscar tenants": { es: "Buscar tenants" },
   Onboarding: { es: "Onboarding" },
   Suspenso: { es: "Suspendido" },
@@ -10003,7 +10003,7 @@ export const DICIONARIO: Traducoes = {
   Adiar: { es: "Posponer" },
   "Ex.: Roteador de vendas": { es: "Ej.: Enrutador de ventas" },
   Perfil: { es: "Perfil" },
-  CNPJ: { es: "CNPJ" },
+  CNPJ: { es: "RUC" },
   "Cole o endereço acima no campo \"Action\" (ou \"URL de envio\") do seu formulário.": {
     es: "Pega la dirección de arriba en el campo \"Action\" (o \"URL de envío\") de tu formulario.",
   },
@@ -11696,7 +11696,7 @@ export const DICIONARIO: Traducoes = {
   "Agrupados por": { es: "Agrupados por" },
   "mesmo telefone": { es: "mismo teléfono" },
   "mesmo e-mail": { es: "mismo correo" },
-  "mesmo CPF": { es: "mismo CPF" },
+  "mesmo CPF": { es: "misma cédula" },
   "mesma conta de WhatsApp": { es: "misma cuenta de WhatsApp" },
   "telefone que o WhatsApp deixou em conflito": {
     es: "teléfono que WhatsApp dejó en conflicto",
@@ -11769,7 +11769,7 @@ export const DICIONARIO: Traducoes = {
     es: "Uno de los contactos no está disponible. Puede haberse anonimizado o fusionado con otro.",
   },
   "Mesmo telefone, mesmo e-mail, mesmo CPF ou a mesma conta de WhatsApp não se dispensa: junte as fichas.": {
-    es: "Mismo teléfono, mismo correo, mismo CPF o la misma cuenta de WhatsApp no se descarta: fusione las fichas.",
+    es: "Mismo teléfono, mismo correo, misma cédula o la misma cuenta de WhatsApp no se descarta: fusione las fichas.",
   },
   "Não foi possível dispensar a sugestão agora.": { es: "No fue posible descartar la sugerencia ahora." },
   "Mostrando os duplicados entre os contatos mais antigos. Junte estes e reabra para ver os próximos.": {
@@ -11892,7 +11892,7 @@ export const DICIONARIO: Traducoes = {
   "Preencha pelo menos um identificador (email ou telefone).": {
     es: "Completa al menos un identificador (email o teléfono).",
   },
-  "CPF (opcional)": { es: "CPF (opcional)" },
+  "CPF (opcional)": { es: "Cédula (opcional)" },
   "Criar contato": { es: "Crear contacto" },
   "Trocar contato": { es: "Cambiar contacto" },
   "Sem contato, este negócio não recebe WhatsApp nem entra nas automações.": {
@@ -12033,7 +12033,7 @@ export const DICIONARIO: Traducoes = {
     es: "el proveedor de inteligencia artificial contratado por el operador, que recibe el fragmento de la conversación necesario para generar la respuesta o evaluar la conversación;",
   },
   "quando o operador liga o Jev (desligado por padrão), a TypeSafe AI, nos Estados Unidos, que recebe cada mensagem do cliente, sozinha e já sem CPF, telefone e e-mail, para avaliar se ele está irritado, se a mensagem tenta manipular o atendimento automático, a qual área da empresa ela se destina, se ela pede para falar com uma pessoa ou para parar de receber mensagens e, quando ela responde a um follow-up, em qual das saídas do fluxo ela se encaixa;": {
-    es: "cuando el operador activa Jev (desactivado por defecto), TypeSafe AI, en Estados Unidos, que recibe cada mensaje del cliente, por separado y ya sin CPF, teléfono ni correo, para evaluar si está molesto, si el mensaje intenta manipular la atención automática, a qué área de la empresa se dirige, si pide hablar con una persona o dejar de recibir mensajes y, cuando responde a un seguimiento, en cuál de las salidas del flujo encaja;",
+    es: "cuando el operador activa Jev (desactivado por defecto), TypeSafe AI, en Estados Unidos, que recibe cada mensaje del cliente, por separado y ya sin cédula, teléfono ni correo, para evaluar si está molesto, si el mensaje intenta manipular la atención automática, a qué área de la empresa se dirige, si pide hablar con una persona o dejar de recibir mensajes y, cuando responde a un seguimiento, en cuál de las salidas del flujo encaja;",
   },
   "quando o operador cadastra uma chave de Mapas (desligado por padrão), o Google, que recebe as coordenadas da localização que o cliente compartilhou, para devolver a rua e a cidade aproximadas;": {
     es: "cuando el operador registra una clave de Mapas (desactivado por defecto), Google, que recibe las coordenadas de la ubicación que el cliente compartió, para devolver la calle y la ciudad aproximadas;",
@@ -14272,7 +14272,7 @@ export const DICIONARIO: Traducoes = {
     es: "Este negocio ya tiene una copia abierta en este embudo. Continúa la atención por ella.",
   },
   "O rascunho foi salvo; o nome do agente não mudou.": { es: "El borrador se guardó; el nombre del agente no cambió." },
-  "Já existe um contato com este CPF.": { es: "Ya existe un contacto con este CPF." },
+  "Já existe um contato com este CPF.": { es: "Ya existe un contacto con esta cédula." },
   "Já existe um contato com este e-mail.": { es: "Ya existe un contacto con este correo electrónico." },
   "Já existe um contato com este telefone.": { es: "Ya existe un contacto con este teléfono." },
   "Janela inválida.": { es: "Ventana inválida." },
@@ -14782,7 +14782,7 @@ export const DICIONARIO: Traducoes = {
     es: "De aquí salen el documento del contacto, la ley citada en el documento de acceso y el plazo en días hábiles. Solo aparecen países con la ley revisada: la lista es corta a propósito.",
   },
   "A citação do RGPD (artigo 15.º do Regulamento (UE) 2016/679) foi conferida contra o texto oficial numa revisão feita por IA, sem advogado em Portugal. Os prazos do sistema (7 e 15 dias úteis) são mais curtos que o prazo legal de um mês, e o relatório de acesso ainda não traz todas as informações do art. 15.º. Trocar o país muda a regra do documento do contato: a partir daí, CPF enviado por API, importação ou integração é recusado como NIF inválido. O sistema não substitui o seu encarregado da proteção de dados: confirme com ele os textos enviados aos titulares, sobretudo nas campanhas de marketing, que em Portugal, em regra, exigem consentimento prévio (Lei 41/2004, art. 13.º-A).": {
-    es: "La cita del RGPD (artículo 15 del Reglamento (UE) 2016/679) se comprobó contra el texto oficial en una revisión hecha por IA, sin abogado en Portugal. Los plazos del sistema (7 y 15 días hábiles) son más cortos que el plazo legal de un mes, y el informe de acceso todavía no incluye toda la información del art. 15. Cambiar el país cambia la regla del documento del contacto: a partir de ahí, un CPF enviado por API, importación o integración se rechaza como NIF no válido. El sistema no sustituye a su delegado de protección de datos: confirme con él los textos que se envían a los titulares, sobre todo en las campañas de marketing, que en Portugal, por regla general, exigen consentimiento previo (Ley 41/2004, art. 13.º-A).",
+    es: "La cita del RGPD (artículo 15 del Reglamento (UE) 2016/679) se comprobó contra el texto oficial en una revisión hecha por IA, sin abogado en Portugal. Los plazos del sistema (7 y 15 días hábiles) son más cortos que el plazo legal de un mes, y el informe de acceso todavía no incluye toda la información del art. 15. Cambiar el país cambia la regla del documento del contacto: a partir de ahí, una cédula enviado por API, importación o integración se rechaza como NIF no válido. El sistema no sustituye a su delegado de protección de datos: confirme con él los textos que se envían a los titulares, sobre todo en las campañas de marketing, que en Portugal, por regla general, exigen consentimiento previo (Ley 41/2004, art. 13.º-A).",
   },
   "Vale para todo preço do catálogo. Produto já cadastrado guarda a moeda com que nasceu.": {
     es: "Se aplica a todos los precios del catálogo. Un producto ya registrado conserva la moneda con la que se creó.",
@@ -15806,7 +15806,7 @@ export const DICIONARIO: Traducoes = {
   "linhas por importação — divida a planilha.": {
     es: "filas por importación — divide la hoja de cálculo.",
   },
-  "CPF inválido: ": { es: "CPF inválido: " },
+  "CPF inválido: ": { es: "Cédula inválida: " },
   "dados inválidos": { es: "datos inválidos" },
   // ─── Fase A: mensagens de erro de rotas de API (codemod + revisão manual) ───
   "A decisão não pôde ser registrada. Nada foi enviado ao cliente.": { es: "No se pudo registrar la decisión. No se envió nada al cliente." },
@@ -16239,7 +16239,7 @@ export const DICIONARIO: Traducoes = {
   "O agente pode consultar o que o sistema achou no site da empresa prospectada (tem site, está fora do ar, problemas) em qualquer momento da conversa.": { es: "El agente puede consultar lo que el sistema encontró en el sitio web de la empresa prospectada (si tiene sitio, si está fuera del aire, problemas) en cualquier momento de la conversación." },
   "Análise do site da empresa": { es: "Análisis del sitio web de la empresa" },
   "Registrar o diagnóstico da empresa": { es: "Registrar el diagnóstico de la empresa" },
-  "Grava na ficha do contato o segmento, o CNPJ, o diagnóstico da empresa e a oferta sugerida, com o selo Escrito pela IA. Depois que alguém da equipe escreve o diagnóstico ou a oferta na aba Diagnóstico, a IA não troca mais o que está lá. Não mexe nas observações da equipe nem nos outros campos da ficha.": { es: "Guarda en la ficha del contacto el segmento, el CNPJ, el diagnóstico de la empresa y la oferta sugerida, con el sello Escrito por la IA. Después de que alguien del equipo escriba el diagnóstico o la oferta en la pestaña Diagnóstico, la IA ya no cambia lo que hay allí. No toca las observaciones del equipo ni los demás campos de la ficha." },
+  "Grava na ficha do contato o segmento, o CNPJ, o diagnóstico da empresa e a oferta sugerida, com o selo Escrito pela IA. Depois que alguém da equipe escreve o diagnóstico ou a oferta na aba Diagnóstico, a IA não troca mais o que está lá. Não mexe nas observações da equipe nem nos outros campos da ficha.": { es: "Guarda en la ficha del contacto el segmento, el RUC, el diagnóstico de la empresa y la oferta sugerida, con el sello Escrito por la IA. Después de que alguien del equipo escriba el diagnóstico o la oferta en la pestaña Diagnóstico, la IA ya no cambia lo que hay allí. No toca las observaciones del equipo ni los demás campos de la ficha." },
   "Cria uma sugestão de retomar o contato com um cliente que esfriou, para uma pessoa aprovar antes de qualquer envio.": {
     es: "Crea una sugerencia de retomar el contacto con un cliente que se enfrió, para que una persona la apruebe antes de cualquier envío.",
   },
@@ -18278,9 +18278,9 @@ export const DICIONARIO: Traducoes = {
     es: "Revisa antes de usar. El sello de la IA desaparece cuando guardas un cambio en el diagnóstico o en la oferta.",
   },
   "O CNPJ digitado não é válido. Confira e salve de novo.": {
-    es: "El CNPJ ingresado no es válido. Revísalo y guarda de nuevo.",
+    es: "El RUC ingresado no es válido. Revísalo y guarda de nuevo.",
   },
-  "CNPJ inválido.": { es: "CNPJ inválido." },
+  "CNPJ inválido.": { es: "RUC inválido." },
   "Diagnóstico salvo.": { es: "Diagnóstico guardado." },
   "Ex.: clínica odontológica": { es: "Ej.: clínica odontológica" },
   "O que a empresa faz, o que falta e onde podemos ajudar": {
@@ -18812,15 +18812,15 @@ export const DICIONARIO: Traducoes = {
   "Nova empresa": { es: "Nueva empresa" },
   // Ciclo B2B da issue #1937: consulta de CNPJ antes de criar, edição e
   // exclusão segura na tela de detalhe.
-  "Consultar CNPJ": { es: "Consultar CNPJ" },
+  "Consultar CNPJ": { es: "Consultar RUC" },
   "Consultando…": { es: "Consultando…" },
   "Dados públicos preenchidos. Revise antes de criar.": {
     es: "Datos públicos completados. Revísalos antes de crear.",
   },
   "Já existe uma empresa com este CNPJ nesta organização. Revise antes de criar.": {
-    es: "Ya existe una empresa con este CNPJ en esta organización. Revísala antes de crear.",
+    es: "Ya existe una empresa con este RUC en esta organización. Revísala antes de crear.",
   },
-  "Não foi possível consultar o CNPJ.": { es: "No fue posible consultar el CNPJ." },
+  "Não foi possível consultar o CNPJ.": { es: "No fue posible consultar el RUC." },
   Rua: { es: "Calle" },
   Bairro: { es: "Barrio" },
   Cidade: { es: "Ciudad" },
@@ -18830,7 +18830,7 @@ export const DICIONARIO: Traducoes = {
   "A exclusão apaga o cadastro da empresa. Se houver pessoas vinculadas, a exclusão é recusada e a tela mostra o motivo; nada é apagado.": {
     es: "La eliminación borra el registro de la empresa. Si hay personas vinculadas, la eliminación se rechaza y la pantalla muestra el motivo; no se borra nada.",
   },
-  "Buscar por nome, fantasia ou CNPJ…": { es: "Buscar por nombre, fantasía o CNPJ…" },
+  "Buscar por nome, fantasia ou CNPJ…": { es: "Buscar por nombre, fantasía o RUC…" },
   "Erro ao carregar empresas.": { es: "Error al cargar empresas." },
   "Nenhuma empresa ainda.": { es: "Ninguna empresa todavía." },
   "Cadastre a primeira para agrupar os contatos de um mesmo cliente.": {
@@ -18873,7 +18873,7 @@ export const DICIONARIO: Traducoes = {
   "Erro ao carregar empresa.": { es: "Error al cargar empresa." },
   Observações: { es: "Observaciones" },
   "Já existe uma empresa com este CNPJ nesta organização.": {
-    es: "Ya existe una empresa con este CNPJ en esta organización.",
+    es: "Ya existe una empresa con este RUC en esta organización.",
   },
   "Contato ou empresa inválidos para este vínculo.": {
     es: "Contacto o empresa inválidos para este vínculo.",
@@ -19042,7 +19042,7 @@ export const DICIONARIO: Traducoes = {
   "Fluxos principais": { es: "Flujos principales" },
   Vencimento: { es: "Vencimiento" },
   "Vinculando…": { es: "Vinculando…" },
-  "Vincular pelo CNPJ": { es: "Vincular por CNPJ" },
+  "Vincular pelo CNPJ": { es: "Vincular por RUC" },
   Vinculado: { es: "Vinculado" },
   "Vincular cobrança": { es: "Vincular cobro" },
   "Encontre a empresa ou o contato dono desta cobrança no Asaas.": {
@@ -19088,7 +19088,7 @@ export const DICIONARIO: Traducoes = {
     es: "El servidor respondió, pero ninguna de las cinco consultas fue encontrada en él. Revisa si es el servidor correcto.",
   },
   "As consultas partem do CPF ou CNPJ do cadastro do cliente. Sem documento na ficha, o assistente pede o documento e abre um atendimento para alguém completar o cadastro.": {
-    es: "Las consultas parten del CPF o CNPJ del registro del cliente. Sin documento en la ficha, el asistente pide el documento y abre una atención para que alguien complete el registro.",
+    es: "Las consultas parten de la cédula o RUC del registro del cliente. Sin documento en la ficha, el asistente pide el documento y abre una atención para que alguien complete el registro.",
   },
   "Marque as consultas nas ferramentas do agente para ele poder usá-las.": {
     es: "Marca las consultas en las herramientas del agente para que pueda usarlas.",
@@ -19942,7 +19942,7 @@ export const DICIONARIO: Traducoes = {
   "Montando o roteiro": { es: "Armando el guion" },
   "Crie o roteiro e dê um nome.": { es: "Crea el guion y dale un nombre." },
   "No Início, escreva as palavras-gatilho: quando a mensagem do cliente tiver uma delas, o roteiro começa sozinho. Ele também começa por uma intenção em IA › Roteadores, ou quando o card do cliente entra numa etapa do funil que você marcar.": { es: "En el Inicio, escribe las palabras clave: cuando el mensaje del cliente tenga una de ellas, el guion empieza solo. También empieza por una intención en IA › Enrutadores, o cuando la tarjeta del cliente entra en una etapa del embudo que marques." },
-  "Adicione uma Pergunta para cada dado, com uma chave curta (ex.: cidade), o tipo e se é obrigatória. O tipo CPF confere o dígito verificador.": { es: "Agrega una Pregunta para cada dato, con una clave corta (ej.: ciudad), el tipo y si es obligatoria. El tipo CPF valida el dígito verificador." },
+  "Adicione uma Pergunta para cada dado, com uma chave curta (ex.: cidade), o tipo e se é obrigatória. O tipo CPF confere o dígito verificador.": { es: "Agrega una Pregunta para cada dato, con una clave corta (ej.: ciudad), el tipo y si es obligatoria. El tipo cédula valida el dígito verificador." },
   "Se quiser, adicione uma Skill — um procedimento da loja que a IA usa naquele passo.": { es: "Si quiere, agregue una Skill: un procedimiento de la tienda que la IA usa en ese paso." },
   "Ligue as caixas em linha, do Início ao Fim. No Fim, escolha o que acontece ao concluir: nada, orientar a IA, chamar uma skill ou começar outro roteiro.": { es: "Conecta las cajas en línea, del Inicio al Fin. En el Fin, elige qué pasa al concluir: nada, orientar a la IA, llamar una skill o empezar otro guion." },
   "Publique.": { es: "Publique." },
@@ -20009,7 +20009,7 @@ export const DICIONARIO: Traducoes = {
   "Respostas no negócio": { es: "Respuestas en el negocio" },
   "Este contato tem mais de um negócio aberto: até alguém escolher, as respostas de negócio não são gravadas.": { es: "Este contacto tiene más de un negocio abierto: hasta que alguien elija, las respuestas de negocio no se guardan." },
   "Este contato não tem negócio aberto: as respostas de negócio ficam pendentes até abrir um.": { es: "Este contacto no tiene ningún negocio abierto: las respuestas de negocio quedan pendientes hasta que se abra uno." },
-  "Ligado, cada empresa pode montar roteiros de perguntas que a IA conduz durante a conversa (nome, CPF, interesse…), e as respostas aparecem na ficha do cliente. Desligado, a tela, o menu e o roteiro no atendimento da IA somem.": { es: "Activado, cada empresa puede armar guiones de preguntas que la IA conduce durante la conversación (nombre, CPF, interés…), y las respuestas aparecen en la ficha del cliente. Desactivado, la pantalla, el menú y el guion en la atención de la IA desaparecen." },
+  "Ligado, cada empresa pode montar roteiros de perguntas que a IA conduz durante a conversa (nome, CPF, interesse…), e as respostas aparecem na ficha do cliente. Desligado, a tela, o menu e o roteiro no atendimento da IA somem.": { es: "Activado, cada empresa puede armar guiones de preguntas que la IA conduce durante la conversación (nombre, cédula, interés…), y las respuestas aparecen en la ficha del cliente. Desactivado, la pantalla, el menú y el guion en la atención de la IA desaparecen." },
   "Ligado, cada empresa pode ligar em Configurações › Propostas o módulo de proposta comercial: a IA levanta o que o cliente precisa, monta a proposta pelos modelos da empresa e o PDF sai pelo WhatsApp. Desligado, nenhuma empresa vê a tela, o menu nem as ferramentas do agente.": { es: "Activado, cada empresa puede activar en Configuración › Propuestas el módulo de propuesta comercial: la IA releva lo que el cliente necesita, arma la propuesta con las plantillas de la empresa y el PDF sale por WhatsApp. Desactivado, ninguna empresa ve la pantalla, el menú ni las herramientas del agente." },
   "Recurso não encontrado.": { es: "Recurso no encontrado." },
   // ─── C-076: Comandos pelo celular (#on/#off) ───
@@ -20251,7 +20251,7 @@ export const DICIONARIO: Traducoes = {
   "O agente consulta o banco de outro sistema da empresa, como um ERP ou outro CRM.": { es: "El agente consulta la base de datos de otro sistema de la empresa, como un ERP u otro CRM." },
   "A IA conduz um roteiro de perguntas na conversa e grava as respostas na ficha do cliente.": { es: "La IA conduce un guion de preguntas en la conversación y guarda las respuestas en la ficha del cliente." },
   "A IA monta a proposta pelos modelos da empresa e o PDF sai pelo WhatsApp.": { es: "La IA arma la propuesta con las plantillas de la empresa y el PDF sale por WhatsApp." },
-  "Cadastro de empresas por CNPJ, das pessoas que decidem nelas e importação de planilha.": { es: "Registro de empresas por CNPJ, de las personas que deciden en ellas e importación de planillas." },
+  "Cadastro de empresas por CNPJ, das pessoas que decidem nelas e importação de planilha.": { es: "Registro de empresas por RUC, de las personas que deciden en ellas e importación de planillas." },
   "Contratos de honorários com parcelas e o controle do que já foi pago.": { es: "Contratos de honorarios con cuotas y el control de lo que ya se pagó." },
   // #1907 item 4 — a linha do módulo `financeiro` em `MODULOS_OPCIONAIS`
   // (`lib/recursos-opcionais/catalogo.ts:124`). Enquanto faltava, o módulo
@@ -20856,7 +20856,7 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível ler a assinatura.": { es: "No se pudo leer la suscripción." },
   "Não foi possível reservar o pagamento.": { es: "No se pudo reservar el pago." },
   "Não foi possível gerar o link de pagamento. Tente de novo em instantes.": { es: "No se pudo generar el enlace de pago. Inténtalo de nuevo en unos instantes." },
-  "Informe o CPF ou CNPJ de quem paga: o provedor de pagamento exige para emitir a cobrança.": { es: "Indica el CPF o CNPJ de quien paga: el proveedor de pago lo exige para emitir el cobro." },
+  "Informe o CPF ou CNPJ de quem paga: o provedor de pagamento exige para emitir a cobrança.": { es: "Indica la cédula o RUC de quien paga: el proveedor de pago lo exige para emitir el cobro." },
   "A Stripe só avisa pagamentos num endereço https público (ex.: https://crm.example.com). Configure o domínio do sistema com HTTPS e volte aqui.": { es: "Stripe solo avisa pagos en una dirección https pública (ej.: https://crm.example.com). Configura el dominio del sistema con HTTPS y vuelve aquí." },
   "Modo de teste: suas empresas reais ainda não conseguem pagar. Quando a compra de teste der certo, troque para a chave de produção em Conexão.": { es: "Modo de prueba: tus empresas reales todavía no pueden pagar. Cuando la compra de prueba funcione, cambia a la clave de producción en Conexión." },
   "{n} aviso de pagamento recusado nas últimas 24 h: a assinatura não confere. Conecte a chave de novo na aba Conexão.": { es: "{n} aviso de pago rechazado en las últimas 24 h: la firma no coincide. Conecta la clave de nuevo en la pestaña Conexión." },
@@ -20944,11 +20944,11 @@ export const DICIONARIO: Traducoes = {
   "Token dos avisos de pagamento do Asaas": { es: "Token de los avisos de pago de Asaas" },
   "Confere que um aviso de pagamento veio mesmo do Asaas. É criado quando você conecta a chave; se o Asaas pedir o cadastro manual do aviso, a tela mostra o token uma única vez.": { es: "Comprueba que un aviso de pago vino realmente de Asaas. Se crea cuando conectas la clave; si Asaas pide registrar el aviso a mano, la pantalla muestra el token una sola vez." },
   // ─── cobrança: documento de quem paga (PR 3b) ───
-  "CPF ou CNPJ de quem paga": { es: "CPF o CNPJ de quien paga" },
+  "CPF ou CNPJ de quem paga": { es: "Cédula o RUC de quien paga" },
   "Vai direto para o Asaas, que emite a cobrança neste documento; não fica guardado neste sistema. Confira antes de assinar: para trocar depois, fale com quem administra o sistema.": { es: "Va directo a Asaas, que emite el cobro con este documento; no queda guardado en este sistema. Revísalo antes de suscribirte: para cambiarlo después, habla con quien administra el sistema." },
-  "Confira o CPF ou CNPJ: os dígitos não batem.": { es: "Revisa el CPF o CNPJ: los dígitos no coinciden." },
-  "Informe o CPF ou CNPJ de quem paga.": { es: "Informa el CPF o CNPJ de quien paga." },
-  "O provedor de pagamento não aceitou este CPF ou CNPJ. Confira o número ou informe outro documento.": { es: "El proveedor de pago no aceptó este CPF o CNPJ. Revisa el número o informa otro documento." },
+  "Confira o CPF ou CNPJ: os dígitos não batem.": { es: "Revisa la cédula o RUC: los dígitos no coinciden." },
+  "Informe o CPF ou CNPJ de quem paga.": { es: "Informa la cédula o RUC de quien paga." },
+  "O provedor de pagamento não aceitou este CPF ou CNPJ. Confira o número ou informe outro documento.": { es: "El proveedor de pago no aceptó esta cédula o RUC. Revisa el número o informa otro documento." },
   "Regularize o pagamento antes de trocar de plano.": { es: "Regulariza el pago antes de cambiar de plan." },
   "A mensalidade de agora ainda não foi paga. Pague em \"Pagar agora\" e troque de plano depois que o pagamento for confirmado (Pix: minutos; boleto: até 1 dia útil).": { es: "La mensualidad actual aún no está pagada. Paga en \"Pagar ahora\" y cambia de plan después de que se confirme el pago (Pix: minutos; boleto: hasta 1 día hábil)." },
   "Sua fatura está pronta. Pague por Pix, boleto ou cartão.": { es: "Tu factura está lista. Paga con Pix, boleto o tarjeta." },
@@ -21612,7 +21612,7 @@ export const DICIONARIO: Traducoes = {
   "Texto fixo": { es: "Texto fijo" },
   "Texto livre": { es: "Texto libre" },
   "Escolha numa lista": { es: "Elegir de una lista" },
-  "CPF (confere o dígito)": { es: "CPF (verifica el dígito)" },
+  "CPF (confere o dígito)": { es: "Cédula (verifica el dígito)" },
   "já passou há": { es: "ya pasó hace" },
   falta: { es: "faltan" },
   "Casar resposta": { es: "Coincidir respuesta" },
@@ -23495,12 +23495,12 @@ export const DICIONARIO: Traducoes = {
   "Até 6 meses": { es: "Hasta 6 meses" },
   "Buscar paciente": { es: "Buscar paciente" },
   "Buscar por": { es: "Buscar por" },
-  "Busque por CPF ou telefone e escolha a pessoa. Responsável e dependente podem compartilhar o mesmo número.": { es: "Busca por CPF o teléfono y elige a la persona. Responsable y dependiente pueden compartir el mismo número." },
-  "CPF": { es: "CPF" },
-  "CPF do paciente": { es: "CPF del paciente" },
-  "CPF do responsável": { es: "CPF del responsable" },
-  "CPF não informado": { es: "CPF no informado" },
-  "CPF ou telefone": { es: "CPF o teléfono" },
+  "Busque por CPF ou telefone e escolha a pessoa. Responsável e dependente podem compartilhar o mesmo número.": { es: "Busca por cédula o teléfono y elige a la persona. Responsable y dependiente pueden compartir el mismo número." },
+  "CPF": { es: "Cédula" },
+  "CPF do paciente": { es: "Cédula del paciente" },
+  "CPF do responsável": { es: "Cédula del responsable" },
+  "CPF não informado": { es: "Cédula no informada" },
+  "CPF ou telefone": { es: "Cédula o teléfono" },
   "Cadastrar paciente": { es: "Registrar paciente" },
   "Cadastro de paciente": { es: "Registro de paciente" },
   "Cadastro do paciente": { es: "Registro del paciente" },

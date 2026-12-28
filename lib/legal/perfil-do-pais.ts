@@ -355,6 +355,23 @@ export function isValidCedulaEc(raw: string): boolean {
   return (10 - (suma % 10)) % 10 === parseInt(s[9]!, 10);
 }
 
+/**
+ * RUC ecuatoriano: 13 dígitos. Persona natural = cédula válida + establecimiento
+ * (`001`…). Sociedad privada (tercer dígito 9) y entidad pública (tercer dígito
+ * 6) se validan por FORMA: el SRI ya emite números de sociedad que no cumplen
+ * el módulo 11 histórico, y rechazarlos dejaría fuera a empresas reales.
+ */
+export function isValidRucEc(raw: string): boolean {
+  const s = raw.replace(/[.\-\s]/g, "");
+  if (!/^\d{13}$/.test(s) || /^(\d)\1{12}$/.test(s)) return false;
+  if (s.endsWith("000")) return false;
+  const provincia = parseInt(s.slice(0, 2), 10);
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return false;
+  const tercero = s[2]!;
+  if (tercero === "9" || tercero === "6") return true;
+  return isValidCedulaEc(s.slice(0, 10));
+}
+
 const DOCUMENTO_BR: DocumentoDoTitular = {
   rotulo: "CPF",
   exemplo: "000.000.000-00",

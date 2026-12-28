@@ -165,6 +165,22 @@ async function confirmar({
   };
   const sair = async (path: string) => (pelaPonte ? paraTelaAutenticada(path) : redirectTo(path));
 
+  // CAMBIO DEL PROPIO CORREO (HYPECORE 5.0). Quien valida y aplica el cambio es
+  // GoTrue, ANTES de mandar aquí: no hay cuenta que crear ni empresa que
+  // provisionar. Con doble confirmación, el primer enlace vuelve SIN `code`, y
+  // no es un error. El intercambio se intenta para refrescar la sesión; si
+  // falla, el perfil muestra el correo vigente (o pide entrar).
+  if (type === "email_change") {
+    const supabase = await createClient();
+    const { data } = tokenHash
+      ? await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
+      : code
+        ? await supabase.auth.exchangeCodeForSession(code)
+        : { data: null };
+    if (data?.user) invalidarUsuario(data.user.id);
+    return await sair("/app/settings/profile?correo=confirmado");
+  }
+
   if (!(tokenHash && type) && !code) {
     return redirectTo("/login?error=link_invalido");
   }

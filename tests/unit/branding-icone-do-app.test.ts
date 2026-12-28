@@ -17,6 +17,11 @@ const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
   "base64",
 );
+// O mesmo vermelho com canal alfa (RGBA): um logo solto, que ganha fundo e respiro.
+const pngComAlfa = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmP4z8DwHwAFAAH/NQZ7kgAAAABJRU5ErkJggg==",
+  "base64",
+);
 const marca = {
   nome: "Central",
   logoUrl: null,
@@ -96,7 +101,7 @@ describe("PNG real do aplicativo", () => {
     [512, 0.56],
   ] as const)("o desenho encolhe para a zona segura (%i, conteúdo %f) e o fundo ocupa o lado inteiro", async (lado, conteudo) => {
     const corpo = Buffer.from(
-      await gerarIconeDoApp(lado, marca, `data:image/png;base64,${png.toString("base64")}`, conteudo),
+      await gerarIconeDoApp(lado, marca, `data:image/png;base64,${pngComAlfa.toString("base64")}`, conteudo),
     );
     expect(corpo.readUInt32BE(16)).toBe(lado);
     expect(corpo.readUInt32BE(20)).toBe(lado);
@@ -106,6 +111,17 @@ describe("PNG real do aplicativo", () => {
     // A margem que o recorte do sistema come é fundo; o desenho fica no centro.
     expect(pixel(Math.floor((lado * (1 - conteudo)) / 4), meio)).toEqual([255, 255, 255]);
     expect(pixel(meio, meio)).toEqual([255, 0, 0]);
+  });
+  it.each([
+    [180, 0.8],
+    [512, 0.56],
+  ] as const)("ladrilho opaco ocupa o lado inteiro, sem moldura do nosso fundo (%i)", async (lado, conteudo) => {
+    const corpo = Buffer.from(
+      await gerarIconeDoApp(lado, marca, `data:image/png;base64,${png.toString("base64")}`, conteudo),
+    );
+    const { rgba } = lerPng(corpo);
+    const i = 4 * (Math.floor(lado / 2) * lado + 4);
+    expect([...rgba.subarray(i, i + 3)]).toEqual([255, 0, 0]);
   });
   it("sem encolher (192 e 512 de sempre), o desenho vai até a borda", async () => {
     const corpo = Buffer.from(

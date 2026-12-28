@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateProfile } from "@/app/actions/settings/updateProfile";
+import { CambiarCorreo } from "./_cambiar-correo";
 import { useT } from "@/hooks/i18n/useT";
 import {
   profileSchema,
@@ -72,13 +73,7 @@ export function ProfileForm({
   return (
     <form onSubmit={handleSubmit} className="max-w-xl">
       <Card className="space-y-4 p-6">
-        <div className="space-y-2">
-          <Label htmlFor="email">{t("Email")}</Label>
-          <Input id="email" value={email} disabled />
-          <p className="text-xs text-muted-foreground">
-            {t("Trocar email — em breve.")}
-          </p>
-        </div>
+        <CambiarCorreo email={email} />
         {/* La pantalla de contraseña nueva ya existía, pero solo se llegaba por el
             correo de recuperación. Al guardarla se cierran las demás sesiones. */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">

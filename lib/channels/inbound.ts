@@ -454,6 +454,7 @@ async function zernioEventoConferido(
         // Empurrão do provedor: ele é a autoridade sobre o estado do NÚMERO, e
         // por isso a varredura não fecha o que ele abriu.
         "empurrao",
+        await idiomaDoAviso(admin, input.session.organization_id),
       );
       return { ok: true, body: { status: "saude", kind: aviso.kind, desfecho, espelhado } };
     }

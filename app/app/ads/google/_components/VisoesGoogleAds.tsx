@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { AbasDeAnuncios } from "@/app/app/ads/_components/AbasDeAnuncios";
 
-type Visao = "crm" | "midia";
-export function VisoesGoogleAds({ crm, midia, inicial = "crm" }: { crm: ReactNode; midia: ReactNode; inicial?: Visao }) {
+type Visao = "diario" | "crm" | "midia";
+export function VisoesGoogleAds({ crm, midia, diario, inicial = "crm" }: { crm: ReactNode; midia: ReactNode; diario?: ReactNode; inicial?: Visao }) {
   const t = useT();
   const [visao, setVisao] = useState<Visao>(inicial);
   const [midiaVisitada, setMidiaVisitada] = useState(inicial === "midia");
@@ -25,6 +25,11 @@ export function VisoesGoogleAds({ crm, midia, inicial = "crm" }: { crm: ReactNod
           className="mb-3.5 flex gap-[clamp(13px,3vw,28px)] overflow-x-auto border-b border-border sm:mb-[23px] [&_button]:cursor-pointer [&_button]:border-b-[3px] [&_button]:border-transparent [&_button]:bg-transparent [&_button]:pt-2.5 [&_button]:pb-3 [&_button]:text-sm [&_button]:font-semibold [&_button]:whitespace-nowrap [&_button]:text-muted-foreground [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-accent [&_button:hover]:text-accent [&_button[aria-pressed=true]]:border-accent [&_button[aria-pressed=true]]:text-accent"
           aria-label={t("Visão do Google Ads")}
         >
+          {diario && (
+            <button type="button" aria-pressed={visao === "diario"} onClick={() => setVisao("diario")}>
+              {t("Por dia")}
+            </button>
+          )}
           <button type="button" aria-pressed={visao === "crm"} onClick={() => setVisao("crm")}>
             {t("Resultados no CRM")}
           </button>
@@ -40,6 +45,7 @@ export function VisoesGoogleAds({ crm, midia, inicial = "crm" }: { crm: ReactNod
           </button>
         </nav>
       </header>
+      {diario && <div hidden={visao !== "diario"}>{diario}</div>}
       <div hidden={visao !== "crm"}>{crm}</div>
       <div hidden={visao !== "midia"}>{midiaVisitada && midia}</div>
     </section>

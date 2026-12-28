@@ -152,12 +152,9 @@ export function TenantOverview({ organization, counts, integrations, cobrancaLig
             {t("Integrações")}
           </h2>
           <div>
-            <InfoRow
-              label="Nuvemshop"
-              value={
-                <Badge variant={nuvemshopVariant}>{nuvemshopLabel}</Badge>
-              }
-            />
+            {integrations.nuvemshop_status && (
+              <InfoRow label="Nuvemshop" value={<Badge variant={nuvemshopVariant}>{nuvemshopLabel}</Badge>} />
+            )}
             {integrations.nuvemshop_connected_at && (
               <InfoRow
                 label={t("Conectado em")}

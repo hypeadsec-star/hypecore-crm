@@ -13,6 +13,7 @@
  */
 import { revalidatePath } from "next/cache";
 
+import { invalidarUsuario } from "@/lib/auth/cache-curto";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { supportWriteError } from "@/lib/impersonate/support";
 import { logger } from "@/lib/logger";
@@ -35,6 +36,8 @@ export async function salvarMenuPessoal(input: unknown): Promise<ResultadoDoMenu
   const org = await resolveActiveOrg(user);
   if (!org) return { ok: false, error: "forbidden_tenant" };
 
+  if (org.interface_settings?.menuFijo) return { ok: false, error: "forbidden_role" };
+
   const menu = entrada.data;
   const admin = createAdminClient();
   const { error } = await admin
@@ -47,6 +50,7 @@ export async function salvarMenuPessoal(input: unknown): Promise<ResultadoDoMenu
     logger.error("[menu-pessoal] gravação falhou", { err: error.message, orgId: org.orgId });
     return { ok: false, error: "erro_ao_gravar" };
   }
+  invalidarUsuario(user.id);
   revalidatePath("/app", "layout");
   return { ok: true, menu };
 }

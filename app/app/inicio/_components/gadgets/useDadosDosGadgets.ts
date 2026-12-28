@@ -19,10 +19,11 @@
  */
 import { useQuery } from "@tanstack/react-query";
 
-import { carregarMidiaGoogle, listarContasMidiaGoogle } from "@/app/app/ads/google/actions";
+import { carregarDiarioGoogle, carregarMidiaGoogle, listarContasMidiaGoogle } from "@/app/app/ads/google/actions";
 import { apiClient } from "@/lib/api/client";
 import {
   cliquesPeloCtr,
+  diasAnteriores,
   type LinhaBrutaDeAnuncio,
   type PlataformaDoGadget,
   type TarefaDoGadget,
@@ -62,7 +63,7 @@ function periodoDoGadget(dias = 7) {
 }
 
 /** Meta, TikTok e LinkedIn: mesma forma (contas → campanhas), formatos de linha diferentes. */
-export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habilitada: boolean, dias = 7): LeituraDePlataforma {
+export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habilitada: boolean, dias = 7, anterior = false): LeituraDePlataforma {
   const contas = useQuery({
     queryKey: ["inicio", "ads", plataforma, "contas"],
     queryFn: async () =>
@@ -73,7 +74,7 @@ export function useLeituraRest(plataforma: "meta" | "tiktok" | "linkedin", habil
     ...SEM_REPETIR,
   });
   const conta = escolherConta(contas.data?.data.contas ?? [], contas.data?.data.conta_padrao ?? null);
-  const { de, ate } = periodoDoGadget(dias);
+  const { de, ate } = anterior ? diasAnteriores(dias) : periodoDoGadget(dias);
 
   const campanhas = useQuery({
     queryKey: ["inicio", "ads", plataforma, "campanhas", conta?.id ?? null, de, ate],
@@ -118,7 +119,17 @@ export function useLeituraGoogle(habilitada: boolean): LeituraDePlataforma {
       const lista = await listarContasMidiaGoogle();
       if (!lista.ok) throw new Error("google_contas");
       const conta = lista.contas[0];
-      if (!conta) return { semConexao: true as const };
+      if (!conta) {
+        const diario = await carregarDiarioGoogle(7);
+        if (!diario) return { semConexao: true as const };
+        return {
+          semConexao: false as const,
+          nome: "Google Ads",
+          campanhas: diario.campanas.map((c) => ({
+            custo: c.costo, impressoes: c.impresiones, cliques: c.clics, conversoes: c.conversiones, moeda: diario.moneda,
+          })),
+        };
+      }
       const { de, ate } = periodoDoGadget();
       const r = await carregarMidiaGoogle({ de, ate }, conta.customerId);
       if (!r.ok) throw new Error(r.abrirConfiguracoes ? "google_reconectar" : "google_leitura");

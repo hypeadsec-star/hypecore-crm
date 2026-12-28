@@ -110,7 +110,7 @@ export function HealthGrid({ health }: HealthGridProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <HealthCard
         title="WAHA"
         status={waha.overall_status}
@@ -119,6 +119,7 @@ export function HealthGrid({ health }: HealthGridProps) {
         details={wahaDetails}
       />
 
+      {nuvemshop.connected && (
       <HealthCard
         title="Nuvemshop"
         status={nuvemshop.status}
@@ -126,6 +127,7 @@ export function HealthGrid({ health }: HealthGridProps) {
         primaryValue={nuPrimary}
         details={nuDetails}
       />
+      )}
 
       <HealthCard
         title={t("Orçamento IA")}

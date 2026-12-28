@@ -289,10 +289,12 @@ async function handle(req: NextRequest): Promise<Response> {
         },
         apelido,
         "varredura",
-        // O aviso do número de pé com defeito sai no idioma da organização. A
-        // leitura só acontece nesse caso, que é raro — a rodada comum não paga
-        // uma consulta a mais por sessão.
-        defeitoDoNumero(saude.detail) ? await idiomaDaOrganizacao(admin, s.organization_id) : "pt-BR",
+        // Os avisos saem no idioma da organização. A leitura só acontece quando
+        // há o que avisar (fora do ar ou de pé com defeito) — a rodada comum não
+        // paga uma consulta a mais por sessão.
+        !saude.reachable || saude.status !== "WORKING" || defeitoDoNumero(saude.detail)
+          ? await idiomaDaOrganizacao(admin, s.organization_id)
+          : "pt-BR",
       );
       desfechos[desfecho] = (desfechos[desfecho] ?? 0) + 1;
     } catch (err) {

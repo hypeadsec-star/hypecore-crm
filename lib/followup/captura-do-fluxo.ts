@@ -19,7 +19,12 @@
  * pergunta ("ano" exige 4 dígitos plausíveis, "km" aceita "mil", etc.). Texto
  * livre NUNCA é capturado aqui — interpretar sentido não é trabalho de regex.
  */
-import { isValidCpf } from "@/lib/legal/perfil-do-pais";
+import { isValidCedulaEc, isValidCpf } from "@/lib/legal/perfil-do-pais";
+
+/** O documento da pessoa: CPF (11 dígitos) ou cédula equatoriana (10). Os comprimentos não se cruzam. */
+function documentoValido(valor: string): boolean {
+  return isValidCpf(valor) || isValidCedulaEc(valor);
+}
 
 import type { ContactFlowFieldType } from "./graph-schema";
 
@@ -157,11 +162,15 @@ function validaData(ano: number, mes: number, dia: number): boolean {
   return true;
 }
 
-/** Um CPF de 11 dígitos, com ou sem pontuação, que CONFERE pelo dígito verificador. */
+/** Um CPF (11 dígitos) ou uma cédula do Equador (10), que CONFERE pelo dígito verificador. */
 function capturarCpf(campo: CampoPendenteParaCaptura, bruto: string): CapturaDeCampo | null {
   for (const m of bruto.matchAll(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g)) {
     const digitos = m[0].replace(/\D/g, "");
     if (isValidCpf(digitos)) return { key: campo.key, valor: digitos, bruto };
+  }
+  for (const m of bruto.matchAll(/(?<!\d)\d{9}-?\d(?!\d)/g)) {
+    const digitos = m[0].replace(/\D/g, "");
+    if (isValidCedulaEc(digitos)) return { key: campo.key, valor: digitos, bruto };
   }
   return null;
 }
@@ -324,7 +333,7 @@ export function valorBateComTipo(campo: CampoPendenteParaCaptura, valor: unknown
     case "select":
       return (campo.options ?? []).some((o) => normalizar(o) === normalizar(s));
     case "cpf":
-      return isValidCpf(s);
+      return documentoValido(s);
     case "text":
       return true;
     default:
@@ -471,7 +480,7 @@ export function respostaTemLastro(
     }
     case "cpf": {
       const digitos = v.replace(/\D/g, "");
-      return isValidCpf(digitos) && t.replace(/\D/g, "").includes(digitos);
+      return documentoValido(digitos) && t.replace(/\D/g, "").includes(digitos);
     }
     case "date": {
       // A data devolvida tem de ser A MESMA escrita — não basta haver uma data

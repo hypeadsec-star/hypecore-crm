@@ -9,6 +9,7 @@ import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { lerCampanhas, lerConexaoGoogleParaApi } from "@/lib/plataformas-de-anuncio/google/api-google-ads";
 import { googleAdsEstaConfigurado } from "@/lib/plataformas-de-anuncio/google/config";
 import { lerContaDeRelatorio, listarContasDeRelatorio } from "@/lib/plataformas-de-anuncio/google/contas-de-relatorio";
+import { leerDiarioDeGoogle } from "@/lib/plataformas-de-anuncio/google/diario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ResumoMidiaGoogle } from "./_components/MidiaGoogleAds";
 
@@ -18,6 +19,16 @@ export async function listarContasMidiaGoogle() {
   const acesso = await requireRole("manager", { allowPlatformAdmin: true });
   if (!acesso.ok) return { ok: false as const, detalhe: "Entre com uma conta com permissão para ver os anúncios da organização." };
   return listarContasDeRelatorio(createAdminClient(), acesso.org.orgId);
+}
+
+/** HYPECORE 5.0: lo que envió el script, sumado por campaña. `null` = nunca llegó nada. */
+export async function carregarDiarioGoogle(dias: number) {
+  const acesso = await requireRole("manager", { allowPlatformAdmin: true });
+  const periodo = z.number().int().min(1).max(90).safeParse(dias);
+  if (!acesso.ok || !periodo.success) return null;
+  const ontem = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const r = await leerDiarioDeGoogle(createAdminClient(), acesso.org.orgId, ontem, periodo.data);
+  return r && { moneda: r.moneda, campanas: r.campanas };
 }
 
 export async function removerContaMidiaGoogle(customerId: string) {

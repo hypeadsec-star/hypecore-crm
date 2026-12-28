@@ -51,6 +51,21 @@ export async function lerArquivoDoIcone(
 }
 
 /**
+ * O arquivo já é um LADRILHO: PNG sem canal alfa, com o fundo da marca pintado
+ * de borda a borda. Encolhê-lo sobre o nosso fundo claro punha uma moldura
+ * creme em volta de um ícone preto; quem sobe o ladrilho inteiro já escolheu a
+ * margem. Transparente (logo solto) continua recebendo fundo e respiro.
+ *
+ * O byte 25 do PNG é o tipo de cor do IHDR: 0 (cinza) e 2 (RGB) não têm alfa.
+ */
+export function ehLadrilhoInteiro(imagem: string | null): boolean {
+  if (!imagem?.startsWith("data:image/png;base64,")) return false;
+  const cabecalho = Buffer.from(imagem.slice(22, 22 + 48), "base64");
+  if (cabecalho.length < 26) return false;
+  return cabecalho[25] === 0 || cabecalho[25] === 2;
+}
+
+/**
  * Um PNG por tamanho do app. Sem arquivo válido, preserva símbolo ou cor + inicial.
  *
  * `conteudo` é a fração do lado que o DESENHO ocupa; o fundo opaco ocupa sempre
@@ -63,8 +78,8 @@ export async function gerarIconeDoApp(
   arquivo: string | null,
   conteudo = 1,
 ): Promise<ArrayBuffer> {
-  const caixa = Math.round(lado * conteudo);
   const desenhar = (imagem: string | null) => {
+    const caixa = Math.round(lado * (ehLadrilhoInteiro(imagem) ? 1 : conteudo));
     const produto = marcaEhADoProduto({ name: marca.nome, logoUrl: marca.logoUrl });
     return new ImageResponse(
       <div

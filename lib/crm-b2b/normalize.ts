@@ -3,6 +3,7 @@
  * Não toca em organizations.cnpj — empresas clientes vivem em `companies`.
  */
 import { isValidCnpj } from "@/lib/cobranca/documento";
+import { isValidRucEc } from "@/lib/legal/perfil-do-pais";
 
 /** A máscara do CNPJ: ponto, barra, hífen e espaço. Só a FORMA sai daqui. */
 const MASCARA = /[.\-/\s]/g;
@@ -50,6 +51,8 @@ export const MENSAGEM_DE_CNPJ_INVALIDO =
 export function normalizeCnpj(raw: unknown): string | null {
   if (typeof raw !== "string" && typeof raw !== "number") return null;
   const cnpj = String(raw).replace(MASCARA, "").toUpperCase();
+  // Ecuador: RUC de 13 dígitos. Os comprimentos não se cruzam com os do CNPJ.
+  if (cnpj.length === 13) return isValidRucEc(cnpj) ? cnpj : null;
   if (cnpj.length !== POSICOES) return null;
   // `isValidCnpj` já recusa a sequência trivial (000... / 111...), o DV errado
   // e a letra onde o par de verificadores tem de ser numérico.

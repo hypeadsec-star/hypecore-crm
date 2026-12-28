@@ -30,7 +30,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { custoPorLead, dinheiroCompacto, type IdDeGadget, momentoDoDia, somarCampanhas } from "@/lib/inicio/gadgets";
 import type { PainelDoInicio } from "@/lib/inicio/painel";
-import { PERIODOS_DO_INICIO } from "@/lib/inicio/painel";
+import { leadsDeMeta, PERIODOS_DO_INICIO } from "@/lib/inicio/painel";
 import { NAV_DESTINATIONS } from "@/lib/navigation/registry";
 import { cn } from "@/lib/utils";
 
@@ -193,7 +193,7 @@ function variacao(atual: number, anterior: number): number | null {
   return Math.round(((atual - anterior) / anterior) * 100);
 }
 
-function Tendencia({ atual, anterior }: { atual: number; anterior: number }) {
+function Tendencia({ atual, anterior, melhorSeBaixa }: { atual: number; anterior: number; melhorSeBaixa?: boolean }) {
   const t = useT();
   const v = variacao(atual, anterior);
   if (v === null) {
@@ -211,7 +211,7 @@ function Tendencia({ atual, anterior }: { atual: number; anterior: number }) {
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
         igual
           ? "bg-surface-elevated text-muted-foreground"
-          : sobe
+          : sobe !== Boolean(melhorSeBaixa)
             ? "bg-success-bg text-success-fg"
             : "bg-error-bg text-error-fg",
       )}
@@ -309,17 +309,22 @@ function CartaoDeCusto({
   conectada,
   dias,
   leads,
+  leadsAntes,
   tag,
 }: {
   conectada: boolean;
   dias: number;
   leads: number;
+  leadsAntes: number;
   tag: string;
 }) {
   const t = useT();
   const leitura = useLeituraRest("meta", conectada, dias);
   const gasto = leitura.linhas ? somarCampanhas(leitura.linhas).gasto : null;
   const custo = custoPorLead(gasto, leads);
+  // Sin leads antes no hay costo con qué comparar: no se gasta la consulta.
+  const antes = useLeituraRest("meta", conectada && leads > 0 && leadsAntes > 0, dias, true);
+  const custoAntes = custoPorLead(antes.linhas ? somarCampanhas(antes.linhas).gasto : null, leadsAntes);
   const legenda = !conectada
     ? t("Conecte o Meta Ads para ver")
     : leitura.carregando
@@ -353,8 +358,9 @@ function CartaoDeCusto({
       >
         {dinheiroCompacto(custo, leitura.moeda, tag)}
       </span>
-      <span className="text-xs font-medium text-accent group-hover:underline">
-        {legenda}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-accent">
+        {custo !== null && custoAntes !== null && <Tendencia atual={custo} anterior={custoAntes} melhorSeBaixa />}
+        <span className="group-hover:underline">{legenda}</span>
       </span>
     </Link>
   );
@@ -542,9 +548,8 @@ export function PainelDeInicio({
                 <CartaoDeCusto
                   conectada={anuncios.metaConectada}
                   dias={painel.periodo}
-                  leads={painel.origens
-                    .filter((o) => /^(meta|facebook|instagram)/i.test(o.plataforma ?? ""))
-                    .reduce((n, o) => n + o.contatos, 0)}
+                  leads={leadsDeMeta(painel.origens)}
+                  leadsAntes={painel.anteriores.leadsDeMeta}
                   tag={tag}
                 />
               ) : (

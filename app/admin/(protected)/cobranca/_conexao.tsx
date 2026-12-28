@@ -141,24 +141,29 @@ export function ConexaoDaCobranca({
           onChange={(e) => setEscolhido(e.target.value === "asaas" || e.target.value === "efi" ? e.target.value : "stripe")}
         >
           <option value="stripe">Stripe</option>
-          <option value="asaas">Asaas</option>
-          <option value="efi">Efi Bank</option>
+          {/* Pix y boleto no existen en Ecuador: Asaas y Efi solo se ofrecen a quien ya los usa. */}
+          {provedor === "asaas" && <option value="asaas">Asaas</option>}
+          {provedor === "efi" && <option value="efi">Efi Bank</option>}
         </select>
         <ul className="space-y-1 pt-1 text-sm text-muted-foreground">
+          {provedor === "asaas" && (
           <li>
             <span className="font-medium text-foreground">Asaas</span>
             {" — "}
             {t("todo mês o cliente recebe a cobrança e paga por Pix, boleto ou cartão: o jeito que o brasileiro paga. Pede o CPF ou CNPJ. Recomendado se seus clientes estão no Brasil.")}
           </li>
+          )}
+          {provedor === "efi" && (
           <li>
             <span className="font-medium text-foreground">Efi Bank</span>
             {" — "}
             {t("boleto recorrente com link de pagamento do próprio Efi, que também aceita Pix e cartão na página dele. Pede a credencial da aplicação (Client-Id e Client-Secret).")}
           </li>
+          )}
           <li>
             <span className="font-medium text-foreground">Stripe</span>
             {" — "}
-            {t("cobra o cartão sozinho todo mês e aceita boleto, mas não tem Pix.")}
+            {t("cobra o cartão do cliente sozinho todo mês.")}
           </li>
         </ul>
       </div>

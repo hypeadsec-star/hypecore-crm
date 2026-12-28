@@ -132,7 +132,7 @@ export interface PainelDoInicio {
     valorGanhoCents: number;
   };
   /** Mesmo período imediatamente anterior — para a seta de tendência. */
-  anteriores: { conversas: number; contatos: number; citas: number; ganhos: number };
+  anteriores: { conversas: number; contatos: number; citas: number; ganhos: number; leadsDeMeta: number };
   serie: PontoDaSerie[];
   funil: { id: string; nome: string; etapas: EtapaDoFunil[] } | null;
   origens: OrigemDosContatos[];
@@ -186,6 +186,13 @@ export function agruparOrigens(
     else mapa.set(chave, { anuncio, adId, plataforma, contatos: 1 });
   }
   return [...mapa.values()].sort((a, b) => b.contatos - a.contatos);
+}
+
+/** Leads que llegaron de un anuncio de Meta: el denominador del costo por lead. */
+export function leadsDeMeta(origens: readonly OrigemDosContatos[]): number {
+  return origens
+    .filter((o) => /^(meta|facebook|instagram)/i.test(o.plataforma ?? ""))
+    .reduce((n, o) => n + o.contatos, 0);
 }
 
 /** Conta por dia local. */
@@ -408,6 +415,7 @@ export async function lerPainelDoInicio(
       contatos: linhasDeContato.filter((l) => noAnterior(l.created_at)).length,
       citas: linhasDeCita.filter((l) => noAnterior(l.created_at)).length,
       ganhos: linhasDeGanho.filter((l) => noAnterior(l.closed_at)).length,
+      leadsDeMeta: leadsDeMeta(agruparOrigens(linhasDeContato.filter((l) => noAnterior(l.created_at)))),
     },
     serie,
     funil,

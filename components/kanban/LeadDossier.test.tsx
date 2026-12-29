@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LeadDossier } from "./LeadDossier";
-import { CHAVE_DAS_SECOES_RECOLHIDAS } from "./SecaoDoDossie";
+import { CHAVE_DAS_SECOES_RECOLHIDAS, CHAVE_MAIS_OPCOES } from "./SecaoDoDossie";
 import type { Lead } from "@/lib/types/leads";
 
 /**
@@ -154,6 +154,7 @@ it("mostra a campanha do próprio negócio e omite conta e palavra-chave ausente
 describe("a ordem das seções do dossiê (#3181)", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem(CHAVE_MAIS_OPCOES, "1");
     linhaDoTempo.itens = seisAtividades();
   });
 
@@ -196,6 +197,7 @@ describe("a ordem das seções do dossiê (#3181)", () => {
 describe("a linha do tempo recolhida (#3181)", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem(CHAVE_MAIS_OPCOES, "1");
     linhaDoTempo.itens = seisAtividades();
   });
 
@@ -248,6 +250,7 @@ describe("a linha do tempo recolhida (#3181)", () => {
 describe("o estado recolhido é LEMBRADO entre renderizações (#3181)", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem(CHAVE_MAIS_OPCOES, "1");
     linhaDoTempo.itens = seisAtividades();
   });
 
@@ -324,6 +327,7 @@ describe("o estado recolhido é LEMBRADO entre renderizações (#3181)", () => {
 describe("os campos do negócio continuam alcançáveis (#3181)", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem(CHAVE_MAIS_OPCOES, "1");
     linhaDoTempo.itens = seisAtividades();
   });
 
@@ -397,5 +401,46 @@ describe("a barra de etapas no topo do negócio", () => {
   it("sem a lista de etapas (calendário, lista), não há barra", () => {
     montarDossie(NA_ETAPA_B);
     expect(screen.queryByRole("navigation", { name: "Etapas do funil" })).not.toBeInTheDocument();
+  });
+});
+
+describe("HYPECORE 0.5.1 — a gaveta abre com o essencial", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    linhaDoTempo.itens = [];
+  });
+
+  it("mostra o que o cliente quer e os links; o resto fica em Mais opções, lembrado", async () => {
+    const user = userEvent.setup();
+    linhaDoTempo.itens = [
+      { id: "b2", type: "stage_changed", reason: "Mudou de etapa" },
+      { id: "b1", type: "ai_turn", reason: "Quer encher terça e quarta" },
+    ] as never;
+    const primeiro = montarDossie({
+      ...LEAD,
+      contact_tags: ["nicho: restaurante", "diagnostico_pendiente"],
+      contact_links: [{ tipo: "instagram", href: "https://exemplo.com/loja" }],
+    });
+
+    const resumo = within(screen.getByTestId("resumo-do-negocio"));
+    expect(resumo.getByText("Quer encher terça e quarta")).toBeVisible();
+    expect(resumo.getByText("nicho: restaurante")).toBeVisible();
+    expect(resumo.queryByText("diagnostico_pendiente")).toBeNull();
+    expect(resumo.getByRole("link")).toHaveAttribute("href", "https://exemplo.com/loja");
+    expect(secao("contato")).not.toBeVisible();
+    expect(screen.queryByRole("button", { name: "Editar campos" })).toBeNull();
+
+    await user.click(screen.getByTestId("mais-opcoes"));
+    expect(secao("contato")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Editar campos" })).toBeVisible();
+    primeiro.unmount();
+
+    montarDossie();
+    await waitFor(() => expect(secao("contato")).toBeVisible());
+  });
+
+  it("sem nada a resumir, o bloco não aparece", () => {
+    montarDossie();
+    expect(screen.queryByTestId("resumo-do-negocio")).toBeNull();
   });
 });

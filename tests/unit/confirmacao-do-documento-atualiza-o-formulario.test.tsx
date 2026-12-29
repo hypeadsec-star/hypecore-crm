@@ -89,6 +89,8 @@ const FIELD_DEFS = [
 ];
 
 beforeEach(() => {
+  // HYPECORE 0.5.1: a peça medida mora em "Mais opções".
+  window.localStorage.setItem("dossie:mais-opcoes", "1");
   h.mutateAsync.mockClear();
   let decidida = false;
   vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {

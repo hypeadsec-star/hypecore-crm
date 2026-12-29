@@ -28,9 +28,10 @@ import { EmailsDoNegocio } from "./EmailsDoNegocio";
 import { TarefasDoNegocio } from "./TarefasDoNegocio";
 import { OwnerBadge } from "./OwnerBadge";
 import { EtapaNoDossie } from "./EtapaNoDossie";
+import { ResumoDoNegocio } from "./ResumoDoNegocio";
 import { BarraDeEtapas } from "./BarraDeEtapas";
 import { diasNaEtapa, type EtapaDaBarra } from "@/lib/kanban/barra-de-etapas";
-import { SecaoDoDossie, useSecoesRecolhidas } from "./SecaoDoDossie";
+import { SecaoDoDossie, useMaisOpcoes, useSecoesRecolhidas } from "./SecaoDoDossie";
 import { VendasDoNegocio } from "@/components/vendas/VendasDoNegocio";
 import { resolveLeadOwner } from "@/lib/kanban/owner";
 import type { AtalhoDoCard } from "@/lib/leads/atalhos-do-card";
@@ -199,6 +200,13 @@ export function LeadDossier({
   const relacionadas = useContatosRelacionados(emFoco ? lead.id : null);
   const temPessoaRelacionada = (relacionadas.data?.data.length ?? 0) > 0;
   const { fechadas, alternar, abrir } = useSecoesRecolhidas();
+  /**
+   * HYPECORE 0.5.1 — a gaveta abre com o essencial (etapa, o que o cliente quer,
+   * links e a conversa); o resto fica em "Mais opções", montado e escondido, para
+   * fechar não descartar o que já foi digitado. A página inteira mostra tudo.
+   */
+  const { mais, alternarMais } = useMaisOpcoes();
+  const enxuto = !naPagina && !mais;
   const timelineRecolhida = fechadas.has("linha-do-tempo");
   // As três MAIS RECENTES: a rota devolve `performed_at` decrescente, então o
   // corte é no início da lista, não no fim.
@@ -273,7 +281,7 @@ export function LeadDossier({
       {/* A barra de etapas: o caminho do negócio no funil, no topo do
           cabeçalho e em largura inteira. O clique usa o MESMO fio do seletor
           abaixo (`onMudarEtapa`), e a mesma régua de permissão. */}
-      {etapas && (
+      {etapas && !enxuto && (
         <BarraDeEtapas
           etapaAtual={lead.stage_id}
           etapas={etapas}
@@ -282,9 +290,11 @@ export function LeadDossier({
           dias={diasNaEtapa(lead)}
         />
       )}
-      <span className="font-medium text-text tabular-nums">
-        {formatValor(lead.value_cents, lead.currency)}
-      </span>
+      {(!enxuto || lead.value_cents !== null) && (
+        <span className="font-medium text-text tabular-nums">
+          {formatValor(lead.value_cents, lead.currency)}
+        </span>
+      )}
       {etapas && onMudarEtapa ? (
         <EtapaNoDossie
           etapaAtual={lead.stage_id}
@@ -295,13 +305,15 @@ export function LeadDossier({
       ) : (
         <span className="text-text-muted">{stageName}</span>
       )}
-      <OwnerBadge
-        ownerKind={owner.kind}
-        ownerName={owner.name}
-        agentVersion={owner.agentVersion}
-        foraDaEquipe={owner.foraDaEquipe}
-      />
-      {score && (
+      {(!enxuto || owner.kind) && (
+        <OwnerBadge
+          ownerKind={owner.kind}
+          ownerName={owner.name}
+          agentVersion={owner.agentVersion}
+          foraDaEquipe={owner.foraDaEquipe}
+        />
+      )}
+      {score && !enxuto && (
         // O MESMO componente do card, não uma cópia do medidor.
         // "Superfície nova herda as decisões da antiga" só vale como
         // mecanismo: herdar por cópia é como as duas listas do evidence —
@@ -316,18 +328,20 @@ export function LeadDossier({
         />
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          // Se os campos estiverem recolhidos, o clique também os abre:
-          // rolar até um título fechado entregaria um destino vazio.
-          abrir("dados-do-negocio");
-          setPedidoDeRolagem((n) => n + 1);
-        }}
-        className="ml-auto text-text-muted underline-offset-2 hover:text-text hover:underline"
-      >
-        {t("Editar campos")}
-      </button>
+      {!enxuto && (
+        <button
+          type="button"
+          onClick={() => {
+            // Se os campos estiverem recolhidos, o clique também os abre:
+            // rolar até um título fechado entregaria um destino vazio.
+            abrir("dados-do-negocio");
+            setPedidoDeRolagem((n) => n + 1);
+          }}
+          className="ml-auto text-text-muted underline-offset-2 hover:text-text hover:underline"
+        >
+          {t("Editar campos")}
+        </button>
+      )}
     </div>
   );
 
@@ -643,17 +657,31 @@ export function LeadDossier({
         </SheetHeader>
 
         {cabecalhoVivo}
-        {carimboDoScore}
+        {/* Os atalhos são configurados por quem administra: seguem à vista. */}
         {atalhosDoNegocio}
-        {classificacaoComercial}
+        <ResumoDoNegocio lead={lead} itens={timeline.itens} />
         {conversa}
-        {contato}
-        {numeros}
-        {dadosDoNegocio}
-        {vendas}
-        {tarefas}
-        {linhaDoTempo}
-        {propostas}
+        <button
+          type="button"
+          onClick={alternarMais}
+          aria-expanded={mais}
+          data-testid="mais-opcoes"
+          className="mt-4 flex min-h-11 w-full items-center justify-between border-t border-border text-sm font-medium text-text-muted hover:text-text"
+        >
+          {mais ? t("Menos opções") : t("Mais opções")}
+          <span aria-hidden>{mais ? "−" : "+"}</span>
+        </button>
+        <div hidden={!mais}>
+          {carimboDoScore}
+          {contato}
+          {numeros}
+          {dadosDoNegocio}
+          {vendas}
+          {tarefas}
+          {linhaDoTempo}
+          {propostas}
+          {classificacaoComercial}
+        </div>
       </SheetContent>
     </Sheet>
   );

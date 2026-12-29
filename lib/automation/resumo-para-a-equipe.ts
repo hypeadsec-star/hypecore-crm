@@ -83,6 +83,8 @@ export interface EntradaDoResumo {
   pontuacao?: number | null;
   /** O atalho absoluto para a ficha, já montado pelo servidor; `null` sem URL pública. */
   link?: string | null;
+  /** HYPECORE 0.5.1: `link` abre a conversa, e não a ficha do negócio. */
+  abreConversa?: boolean;
   /**
    * Quem responde pelo negócio: o nome do membro da equipe, ou o rótulo do
    * agente de IA. `null` quando não há responsável ou o nome não foi resolvido.
@@ -136,5 +138,5 @@ export function montarResumoParaAEquipe(entrada: EntradaDoResumo): string {
 
   const corpo = sanitizarResumoParaAEquipe(linhas.join("\n"), { marca: t("Resumo automático") });
   const link = entrada.link?.trim() ?? "";
-  return link === "" ? corpo : `${corpo}\n\n${t("Abrir negócio")}: ${link}`;
+  return link === "" ? corpo : `${corpo}\n\n${entrada.abreConversa ? t("Abrir conversa") : t("Abrir negócio")}: ${link}`;
 }

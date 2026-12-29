@@ -109,6 +109,8 @@ function montar(over: Partial<Lead> = {}) {
 }
 
 beforeEach(() => {
+  // HYPECORE 0.5.1: a peça medida mora em "Mais opções".
+  window.localStorage.setItem("dossie:mais-opcoes", "1");
   vi.mocked(apiClient.post).mockReset();
   vi.mocked(apiClient.delete).mockReset();
 });

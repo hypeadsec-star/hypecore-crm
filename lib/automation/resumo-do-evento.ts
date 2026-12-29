@@ -28,7 +28,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { env } from "@/lib/env";
-import { linkDoNegocio, urlPublicaUsavel } from "@/lib/escalacao/url-publica";
+import { linkDaConversa, linkDoNegocio, urlPublicaUsavel } from "@/lib/escalacao/url-publica";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMAS, type Idioma } from "@/lib/i18n/idiomas";
 import { nomeLegivel } from "@/lib/kanban/nome-do-dono";
@@ -168,6 +168,39 @@ async function pontuacaoDoLead(admin: Admin, organizationId: string, leadId: str
 }
 
 /**
+ * HYPECORE 0.5.1 — a conversa que o aviso abre: a do próprio evento ou, quando
+ * ele não traz uma (etiqueta, etapa), a mais recente do contato. Sem conversa,
+ * `null`, e o atalho volta a ser a ficha do negócio. Nunca lança.
+ */
+async function conversaDoAviso(
+  admin: Admin,
+  organizationId: string,
+  contexto: Record<string, unknown>,
+): Promise<string | null> {
+  const id = (bruto: unknown, campo: string): string | null => {
+    const valor = typeof bruto === "object" && bruto !== null ? (bruto as Record<string, unknown>)[campo] : null;
+    return typeof valor === "string" && valor !== "" ? valor : null;
+  };
+  const doEvento = id(contexto.event, "conversation_id");
+  if (doEvento) return doEvento;
+  const contato = id(contexto.contact, "id") ?? id(contexto.lead, "contact_id");
+  if (!contato) return null;
+  try {
+    const { data } = await admin
+      .from("conversations")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .eq("contact_id", contato)
+      .order("last_message_at", { ascending: false, nullsFirst: false })
+      .limit(1)
+      .maybeSingle();
+    return id(data, "id");
+  } catch {
+    return null;
+  }
+}
+
+/**
  * O resumo pronto, ou `null` quando o evento não traz negócio.
  *
  * `null` e não string vazia porque as duas coisas querem dizer coisas
@@ -192,7 +225,8 @@ export async function carregarResumoParaAEquipe(entrada: {
   const base = env.NEXT_PUBLIC_APP_URL;
   const idioma = await idiomaDaOrganizacao(admin, organizationId);
   const dono = donoEFunilDoContexto(contexto.lead);
-  const [pontuacao, responsavel, funil] = await Promise.all([
+  const [conversa, pontuacao, responsavel, funil] = await Promise.all([
+    conversaDoAviso(admin, organizationId, contexto),
     pontuacaoDoLead(admin, organizationId, lead.id),
     nomeDoResponsavel(admin, organizationId, dono, idioma),
     nomeDoFunil(admin, organizationId, dono.pipelineId),
@@ -203,7 +237,12 @@ export async function carregarResumoParaAEquipe(entrada: {
     lead,
     contato: contatoDoContexto(contexto.contact),
     pontuacao,
-    link: urlPublicaUsavel(base) ? linkDoNegocio(base, lead.id) : null,
+    link: !urlPublicaUsavel(base)
+      ? null
+      : conversa
+        ? linkDaConversa(base, conversa)
+        : linkDoNegocio(base, lead.id),
+    abreConversa: conversa !== null,
     responsavel,
     funil,
   });

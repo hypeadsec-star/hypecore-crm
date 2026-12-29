@@ -41,6 +41,7 @@
 import { audit } from "@/lib/audit";
 import { idsDosCanaisDesativados } from "@/lib/channels/desativado";
 import { encerraDemanda } from "@/lib/leads/encerramento";
+import { guardarLinksDaMensagem } from "@/lib/leads/links-da-mensagem";
 import { garantirLeadDaConversa } from "@/lib/leads/nascimento-do-lead";
 import type { AtribuicaoDeAnuncio } from "@/lib/leads/atribuicao-de-anuncio";
 import type { CanonicalLostReason } from "@/lib/schemas/leads";
@@ -243,6 +244,10 @@ export async function aplicarEfeitosPosEntrada(
   // É o último instante em que dá para não criar o card. Módulo desligado (ou
   // mensagem que não é dele) devolve `null`, e tudo abaixo roda como sempre.
   if (await desviadaPorModulo(admin, entrada)) return;
+
+  // HYPECORE 0.5.1: o Instagram, o site ou o TikTok que o cliente mandou vão
+  // para a ficha. Só completa o que falta e nunca lança.
+  await guardarLinksDaMensagem(portaDaAplicacao(), entrada);
 
   const atribuicaoDaMensagem = await guardarOrigemDaPagina(admin, entrada);
   await abrirDemanda(admin, entrada, atribuicaoDaMensagem);

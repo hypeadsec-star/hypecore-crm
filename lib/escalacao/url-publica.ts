@@ -79,6 +79,10 @@ export function linkDoCaso(base: string, caseId: string): string {
  * `/app/leads/<id>`, a URL estável do lead: o funil fica de fora de propósito,
  * porque o lead muda de funil e a página resolve o quadro certo na hora.
  */
+export function linkDaConversa(base: string, conversationId: string): string {
+  return `${base.replace(/\/+$/, "")}/app/inbox?id=${conversationId}`;
+}
+
 export function linkDoNegocio(base: string, leadId: string): string {
   return `${base.replace(/\/+$/, "")}/app/leads/${leadId}`;
 }

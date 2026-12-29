@@ -19,6 +19,7 @@ import {
   guardServiceEffect,
 } from "@/lib/atendimento/fronteira-server";
 import { logger } from "@/lib/logger";
+import { publicarDocumentoEnviado } from "@/lib/messaging/evento-de-documento-enviado";
 /**
  * Core handlers para messages (list + send).
  *
@@ -2142,6 +2143,19 @@ export async function sendMessageHandler(
           message_id: message.id,
         });
     });
+
+  if (!ehInstitucional) {
+    void publicarDocumentoEnviado(supabase, {
+      organizationId: c.organization_id,
+      messageId: message.id,
+      conversationId: c.id,
+      contactId: c.contact_id ?? null,
+      type: message.type,
+      status: message.status,
+      sentVia: "crm",
+      requestId: ctx.requestId,
+    });
+  }
 
   return message;
 }
